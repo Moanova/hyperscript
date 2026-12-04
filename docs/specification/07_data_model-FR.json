@@ -73,7 +73,7 @@
                   "integer",
                   "null"
                ],
-               "description": "Identifiant du parcours actuellement actif (référence à Journey.id) ; null = parcours par défaut"
+               "description": "Identifiant du parcours actuellement actif (référence à Journey.id) ; null = parcours par défaut — état de session NON persisté (toujours null dans le fichier), remis au parcours par défaut quand « Tous les parcours » est recoché (TSK53, séance 14)"
             },
             "block": {
                "type": "array",
@@ -322,6 +322,15 @@
             "typ": {
                "type": "string",
                "description": "Type de la relation - lu dans la liste de valeurs du fichier de configuration (MVP ; enrichissement par l'auteur hors MVP)"
+            },
+            "kind": {
+               "type": "string",
+               "enum": [
+                  "initial",
+                  "evolution",
+                  "final"
+               ],
+               "description": "État de la relation (TSK53, séance 14), affiché `typ (kind)` : initial / evolution / final — règle par parcours du bloc d'ancrage : 1 initial, 0..n evolution, 0..1 final (validé à la création/modification) ; champ optionnel (rétrocompatibilité : absent sur les anciens fichiers, migré à la lecture)"
             },
             "note": {
                "type": "string",

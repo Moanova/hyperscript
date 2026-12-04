@@ -136,7 +136,7 @@
     - The document is standalone: no server, no Internet connection, no external dependency; it displays correctly in Chrome, Firefox and Edge.
     - The home page offers the choice of the reading mode; only the "by journey" mode is available in the MVP.
     - In "by journey" mode: an intermediate page lists the map's journeys; choosing a journey displays the complete linear sequence of its blocks.
-    - Each block is rendered by its label (paragraph title) and its content (body text); if the content is empty, only the label is displayed. Transitions are rendered inline; **the participating agents under the content, line prefixed "Participations:"**; **agent relationships listed under their anchor block, each line prefixed "Relationships:"** (TSK39 4.1/4.2, labels TSK41).
+    - Each block is rendered by its label (paragraph title) and its content (body text); if the content is empty, only the label is displayed. Transitions are rendered inline; **the participating agents under the content, line prefixed "Participations:"**; **agent relationships listed under their anchor block, each line prefixed "Relationships:"** (TSK39 4.1/4.2, labels TSK41) — the relationship's **state** is displayed in parentheses after the type: `typ (kind)` (TSK53, session 14).
     - The reading order is the journey's reading sequence (computed from the Start block), independently of the graphical positions.
     - Each reading page offers a link back to the index.
     - The export marks neither the map nor the project as modified.
@@ -271,6 +271,7 @@
 - **Expected behavior**:
     - Activation is done from the journey list; in "Display > Journey", the default journey's entry carries the "(default)" suffix (session 14, TSK39 5.1).
     - Activation makes the journey the active one: the display filter applies to it (FN029) and new blocks are attached to it (FN014).
+    - Re-checking "All journeys" resets the active journey to the default one, **without marking the map as modified** (non-persisted session state, RG047/RG039 revised; TSK53, session 14).
     - Activation marks the map, and therefore the project, as modified.
 
 ## FN027: Delete a journey
@@ -374,7 +375,7 @@
     - The preview is read-only: no interaction on the content; internal hypertext links are anchors with passive scroll only.
     - The preview is regenerated on each switch to the "Preview" tab, **and** after each model change when the view is already active; never in the background.
     - Rendering is dynamic according to the active filters (RG048/RG063/RG064): active journey filter → active journey only ("All journeys" → all journeys); agent filter → the blocks the agent participates in, transitions whose both blocks are visible, relationships whose anchor block is visible; elements outside the filters are **omitted from the rendering**.
-    - Rendered sections: a) project (`lb`); b) agent list `lb (typ)` (links to g); c) map (`lb`); d) journey list (links to e); e) journey: sequence of blocks from Start in reading-sequence order (RG044), each block with `lb`, `typ`, `content` (note as a tooltip on hover), **the participating agents under the content, line prefixed "Participations:"** (TSK39 4.1, label TSK41 session 12), transitions rendered inline, then **the relationships anchored under the agents list, each line prefixed "Relationships:"** (labels of agents 1 and 2, `typ`, `content`, note as a tooltip — TSK39 4.2, label TSK41 session 12) — the "state of relationships" is thus rendered under each anchor block, with no separate final section; branches not connected to Start are rendered marked after the flow; f) orphans: blocks with no incoming nor outgoing transition; g) project agents `lb (typ)` (TSK39 4.4), `content`, note as a tooltip. No condition fields anymore (removed from the model, TSK39 3.2/4.3). Label as title, content as body text (label only if empty).
+    - Rendered sections: a) project (`lb`); b) agent list `lb (typ)` (links to g); c) map (`lb`); d) journey list (links to e); e) journey: sequence of blocks from Start in reading-sequence order (RG044), each block with `lb`, `typ`, `content` (note as a tooltip on hover), **the participating agents under the content, line prefixed "Participations:"** (TSK39 4.1, label TSK41 session 12), transitions rendered inline, then **the relationships anchored under the agents list, each line prefixed "Relationships:"** (labels of agents 1 and 2, `typ (kind)` — state in parentheses after the type, TSK53 session 14 —, `content`, note as a tooltip — TSK39 4.2, label TSK41 session 12) — the "state of relationships" is thus rendered under each anchor block, with no separate final section; branches not connected to Start are rendered marked after the flow; f) orphans: blocks with no incoming nor outgoing transition; g) project agents `lb (typ)` (TSK39 4.4), `content`, note as a tooltip. No condition fields anymore (removed from the model, TSK39 3.2/4.3). Label as title, content as body text (label only if empty).
     - Viewing the preview and applying filters mark neither the map nor the project as modified.
 - **Note**: view renamed "Preview" (TSK37, session 11); the reading export is done via "Files > Export Project..." (FN013/SU007, TSK42 session 12); "Export Map..." stays greyed out (exchange between projects, post-MVP) — the coexistence "Preview" (in-app view) / "Export Project..." (file) is assumed.
 
@@ -392,6 +393,7 @@
     - It is anchored to a block: "at this point of the story, a relationship of that type between A and B holds".
     - The two agents are distinct (no self-relationship, RG035).
     - There can be only one relationship per (block, agent pair) (RG035).
+    - **Revised session 14 (TSK53)**: the relationship carries a state `kind` ∈ {`initial`, `evolution`, `final`}, chosen on creation/edition in the dialog; for each journey the anchor block belongs to: exactly 1 `initial` state, 0..n `evolution` states, 0..1 `final` state (validated on creation/edition); if the anchor block of the `initial` state is deleted, the first state becomes the first remaining evolution (cascade, incoherent maps allowed).
     - In the creation/edit dialog, the anchor block list is ordered by minimum rank across all journeys (ties by identifier) — same rule as the "Relationships" view side panel (RG069); the agent pair is not editable on update (type, anchor block, note, content are).
     - The history of an agent pair is the set of its anchored relationships, ordered by the position of their block in the journey; the current state of the pair at a block is derived (never stored).
     - Journey membership is derived from the anchor block.
@@ -418,7 +420,7 @@
 - **Expected behavior**:
     - The matrix displays **all the project's agents**, even without any relationship; symmetric matrix (non-directed relationships, RG035).
     - Initial axis order: alphabetical on the label (ties by identifier); rows and columns manually movable by the user, order persisted at project level (project layout file, as RG067) and restored on reopening.
-    - The matrix is **dynamic** according to the block selected in the panel: cell (A, B) shows the type of the single relationship possible per (block, pair) (RG035) anchored to the last block of lower or equal rank; empty cell otherwise.
+    - The matrix is **dynamic** according to the block selected in the panel: cell (A, B) shows the type **and state** (`typ (kind)`) of the pair's current relationship — anchored to the last block of lower or equal rank **in the reference journey** (active if filter on, default otherwise; fallback: minimum rank if the block does not belong to the reference journey); empty cell otherwise, **and also empty for any block after the anchor block of a `final` state** (RG069 revised; TSK53, session 14).
     - Right side panel, three zones from top to bottom: journey filter, agent filter (synchronized mirrors of the "Display" menu — same actions, a single state; RG047), block list ordered by minimum rank across all journeys (ties by block identifier), restricted to the blocks visible under the active filters (intersection RG064).
     - Default selected block: the Start; when arriving from a block selected in "Journeys", that block if it belongs to the active filter, otherwise the Start (an element outside the filter is not selectable, RG048).
     - Active journey filter (RG048): relationships whose anchor block is outside the filter are dimmed (configured opacity) and non-interactive.

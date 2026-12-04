@@ -121,14 +121,22 @@ Deux options :
 - (c) Au-delà de l'état `final` (dans le parcours actif) : cellule vide, ou état final affiché estompé ?
 - (d) Preview / export HTML : section « historique de la relation » listant les états par rang du parcours actif ?
 
-## Plan
+## Plan d'implémentation (acté séance 14, TSK53)
 
-Analyse read-only — aucune modification de code dans cette tâche. Livrable = cette fiche + décisions TSC ; si acté : mise à jour des specs (RG035/RG069/RG070, `07_data_model`, conception) puis tâches d'implémentation dédiées.
+1. **Modèle** (`src/core/models/data_model.py`) : champ `kind` sur `Relationship` (enum `initial`/`evolution`/`final`) ; `to_dict` force `active_journey_id = None` à la sérialisation (option A : non persisté, champ conservé des deux côtés) ; `from_dict` migre `kind` absent → `initial` pour la première relation de la paire (par rang minimal), `evolution` sinon.
+2. **Dérivation** (`src/core/services/relationship_service.py`) : `pair_state_at_block` dérivé dans le **parcours de référence** (actif si filtre on, défaut sinon ; repli rang minimal si le bloc sélectionné n'appartient pas au parcours de référence) ; retourne `None` si la relation courante est `final` et le bloc sélectionné strictement après son ancre (cellule vide).
+3. **Use cases relation** (`create/update_relationship_usecase.py`) : paramètre `kind` + validation par parcours du bloc d'ancrage (1 `initial`, 0..n `evolution`, 0..1 `final`) à la création/modification ; cascade de suppression inchangée (cartes incohérentes autorisées).
+4. **UI** : dialogue relation (`relationship_dialog.py`) : sélection du `kind` ; matrice (`relationships_workspace.py`) : libellé carte `typ (kind)`, cellule vide au-delà du `final` ; `main_window._set_journey_filter_active(False)` remet `active_journey_id` au parcours par défaut **sans** `set_modified` (use case dédié ou paramètre `mark_modified=False`).
+5. **Preview / export** (`core/services/preview_service.py`) : ligne « Relationships: » affiche `typ (kind)`.
+6. **Specs** : faites séance 14 — RG035/RG039/RG047/RG069/RG070, FN013/FN026/FN033/FN034/FN036, `07_data_model` FR/EN, conception 03 FR/EN.
+7. **Tests** : unitaires (champ `kind` + migration, dérivation par parcours de référence + `final`, validation use case par parcours, non-persistance de `active_journey_id`, rebasculement sans `set_modified`) + offscreen (matrice `typ (kind)` + cellule vide après `final`, filtre/actif) ; `py_compile`, pyflakes `src`, suite complète `QT_QPA_PLATFORM=offscreen pytest tests/ -q`.
+8. **Matrices** `docs/projet/implementation-FR/EN.md` à mettre à jour à l'implémentation ; kanban : TSK53 → Review après specs+plan, → Done après validation TSC de l'implémentation (tâches dédiées si découpage).
 
 ## Journal
 
 - 2026-12-04 : créée en To do puis passée en **Doing** (dépendance #TSK39 passée en Done le même jour) — analyse de faisabilité de la proposition « états initial/évolution/final » consignée ci-dessus (constats file:line vérifiés dans le code).
 - 2026-12-04 : **réponses TSC consignées** (ordre des états → dérivation par parcours actif ; sémantique vivante-indéfiniment confirmée ; un initial par parcours / 0..n finaux par parcours ; cascade de suppression confirmée, cartes incohérentes autorisées). Questions ouvertes restantes : (c) cellule vide ou estompée après final, (d) historique dans Preview/export.
 - 2026-12-04 : **compléments TSC** — exemple multi-parcours explicité en tableau (blocs d'id uniques) ; seuil de `pair_state_at_block` explicité ; règle corrigée actée (1 initial / 0..n évolutions / 0..1 final **par parcours**, premier état = première évolution si l'initial supprimé — comportement naturel de la cascade, à documenter) ; affichage acté : cellule vide au-delà du bloc d'ancrage du `final`. Reste ouvert : (d) historique dans Preview/export.
+- 2026-12-04 : **feu vert TSC — specs mises à jour** (RG035/RG039/RG047/RG069/RG070, FN013/FN026/FN033/FN034/FN036 FR+EN, `07_data_model` FR/EN : `kind` sur Relationship + `active_journey_id` non persisté, conception 03 FR/EN) puis **plan d'implémentation** ci-dessus. État affiché `typ (kind)` ; pas de section d'historique agrégée pour le MVP. Implémentation sur prochain feu vert.
 - 2026-12-04 : **exemple multi-parcours repris sous forme de deux tableaux** (un par parcours : bloc / état ancré / rang dans le parcours / rang minimal) — le rang minimal de B11 (1, via J1) écrase son rang dans J2 (2).
 - 2026-12-04 : **question ouverte (e)** — en mode « Tous les parcours » (filtre off), la dérivation par parcours actif doit être complétée d'une règle de repli pour un bloc sélectionné hors du parcours actif (options A/B ci-dessus, non actées).

@@ -73,7 +73,7 @@
                   "integer",
                   "null"
                ],
-               "description": "Identifier of the currently active journey (reference to Journey.id); null = default journey"
+               "description": "Identifier of the currently active journey (reference to Journey.id); null = default journey — session state, NOT persisted (always null in the file), reset to the default journey when \"All journeys\" is re-checked (TSK53, session 14)"
             },
             "block": {
                "type": "array",
@@ -322,6 +322,15 @@
             "typ": {
                "type": "string",
                "description": "Relationship type - read from the configuration file value list (MVP; author enrichment post-MVP)"
+            },
+            "kind": {
+               "type": "string",
+               "enum": [
+                  "initial",
+                  "evolution",
+                  "final"
+               ],
+               "description": "Relationship state (TSK53, session 14), displayed as `typ (kind)`: initial / evolution / final — per journey of the anchor block: 1 initial, 0..n evolution, 0..1 final (validated on creation/edition); optional field (backward compatibility: absent in legacy files, migrated on read)"
             },
             "note": {
                "type": "string",
