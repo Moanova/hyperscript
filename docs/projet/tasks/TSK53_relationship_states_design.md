@@ -82,6 +82,14 @@ La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état 
 3. **Specs** : FN026 à compléter, RG047/RG039 à ajuster.
 4. **Tests** : ceux qui posent le filtre off puis lisent l'actif (`test_journeys_filters_panel_offscreen`, tests TSK39 2.4…).
 
+### Persistance de `active_journey_id` — analyse (séance 14, question TSC)
+
+**Constat** : aucune raison métier documentée de persister `active_journey_id` — `07_data_model` FR/EN le décrit comme « parcours actuellement actif ; null = parcours par défaut » (état courant), la conception 03 le liste parmi les champs de la carte ; c'est `_entity_to_dict` qui le sérialise par défaut avec tous les champs.
+
+**Effet à la réouverture : aucun.** Le filtre est remis à off à chaque ouverture (RG047, `main_window.py:207,733,775`) et tous les consommateurs filtre-off retombent sur le défaut (RG040 `attach_new_block`, repli `get_active_journey()` None→défaut). L'actif persisté n'est réutilisé que si l'utilisateur active le filtre — et il choisit alors explicitement le parcours.
+
+**Conclusion TSC** : `active_journey_id` est un état de session, pas une donnée métier — ne pas le persister (null à la sauvegarde) serait cohérent avec RG047 et avec le rebasculement sur « All journeys ». Rétrocompatible : le champ est déjà nullable, les anciens fichiers restent lisibles. À faire si acté : `07_data_model` FR/EN + conception 03 (préciser « non persisté »), RG047 à compléter, tests de sérialisation.
+
 **Précision (séance 14)** : parcours actif ≠ parcours par défaut. Par défaut = flag `journey.default`, un et un seul par carte (RG039/FN038 « Set as Default... »). Actif = `NarrativeMap.active_journey_id` (FN026, coché dans « Display › Journey »), avec repli sur le par défaut quand aucun n'est activé (`data_model.py:258,300-301` : « None = default journey »). Le filtre « All journeys » (FN029) ne fait que désactiver le filtrage d'affichage (`_set_journey_filter_active(False)`, purement visuel RG047) : il ne touche pas à `active_journey_id`, donc un parcours actif existe bien même filtre off.
 
 **Inventaire des usages de `active_journey_id` (séance 14)** — l'actif ne sert pas qu'aux rangs :
