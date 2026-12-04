@@ -385,22 +385,18 @@
 
 # Relations entre agents
 
-## FN034 : Gérer une relation entre agents
-- **Description** : Créer, annoter, modifier ou supprimer une relation typée entre deux agents, ancrée à un bloc.
-- **Références** : SU011 ; menu « Project › Relationships ».
+## FN034 : Gérer un état de relation
+- **Description** : Créer, annoter, modifier ou supprimer un **état de relation** — défini par un libellé, un type d'état, une note, un contenu, un bloc d'ancrage et les agents y participant.
+- **Références** : SU011 ; menu « Project › Relations ».
 - **Comportement attendu** :
-    - La relation est binaire : elle relie exactement deux agents (une évolution à plus de deux agents est hors MVP).
-    - Elle est non dirigée (paire d'agents non ordonnée) et typée ; le type est choisi dans la liste de valeurs du fichier de configuration (FN037).
-    - Elle est ancrée à un bloc : « à ce moment du récit, une relation de ce type entre A et B est vraie ».
-    - Les deux agents sont distincts (aucune relation d'un agent à lui-même, RG035).
-    - Il ne peut exister qu'une seule relation par couple (bloc, paire d'agents) (RG035).
-    - **Révisé séance 14 (TSK53)** : la relation porte un état `kind` ∈ {`initial`, `evolution`, `final`}, choisi à la création/modification dans le dialogue ; pour chaque parcours auquel appartient le bloc d'ancrage : 1 et 1 seul état `initial`, 0..n états `evolution`, 0..1 état `final` (validé à la création/modification) ; si le bloc d'ancrage de l'`initial` est supprimé, le premier état devient la première évolution restante (cascade, cartes incohérentes autorisées).
-    - Dans le dialogue de création/édition, la liste des blocs d'ancrage est ordonnée par rang minimal sur tous les parcours (ex æquo par identifiant) — même règle que la liste du panneau de la vue « Relationships » (RG069) ; la paire d'agents n'est pas modifiable à l'édition (type, bloc d'ancrage, note, contenu le sont).
-    - L'historique d'une paire d'agents est l'ensemble de ses relations ancrées, ordonnées selon la position de leur bloc dans le parcours ; l'état courant de la paire à un bloc est dérivé (jamais stocké).
-    - L'appartenance aux parcours est dérivée du bloc d'ancrage.
+    - Le type d'état est choisi dans la liste des types d'état du fichier de configuration (FN037).
+    - L'état est **obligatoirement ancré à un unique bloc narratif** ; selon le type d'état (règles de gestion) : l'état initial est ancré au bloc Début de la carte, l'état final au bloc Fin du parcours concerné ; l'ancrage des autres types d'état sera précisé ultérieurement.
+    - Les **agents participant à l'état** sont choisis à la création et modifiables à l'édition (plusieurs agents possibles) ; un même agent n'apparaît qu'une seule fois par état.
+    - Dans le dialogue de création/édition, la liste des blocs d'ancrage est ordonnée par rang minimal sur tous les parcours (ex æquo par identifiant de bloc) — même règle que la liste des blocs du panneau de la vue « Journeys ».
+    - L'appartenance aux parcours est **dérivée du bloc d'ancrage** : un état appartient à un parcours si et seulement si son bloc d'ancrage y appartient.
     - La note est affichée en infobulle au survol.
-    - La suppression d'un agent ou d'un bloc entraîne la suppression en cascade de ses relations.
-    - Toute création, modification ou suppression marque la carte, et donc le projet, comme modifié.
+    - La suppression d'un agent entraîne la suppression de ses participations aux états de relation ; celle d'un bloc entraîne la suppression en cascade des états qui y sont ancrés (et de leurs transitions).
+    - Toute création, modification ou suppression marque la carte, et donc le projet, comme modifiés.
 
 
 ---
@@ -431,11 +427,11 @@
 
 # Configuration
 
-## FN037 : Liste des types de relations
-- **Description** : Lire le type des relations entre agents dans une liste de valeurs définie dans un fichier de configuration.
+## FN037 : Liste des types d'état de relation
+- **Description** : Lire le type des états de relation dans une liste de valeurs définie dans un fichier de configuration.
 - **Références** : SU011.
 - **Comportement attendu** :
-    - En MVP, les types de relations proposés à la création (FN034) sont lus dans le fichier de configuration.
+    - En MVP, les types d'état proposés à la création d'un état (FN034) sont lus dans le fichier de configuration : initial, evolution, pivot, condition, final.
     - L'enrichissement de cette liste par l'auteur est une fonctionnalité hors MVP.
 
 

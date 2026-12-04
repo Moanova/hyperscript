@@ -384,21 +384,17 @@
 
 # Relationships between agents
 
-## FN034: Manage a relationship between agents
-- **Description**: Create, annotate, edit or delete a typed relationship between two agents, anchored to a block.
-- **References**: SU011 ; menu "Project › Relationships".
+## FN034: Manage a relationship state
+- **Description**: Create, annotate, edit or delete a **relationship state** — defined by a label, a state type, a note, content, an anchor block and the participating agents.
+- **References**: SU011 ; menu "Project › Relations".
 - **Expected behavior**:
-    - The relationship is binary: it links exactly two agents (an evolution to more than two agents is post-MVP).
-    - It is non-directed (unordered agent pair) and typed; the type is chosen from the value list of the configuration file (FN037).
-    - It is anchored to a block: "at this point of the story, a relationship of that type between A and B holds".
-    - The two agents are distinct (no self-relationship, RG035).
-    - There can be only one relationship per (block, agent pair) (RG035).
-    - **Revised session 14 (TSK53)**: the relationship carries a state `kind` ∈ {`initial`, `evolution`, `final`}, chosen on creation/edition in the dialog; for each journey the anchor block belongs to: exactly 1 `initial` state, 0..n `evolution` states, 0..1 `final` state (validated on creation/edition); if the anchor block of the `initial` state is deleted, the first state becomes the first remaining evolution (cascade, incoherent maps allowed).
-    - In the creation/edit dialog, the anchor block list is ordered by minimum rank across all journeys (ties by identifier) — same rule as the "Relationships" view side panel (RG069); the agent pair is not editable on update (type, anchor block, note, content are).
-    - The history of an agent pair is the set of its anchored relationships, ordered by the position of their block in the journey; the current state of the pair at a block is derived (never stored).
-    - Journey membership is derived from the anchor block.
+    - The state type is chosen from the state type list of the configuration file (FN037).
+    - The state is **mandatorily anchored to a single narrative block**; depending on the state type (business rules): the initial state is anchored to the map's Start block, the final state to the End block of the relevant journey; anchoring of the other state types will be specified later.
+    - The **agents participating in the state** are chosen at creation and editable on update (several agents possible); the same agent appears only once per state.
+    - In the creation/edit dialog, the anchor block list is ordered by minimum rank across all journeys (ties by block identifier) — same rule as the block list of the "Journeys" view side panel.
+    - Journey membership is **derived from the anchor block**: a state belongs to a journey iff its anchor block does.
     - The note is shown in a tooltip on hover.
-    - Deleting an agent or a block cascades to its relationships.
+    - Deleting an agent deletes its participations in relationship states; deleting a block cascades to the states anchored to it (and their transitions).
     - Any creation, modification or deletion marks the map, and therefore the project, as modified.
 
 
@@ -430,11 +426,11 @@
 
 # Configuration
 
-## FN037: Relationship type list
-- **Description**: Read the type of relationships between agents from a value list defined in a configuration file.
+## FN037: List of relationship state types
+- **Description**: Read the type of relationship states from a value list defined in a configuration file.
 - **References**: SU011.
 - **Expected behavior**:
-    - In the MVP, the relationship types offered at creation (FN034) are read from the configuration file.
+    - In the MVP, the state types offered when creating a state (FN034) are read from the configuration file: initial, evolution, pivot, condition, final.
     - Enriching this list by the author is a post-MVP feature.
 
 
