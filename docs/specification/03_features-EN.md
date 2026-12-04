@@ -433,6 +433,19 @@
     - In the MVP, the state types offered when creating a state (FN034) are read from the configuration file: initial, evolution, pivot, condition, final.
     - Enriching this list by the author is a post-MVP feature.
 
+## FN040: Manage a transition between relationship states
+- **Description**: Create, annotate, edit or delete a **directed transition between two relationship states** (source state → target state).
+- **References**: SU013 ; menu "Project › Relations" ; "Relationships" view (FN036).
+- **Expected behavior**:
+    - In the MVP, creation is initiated from the menu or the context menu of the "Relationships" view (no toolbar): choice of source and target states, entry of a note.
+    - The transition is directed: it links the source state to the target state; it is drawn as a line that follows the connected cards and is not movable as such.
+    - **Branching is allowed at pivot/condition states** (several outgoing transitions); however, the **state sequence of a given journey is linear and cycle-free**: the application refuses to create a transition that would create a cycle in a journey's sequence.
+    - The application refuses creation if a transition already exists for the ordered pair (source state, target state).
+    - Journey membership is **derived**: a transition between states belongs to a journey iff the anchor blocks of both states belong to it.
+    - The note is shown in a tooltip on hover over the line.
+    - Deleting a state cascades to its transitions.
+    - Any creation, modification or deletion marks the map, and therefore the project, as modified.
+
 
 ---
 

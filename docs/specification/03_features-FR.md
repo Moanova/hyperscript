@@ -434,6 +434,19 @@
     - En MVP, les types d'état proposés à la création d'un état (FN034) sont lus dans le fichier de configuration : initial, evolution, pivot, condition, final.
     - L'enrichissement de cette liste par l'auteur est une fonctionnalité hors MVP.
 
+## FN040 : Gérer une transition entre états de relation
+- **Description** : Créer, annoter, modifier ou supprimer une **transition orientée entre deux états de relation** (état source → état cible).
+- **Références** : SU013 ; menu « Project › Relations » ; vue « Relationships » (FN036).
+- **Comportement attendu** :
+    - En MVP, la création est initiée depuis le menu ou le menu contextuel de la vue « Relationships » (pas de barre d'outils) : choix de l'état source et de l'état cible, saisie d'une note.
+    - La transition est orientée : elle relie l'état source à l'état cible ; elle est représentée par une ligne qui suit les déplacements des cartes qu'elle relie et n'est pas déplaçable en tant que telle.
+    - Des **embranchements sont possibles aux états pivot/condition** (plusieurs transitions sortantes) ; en revanche, la **séquence d'états d'un parcours donné est linéaire et sans cycle** : l'application refuse la création d'une transition qui créerait un cycle dans la séquence d'un parcours.
+    - L'application refuse la création si une transition existe déjà pour la paire ordonnée (état source, état cible).
+    - L'appartenance aux parcours est **dérivée** : une transition entre états appartient à un parcours si et seulement si les blocs d'ancrage des deux états y appartiennent.
+    - La note est affichée en infobulle au survol de la ligne représentative.
+    - La suppression d'un état entraîne la suppression en cascade de ses transitions.
+    - Toute création, modification ou suppression marque la carte, et donc le projet, comme modifiés.
+
 
 ---
 
