@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 04-12-2026 — validation TSC : TSK40–TSK42, TSK44–TSK51 et TSK43 passées en Done ; TSK39 maintenue en Review et réactivée pour les retours de la séance 14 (3 anomalies + 1 point de conception) — état : **To do 1 · Doing 0 · Review 1 · Done 51** (53 tâches).
+- **Dernière modification** : 04-12-2026 — TSK39 validée → Done (5.1–5.2/5.3 livrés) ; TSK53 créée et passée en Doing (analyse conception : états des relations initial/évolution/final, point 6 TSK39) — état : **To do 1 · Doing 1 · Review 0 · Done 52** (54 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -29,7 +29,7 @@
 - **18–20-11-2026** : agents, participations, relations agent-agent, filtres, panneau latéral, matrice « Relationships » triangle supérieur (TSK17–TSK34 → Done).
 - **23-11-2026** : panneau latéral redimensionnable/repliable + ajustements vue « Relationships » (TSK35–TSK36 → Done).
 - **26-11-2026** : vue « Preview » (TSK37–TSK38 → Done) ; retours de test séance 12 + export HTML « Export Project... » (TSK39–TSK42 → Review) ; revue de code / dette technique (TSK43 → Doing), refactorisations (TSK44–TSK51 → Review) ; TSK52 post-MVP → To do.
-- **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51 et TSK43 (close) → Done ; TSK39 maintenue en Review, réactivée pour les retours séance 14 (3 anomalies + 1 conception).
+- **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51, TSK43 (close) → Done ; TSK39 → Done (anomalies 5.1–5.2/5.3 livrées) ; TSK53 créée en Doing (analyse conception : états des relations, point 6 TSK39).
 
 ---
 
@@ -41,9 +41,9 @@
 
 ### Doing
 
-### Review
+- [ ] TSK53 — Analyse conception : états des relations (initial/évolution/final, point 6 TSK39)
 
-- [ ] TSK39 — Retours de test TSC (séance 12, 26-11-2026, 24 points)
+### Review
 
 ### Done
 
@@ -86,6 +86,7 @@
 - [x] TSK36 — Vue « Relationships » (retours TSC séance 11)
 - [x] TSK37 — Conception de la vue « Preview » (ex-« Export », SU010/FN033)
 - [x] TSK38 — Implémentation de la vue « Preview » (SU010/FN033, conception actée TSK37)
+- [x] TSK39 — Retours de test TSC (séance 12, 26-11-2026, 24 points)
 - [x] TSK40 — Correction TSC séance 12
 - [x] TSK41 — Libellés de la vue « Preview » (séance 12)
 - [x] TSK42 — Export HTML du projet « Files › Export Project... » (SU007/FN013, séance 12)
@@ -208,3 +209,5 @@
 - TSK51 — Complétion des docstrings en anglais (plan TSK43 pt 8) : classes + méthodes publiques de `src/` → #TSK44–TSK50 — fiche `tasks/TSK51_docstrings_completion.md`
 
 - TSK52 — Structure post-MVP (plan TSK43 pt 9) : éclater `main_window.py` (1 616 lignes) en modules, décider du placement de `core/models/view_model.py` — conception préalable requise → #TSK51 — fiche `tasks/TSK52_main_window_split_post_mvp.md`
+
+- TSK53 — Analyse conception : états des relations (initial/évolution/final) — à chaque scène le dernier état est restitué dans la matrice « Relationships » (donnée dérivée depuis la scène d'ancrage), plus matérialisée au-delà de l'ancrage de l'état final ; analyse de faisabilité (pas de modification de code) → #TSK39 — fiche `tasks/TSK53_relationship_states_design.md`

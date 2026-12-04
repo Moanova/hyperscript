@@ -1,6 +1,6 @@
 # TSK39 — Retours de test TSC (séance 12, 26-11-2026)
 
-- **Statut** : Review (04-12-2026) ; dépend de #TSK37, #TSK38 (Done 26-11-2026).
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** ; dépend de #TSK37, #TSK38 (Done 26-11-2026).
 - **Origine** : retours de test manuel TSC après la séance 11 — 24 points : menu général 1.1–1.11, vue « Relationships » 2.1–2.4, vue « Journeys » 3.1–3.3, vue « Preview » 4.1–4.4.
 
 ## Analyse des retours (causes racines vérifiées dans le code)
@@ -94,3 +94,5 @@ TSK39 maintenue en Review au kanban (04-12-2026) pour accueillir ces retours.
 - 2026-12-04 : statut passé en **Review** (kanban) — TSK39 réactivée pour les retours de la séance 14 : 3 anomalies (5.1–5.3) + 1 point de conception (6), consignés ci-dessus avec causes racines vérifiées dans le code. Implémentation sur feu vert TSC.
 
 - 2026-12-04 : **5.1/5.2/5.3 implémentés** (feu vert TSC séance 14) — `main_window.py` (`_rebuild_journey_menu` marque « (default) » le parcours par défaut ; `_edit_journey` = `JourneySelectionDialog` puis `JourneyDialog` sur le parcours choisi ; `_export_project` : confirmation d'écrasement seulement si `index.html` déjà présent dans le dossier choisi) ; `export_project_usecase.py` (`target_folder` = dossier choisi, `sanitize_folder_name` supprimé purement) ; tests : `test_export_project_usecase.py` + `test_tsk42_offscreen.py` mis à jour, +2 offscreen `test_5_1_journey_menu_marks_the_default_journey` / `test_5_2_edit_journey_selection_dialog_then_edit_dialog` dans `tests/test_tsk39/` ; specs FR/EN (`05_menu` FR/EN, `03_features` FN013/FN024/FN026) + matrices `implementation-FR/EN.md`. **Vérifications** : py_compile OK, pyflakes clean sur `src/`, **117 tests passed + 9 skipped** (offscreen Qt skippés sans libGL — à valider sur poste de dev). TSK39 reste en **Review** ; point 6 (conception évolution des relations) en attente de décision TSC. Aucun commit/push (non demandé).
+
+- 2026-12-04 : **validée TSC et passée en Done** (kanban) — points 5.1/5.2/5.3 livrés et validés ; le point 6 (conception : évolution des relations) est sorti en tâche dédiée **TSK53** (Doing).
