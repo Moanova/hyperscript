@@ -311,3 +311,7 @@
 ## RG072
 - **Description**: The anchoring of a relationship state depends on its type: an **initial** state is anchored to the map's **Start** block (unique, RG068); a **final** state is anchored to the **End** block of the relevant journey; for the other state types (evolution, pivot, condition), the anchoring rule will be specified later. These constraints are enforced on creation and on edit, in the edit dialog.
 - **Classification**: 2. Structure of the narrative map
+
+## RG073
+- **Description**: A **transition between relationship states** is directed (source state → target state) and carries a note; there can be only one transition for an ordered pair of states (source, target). Deleting a state cascades to its transitions (RG076).
+- **Classification**: 2. Structure of the narrative map

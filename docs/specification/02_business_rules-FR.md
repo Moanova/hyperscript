@@ -311,3 +311,7 @@
 ## RG072
 - **Description** : L'ancrage d'un état de relation dépend de son type : un état **initial** est ancré au bloc **Début** de la carte (unique, RG068) ; un état **final** est ancré au bloc **Fin** du parcours concerné ; pour les autres types d'état (evolution, pivot, condition), la règle d'ancrage sera précisée ultérieurement. Ces contraintes sont appliquées à la création et à la modification de l'état, dans le dialogue d'édition.
 - **Classification** : 2. Structure de la carte narrative
+
+## RG073
+- **Description** : Une **transition entre états de relation** est dirigée (état source → état cible) et porte une note ; il ne peut exister qu'une seule transition pour une paire ordonnée d'états (source, cible). La suppression d'un état entraîne la suppression en cascade de ses transitions (RG076).
+- **Classification** : 2. Structure de la carte narrative
