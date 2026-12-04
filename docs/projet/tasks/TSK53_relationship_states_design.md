@@ -19,10 +19,42 @@ Donc : un état = une `Relationship` + un champ `kind` (`initial`/`evolution`/`f
 
 ## Réponses et décisions TSC (séance 14, 04-12-2026)
 
-1. **Ordre des états multi-parcours — exemple** : J1 = Start→S1→S2, J2 = Start→S2→S1. Le rang minimal de S1 et S2 vaut 1 dans les deux cas (ex æquo, départage par id de bloc). Un état initial ancré à S1 et une évolution à S2 : dans J1 l'ordre narratif est initial → évolution, dans J2 c'est l'inverse ; `pair_state_at_block` (rang minimal global) tranche arbitrairement et peut contredire le parcours affiché. **Conséquence actée** : la dérivation de l'état courant ne se fait plus sur le rang minimal multi-parcours, mais **dans le parcours actif/filtré** (FN029, `JourneyFilterService.visible_block_ids`, `sequence_order` RG044) — l'ordre est alors toujours cohérent avec le parcours affiché.
-2. **Sémantique « vivante indéfiniment »** — confirmée : sans marqueur `final`, `pair_state_at_block` retourne toujours le dernier état connu (jamais `None` au-delà) et RG069 n'exprime aucune fin. Le point n'est pas un blocage technique : RG069/`pair_state_at_block` sont aujourd'hui purement topologiques ; le masquage après `final` fait dépendre la donnée dérivée d'un marqueur stocké (`kind`) — RG069 à réécrire (« dernier état de rang ≤ seuil **dans le parcours actif**, sauf si un état `final` de ce parcours est à rang < seuil »).
-3. **Un initial par parcours, 0..n finaux par parcours** — le modèle stocke déjà cela sans changement : unicité (bloc, paire) RG035, donc plusieurs relations par paire, chacune ancrée à sa scène. Plusieurs états initiaux (un par parcours) et plusieurs finaux sont représentables tels quels ; seul le calcul de l'état courant change (point 1 : parcours actif, pas rang minimal global). Aucun problème de stockage pour les évolutions entre initiaux et finaux : ce sont de simples relations (bloc, paire) supplémentaires, ordonnées par le `sequence_order` du parcours actif.
-4. **Suppression en cascade** — confirmée : la suppression d'un bloc supprime sa relation d'ancrage quel que soit son état (`delete_block_usecase.py:26`) ; l'application autorise les cartes narratives incohérentes (pas de garde-fou sur l'état final).
+### 1. Ordre des états multi-parcours — exemple détaillé
+
+Deux parcours, blocs d'identifiants strictement uniques (B11/B12 propres à J1, B21 propre à J2, B11 partagé) :
+
+| Bloc | Appartient à | Rang dans J1 | Rang dans J2 | Rang minimal `block_min_rank` |
+|---|---|---|---|---|
+| B0 (Start) | J1, J2 | 0 | 0 | 0 |
+| B11 | J1, J2 | 1 | 2 | **1** |
+| B12 | J1 | 2 | — | 2 |
+| B21 | J2 | — | 1 | **1** |
+
+État *initial* de la paire A–B ancré à **B21**, état *évolution* ancré à **B11**. Dans J2 (ordre B0 → B21 → B11), à la scène B21 l'état courant devrait être l'initial, à B11 l'évolution. Mais le calcul actuel donne seuil(B21) = 1, et B11 a aussi rang minimal 1 : ex æquo, départage par id de bloc → la matrice peut afficher l'évolution (B11) dès la scène B21, en contradiction avec J2.
+
+**Conséquence actée** : dériver l'état courant **dans le parcours actif/filtré** (FN029, `sequence_order` RG044), pas sur le rang minimal global.
+
+### 2. Sémantique « vivante indéfiniment » — le seuil expliqué
+
+Dans `pair_state_at_block(nm, a, b, block_id)` (`core/services/relationship_service.py:101-114`), le **seuil** = `block_min_rank(nm, block_id)` : le rang minimal du bloc sélectionné (la « scène courante » de la matrice). La fonction retourne la relation de la paire dont l'ancrage a le plus grand rang minimal ≤ seuil. Deux conséquences : (i) ce seuil est un rang minimal multi-parcours, pas le rang dans le parcours affiché (cf. point 1) ; (ii) il n'existe **aucune borne supérieure** — pour tout bloc de rang supérieur au dernier état connu, la relation reste affichée, jamais `None`. Sans marqueur `final`, RG069 n'exprime aucune fin (sémantique « vivante indéfiniment » confirmée). Avec un `final`, RG069 à réécrire : « dernier état de rang ≤ seuil **dans le parcours actif**, et aucun état si un état `final` de ce parcours est à rang < seuil ».
+
+### 3. Règle par parcours (corrigée) — problème d'implémentation ?
+
+**Règle actée** : pour chaque parcours, une relation a 1 et 1 seul état `initial`, 0..n états `evolution`, 0..1 état `final`. Validation à la création/modification, dans le use case (le modèle ne connaît ni les rangs ni l'appartenance aux parcours). Si le bloc d'ancrage de l'initial est supprimé, le premier état devient la première évolution restante, jusqu'à correction manuelle de l'utilisateur (cohérent avec « cartes incohérentes autorisées »).
+
+**Pas de problème d'implémentation** : la suppression du bloc emporte la relation en cascade (`delete_block_usecase.py:26`) et l'état courant est une donnée dérivée, jamais stockée → « premier état = première évolution restante » est le comportement naturel, à documenter dans la spec révisée. Point d'attention : un bloc attaché à plusieurs parcours fait compter la relation pour chacun de ces parcours (validation par parcours d'appartenance du bloc d'ancrage).
+
+### 4. Suppression en cascade — confirmée
+
+La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état (`delete_block_usecase.py:26`) ; l'application autorise les cartes narratives incohérentes (pas de garde-fou sur l'état final).
+
+### Décision d'affichage actée
+
+- (c) **Acté** : dans la matrice, la cellule (A, B) est **vide pour tous les blocs ultérieurs au bloc d'ancrage de l'état `final`** (dans le parcours actif).
+
+## Questions ouvertes restantes
+
+- (d) Preview / export HTML : section « historique de la relation » listant les états par rang du parcours actif ? (à régler après les points ci-dessus)
 
 ## Impacts (si acté)
 
@@ -41,3 +73,4 @@ Analyse read-only — aucune modification de code dans cette tâche. Livrable = 
 
 - 2026-12-04 : créée en To do puis passée en **Doing** (dépendance #TSK39 passée en Done le même jour) — analyse de faisabilité de la proposition « états initial/évolution/final » consignée ci-dessus (constats file:line vérifiés dans le code).
 - 2026-12-04 : **réponses TSC consignées** (ordre des états → dérivation par parcours actif ; sémantique vivante-indéfiniment confirmée ; un initial par parcours / 0..n finaux par parcours ; cascade de suppression confirmée, cartes incohérentes autorisées). Questions ouvertes restantes : (c) cellule vide ou estompée après final, (d) historique dans Preview/export.
+- 2026-12-04 : **compléments TSC** — exemple multi-parcours explicité en tableau (blocs d'id uniques) ; seuil de `pair_state_at_block` explicité ; règle corrigée actée (1 initial / 0..n évolutions / 0..1 final **par parcours**, premier état = première évolution si l'initial supprimé — comportement naturel de la cascade, à documenter) ; affichage acté : cellule vide au-delà du bloc d'ancrage du `final`. Reste ouvert : (d) historique dans Preview/export.
