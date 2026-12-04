@@ -158,11 +158,9 @@
 - **Description** : Deleting a journey reassigns to the default journey the attachments of the blocks that belonged only to it (no orphan block).
 - **Classification** : 2. Narrative map structure
 
-## RG035
-- **Description** : A relationship is binary (exactly two **distinct** agents — no self-relationship — unordered pair, TSK25), non-directed and typed, and anchored to exactly one block; its type is read from the configuration file value list; there can be only one relationship per (block, agent pair): the link between a block and a relationship is unique (TSC decision, session 06, for the MVP); the Block and Relationship entities remain distinct in the data model, so that a post-MVP evolution can allow several relationships — hence several types — per pair and per block. **Revised session 14 (TSK53)**: the relationship carries a **state** `kind` ∈ {`initial`, `evolution`, `final`} displayed in parentheses after the type (`typ (kind)`) — for each journey the anchor block belongs to: exactly 1 `initial` state, 0..n `evolution` states, 0..1 `final` state (validated on creation/edition); if the anchor block of the `initial` state is deleted, the relationship's first state becomes the first remaining evolution, until manually corrected (RG023 cascade, incoherent maps allowed).
+## RG035 — **removed (TSK54)**
+- **Description**: This rule no longer has an object with the state-based relationship mechanism (TSK54). The number is kept for traceability.
 - **Classification** : 2. Narrative map structure
-
-## 3. Journey logic and membership
 
 ## RG037
 - **Description** : When a narrative map is created, a default journey is automatically created.
@@ -261,7 +259,7 @@
 - **Classification** : 5. Technical architecture and data model
 
 ## RG060
-- **Description** : Graphical representation metadata (block positions, row/column order of the "Relationships" matrix — RG070) are stored in a dedicated file associated with the project and restored on reopening.
+- **Description** : Graphical representation metadata (positions of blocks and relationship state cards) are stored in a dedicated file associated with the project and restored on reopening.
 - **Classification** : 5. Technical architecture and data model
 
 ## RG061
@@ -296,12 +294,12 @@
 - **Description** : The Start block belongs to every journey of the narrative map and the author can never change this attachment: when a journey is created, the Start block is automatically attached to it; in the Start block's edit dialog, the journey list is disabled (RG042); deleting a journey never affects it (RG034). Adopted session 06; implementation planned in a dedicated task before TSK20.
 - **Classification** : 3. Journey logic and membership
 
-## RG069
-- **Description** : In the "Relationships" view, the matrix displays **all the project's agents**, even those with no relationship; cell (A, B) shows the type **and state** (`typ (kind)`) of the A-B pair's current relationship at the selected block — i.e. the relationship anchored to the last block of rank lower than or equal to the selected block's rank **in the reference journey** (active journey if the filter is on, default journey otherwise; fallback: minimum rank across journeys if the selected block does not belong to the reference journey); if this current relationship has state `final` and the selected block is strictly after its anchor block, the cell is **empty** (the relationship is no longer materialized beyond the `final` anchor) — **revised session 14 (TSK53)** (derived data, never stored) — one relationship per (block, pair), hence a single type per cell (RG035) - **upper-triangle matrix** (revised session 10 TSK32: exactly one active cell per pair, row < column); the side panel's block list is ordered top to bottom by **minimum rank across all journeys** (ties by block identifier), restricted to the blocks visible under the active filters (intersection RG064); the default selected block is the Start block (RG068) — when arriving from a block selected in "Journeys", that block if it belongs to the active filter, otherwise the Start (an element outside the filter is not selectable); with the agent filter active, uninvolved agents are dimmed (same opacity as RG063) and creating a relationship involving them is forbidden. Adopted session 06.
+## RG069 — **removed (TSK54)**
+- **Description**: This rule no longer has an object with the state-based relationship mechanism (TSK54). The number is kept for traceability.
 - **Classification** : 4. Visualization and interaction
 
-## RG070
-- **Description** : In the "Relationships" view, the matrix is an **upper triangle** (revised session 10, TSK32): rows and columns carry the **same agents** with a **single shared order** - initial order alphabetical on the agent's label (ties by identifier); the author moves an agent by dragging its header card (move constrained to the card's axis), which reorders **both the row and the column** together; the order is persisted at project level in the project layout file (`relationships_view_agent_order`, migration of the legacy `relationships_view_row_order`/`column_order` then `relationships_axis_order`, as RG067) and restored on reopening; no business value. The diagonal is disabled (no self-relationship, RG035) and the lower triangle is empty and non-interactive -> **exactly one active cell per agent pair** (row < column). The matrix is a scene of **square cells** (`relationships_view_cell_size_px`); the header cards have the narrative-block rendering (80×40, `block_scene_color` border); the active cell (A, B) materializes the pair's relationship at the selected block as a **Relationship card** (`relationships_view_card_border_color` #E06666 = the Pivot/Condition color, label = `typ (kind)` — revised session 14, TSK53): **right click only** -> context menu (empty cell: pre-filled "New..." pair + current block; filled cell: edit/delete of the relationship + "View in Journeys view"), the context menu being also active on the agent cards. Adopted session 06, revised session 09 (TSK29), **revised session 10 (TSK32)**.
+## RG070 — **removed (TSK54)**
+- **Description**: This rule no longer has an object with the state-based relationship mechanism (TSK54). The number is kept for traceability.
 - **Classification** : 4. Visualization and interaction
 
 ## RG071
@@ -327,3 +325,7 @@
 ## RG076
 - **Description**: Deletion cascades (complement to RG023): deleting an **agent** deletes its participations and its participations in relationship states; deleting a **block** deletes its transitions, its participations, the **relationship states anchored to it** and its journey nodes; deleting a **relationship state** deletes its **state transitions** and its agent participations; deleting a **transition between blocks** deletes the journey nodes referencing it. The application allows the resulting incoherent maps.
 - **Classification** : 2. Narrative map structure
+
+## RG077
+- **Description**: The **agent filter is dual depending on the view**: in the "Journeys" view, it acts on **participations** (blocks the agent participates in); in the "Relationships" view and the "Preview" preview, it acts directly on the **agents associated with relationship states** (only the states the agent participates in and the transitions between kept states remain fully visible).
+- **Classification** : 4. Visualization and interaction

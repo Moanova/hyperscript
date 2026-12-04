@@ -84,6 +84,6 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 
 - 2026-12-04 : **RG076 ajoutée** (TSC) dans `02_business_rules-FR/EN.md` — cascades de suppression (complément RG023) couvrant états de relation, transitions d'état et participations d'agents aux états ; cartes incohérentes autorisées.
 
-Prochaine règle à rédiger : RG077 (filtre agent dual) ; puis RG035/RG069/RG070 à marquer supprimées (numéros conservés).
+- 2026-12-04 : **RG077 ajoutée et RG035/RG069/RG070 marquées supprimées** (TSC) dans `02_business_rules-FR/EN.md` — RG077 : filtre agent **dual selon la vue** (participations dans « Journeys » ; agents associés aux états de relation dans « Relationships »/« Preview ») ; RG035/RG069/RG070 : « supprimée (TSK54), numéro conservé pour la traçabilité » (convention en vigueur, à réévaluer ultérieurement) ; référence à la matrice retirée de RG067. Nouvelles règles du mécanisme terminées : RG071–RG077. Reste : matrices d'implémentation (`docs/projet/implementation-*`) et docs conception 03/05 à aligner.
 
 Reste côté spécifications : les **nouvelles règles de gestion RG** dans `02_business_rules`.

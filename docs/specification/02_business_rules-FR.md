@@ -158,11 +158,9 @@
 - **Description** : La suppression d'un parcours réaffecte au parcours par défaut les rattachements des blocs qui n'appartenaient qu'à lui (aucun bloc orphelin).
 - **Classification** : 2. Structure de la carte narrative
 
-## RG035
-- **Description** : Une relation est binaire (exactement deux agents **distincts** — aucune relation d'un agent à lui-même — paire non ordonnée, TSK25), non dirigée et typée, et ancrée à exactement un bloc ; son type est lu dans la liste de valeurs du fichier de configuration ; il ne peut exister qu'une seule relation par couple (bloc, paire d'agents) : le lien entre un bloc et une relation est unique (décision TSC séance 06, pour le MVP) ; les entités Bloc et Relation restent distinctes dans le modèle de données, afin de permettre en post-MVP plusieurs relations — donc plusieurs types — par paire et par bloc ; **révisé séance 14 (TSK53)** : la relation porte un **état** `kind` ∈ {`initial`, `evolution`, `final`} affiché entre parenthèses après le type (`typ (kind)`) — pour chaque parcours auquel appartient le bloc d'ancrage : 1 et 1 seul état `initial`, 0..n états `evolution`, 0..1 état `final` (validé à la création/modification) ; si le bloc d'ancrage de l'état `initial` est supprimé, le premier état de la relation devient la première évolution restante, jusqu'à correction manuelle (cascade RG023, cartes incohérentes autorisées).
+## RG035 — **supprimée (TSK54)**
+- **Description** : Cette règle n'a plus d'objet avec le mécanisme de gestion des relations par états de relation (TSK54). Le numéro est conservé pour la traçabilité.
 - **Classification** : 2. Structure de la carte narrative
-
-## 3. Logique des parcours et appartenance
 
 ## RG037
 - **Description** : À la création d'une carte narrative, un parcours par défaut est automatiquement créé.
@@ -261,7 +259,7 @@
 - **Classification** : 5. Architecture technique et modèle de données
 
 ## RG060
-- **Description** : Les métadonnées de représentation graphique (positions des blocs, ordre des lignes/colonnes de la matrice « Relationships » — RG070) sont stockées dans un fichier dédié associé au projet et restaurées à la réouverture.
+- **Description** : Les métadonnées de représentation graphique (positions des blocs et des cartes d'état de relation) sont stockées dans un fichier dédié associé au projet et restaurées à la réouverture.
 - **Classification** : 5. Architecture technique et modèle de données
 
 ## RG061
@@ -296,12 +294,12 @@
 - **Description** : Le bloc Début appartient à tous les parcours de la carte narrative et l'auteur ne peut jamais modifier ce rattachement : à la création d'un parcours, le bloc Début y est automatiquement rattaché ; dans le dialogue d'édition du bloc Début, la liste des parcours est désactivée (RG042) ; la suppression d'un parcours ne le concerne jamais (RG034). Acté séance 06 ; implémentation prévue en tâche dédiée avant TSK20.
 - **Classification** : 3. Logique des parcours et appartenance
 
-## RG069
-- **Description** : Dans la vue « Relationships », la matrice affiche **tous les agents du projet**, même ceux qui n'ont aucune relation ; la cellule (A, B) affiche le type **et l'état** (`typ (kind)`) de la relation courante de la paire A-B au bloc sélectionné — relation ancrée au dernier bloc de rang inférieur ou égal au rang du bloc sélectionné **dans le parcours de référence** (parcours actif si le filtre est activé, parcours par défaut sinon ; repli : rang minimal multi-parcours si le bloc sélectionné n'appartient pas au parcours de référence) ; si cette relation courante est d'état `final` et que le bloc sélectionné est strictement ultérieur à son bloc d'ancrage, la cellule est **vide** (la relation n'est plus matérialisée au-delà de l'ancrage du `final`) — **révision séance 14 (TSK53)** (donnée dérivée, jamais stockée) — une seule relation par (bloc, paire), donc un seul type par cellule (RG035) — matrice en **triangle supérieur** (révision séance 10 TSK32 : exactement une case active par paire, ligne < colonne) ; la liste des blocs du panneau latéral est ordonnée du haut vers le bas par **rang minimal sur tous les parcours** (ex æquo par identifiant de bloc), restreinte aux blocs visibles sous les filtres actifs (intersection RG064) ; le bloc sélectionné par défaut est le bloc Début (RG068) — à l'arrivée depuis un bloc sélectionné dans « Journeys », ce bloc s'il appartient au filtre actif, sinon le Début (un élément hors filtre n'est pas sélectionnable) ; sous filtre agent actif, les agents non concernés sont estompés (même opacité que RG063) et la création d'une relation les concernant est interdite. Actée séance 06.
+## RG069 — **supprimée (TSK54)**
+- **Description** : Cette règle n'a plus d'objet avec le mécanisme de gestion des relations par états de relation (TSK54). Le numéro est conservé pour la traçabilité.
 - **Classification** : 4. Visualisation et interaction
 
-## RG070
-- **Description** : Dans la vue « Relationships », la matrice est en **triangle supérieur** (révision séance 10, TSK32) : les lignes et les colonnes portent les **mêmes agents** avec un **seul ordre partagé** — ordre initial alphabétique sur le libellé de l'agent (ex æquo par identifiant) ; l'auteur déplace un agent en glissant sa carte d'en-tête (déplacement contraint à l'axe de la carte), ce qui réordonne **simultanément la ligne et la colonne** ; l'ordre est persisté au niveau projet dans le fichier layout projet (`relationships_view_agent_order`, migration des anciens `relationships_view_row_order`/`column_order` puis `relationships_axis_order`, comme RG067) et restauré à la réouverture ; sans valeur métier. La diagonale est neutralisée (pas d'auto-relation, RG035) et le triangle inférieur est vide et non interactif → **exactement une case active par paire d'agents** (ligne < colonne). La matrice est une scène de **cellules carrées** (`relationships_view_cell_size_px`) ; les cartes d'en-tête ont le rendu des blocs narratifs (80×40, bordure `block_scene_color`) ; la case active (A, B) matérialise la relation de la paire au bloc sélectionné sous forme de **carte Relationship** (bordure `relationships_view_card_border_color` #E06666 = couleur Pivot/Condition, libellé = `typ (kind)` — révision séance 14, TSK53) : **clic droit uniquement** → menu contextuel (case vide : « New... » pré-rempli paire + bloc courant ; case remplie : édition/suppression de la relation + « View in Journeys view »), le menu contextuel étant aussi actif sur les cartes d'agent. Actée séance 06, révisée séance 09 (TSK29), **révisée séance 10 (TSK32)**.
+## RG070 — **supprimée (TSK54)**
+- **Description** : Cette règle n'a plus d'objet avec le mécanisme de gestion des relations par états de relation (TSK54). Le numéro est conservé pour la traçabilité.
 - **Classification** : 4. Visualisation et interaction
 
 ## RG071
@@ -327,3 +325,7 @@
 ## RG076
 - **Description** : Suppressions en cascade (complément de RG023) : la suppression d'un **agent** entraîne celle de ses participations et de ses participations aux états de relation ; celle d'un **bloc** entraîne celle de ses transitions, de ses participations, des **états de relation qui y sont ancrés** et de ses nœuds de parcours ; celle d'un **état de relation** entraîne celle de ses **transitions d'état** et de ses participations d'agents ; celle d'une **transition entre blocs** entraîne celle des nœuds de parcours la référençant. L'application autorise les cartes résultantes incohérentes.
 - **Classification** : 2. Structure de la carte narrative
+
+## RG077
+- **Description** : Le **filtre agent est dual selon la vue** : dans la vue « Journeys », il porte sur les **participations** (blocs auxquels l'agent participe) ; dans la vue « Relationships » et l'aperçu « Preview », il porte directement sur les **agents associés aux états de relation** (seuls les états auxquels l'agent participe et les transitions entre états conservés restent pleinement visibles).
+- **Classification** : 4. Visualisation et interaction
