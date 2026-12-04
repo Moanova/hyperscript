@@ -31,3 +31,5 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 - 2026-12-04 : créée en To do puis passée en **Doing** (dépendance #TSK53 Done le même jour) — mode analyse exclusivement, livrables documentaires. Constats de départ : TSK53 (états `kind`) livrée et pushée (`231f4fe`), mais tests utilisateur insuffisants → re-conception deeper nécessaire.
 
 - 2026-12-04 : **revue documentaire faite** — `docs/conception/06_relationships_macro_design-FR/EN.md` initialisé avec la liste exhaustive des références à « Relationships » dans `docs/conception/` + `docs/specification/`.
+
+- 2026-12-04 : **premier retour TSC sur la vision macro consigné** dans `docs/conception/06_relationships_macro_design-FR/EN.md` — vision jugée globalement cohérente (alignement blocs/parcours, réutilisation de `BaseGraphicsWorkspace` TSK47, RG044, RG068) ; 8 difficultés à anticiper listées (double graphe + ancrage croisé, modèle à refondre, migration, preview/export, filtres, unicité, chantier lourd) + 4 questions ouvertes.

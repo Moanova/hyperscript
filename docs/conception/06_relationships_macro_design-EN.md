@@ -139,3 +139,34 @@ Exhaustive review of both folders (line-by-line search for "Relationships"): **8
 
 ### `docs/specification/05_menu-FR.yaml`
 - `docs/specification/05_menu-FR.yaml:170` — description: "Le menu contextuel doit rester aligné dynamiquement sur le menu applicatif (mêmes actions et gestionnaires), selon la vue a…
+
+---
+
+## First TSC feedback on the macro vision (session 14, 2026-12-04)
+
+**Proposed vision**: treat relationships like blocks — a linear chain of **relationship states** (initial → … → final) linked by transitions, each state anchored to one or more narrative blocks; graphical representation identical to journeys (state cards + anchor badges + transitions); no more "Relationships" matrix, no "Block Sequence" under the agent filter. Initial/final states mark the anchor to the first/last blocks of the journeys, not the semantic beginning/end of the relationship. A state can belong to several journeys, with branches (pivot/condition states), so relationships can evolve differently per journey. Relationships may involve more than two agents.
+
+### Overall coherence — strengths
+
+1. **Strong alignment with the existing model**: blocks = nodes + transitions (RG028 type matrix), journeys = sequences (RG044, `journey_node.sequence_order`), participations = badges on blocks. Making relationship states "nodes of a second graph" reuses exactly these mechanisms: `BaseGraphicsWorkspace` (TSK47, `src/ui/views/base_workspace.py:38`), `BaseNode`/`Connection`, journey/transition use cases, layout persistence (RG060), filters (FN029/RG048).
+2. **The initial/final anchoring to first/last journey blocks fits RG068** (the Start block belongs to all journeys) and avoids inventing a clock: rank stays `sequence_order`.
+3. **Multi-agent is natural**: "participations" become "agents of a relationship state" — the concept already exists (`Participation` agent↔block), to be transposed agent↔state.
+4. **Real UI simplification**: the matrix (RG069/RG070) and the Block Sequence go away; one graphical mechanism (the "Journeys" one) instead of two.
+
+### Difficulties to anticipate
+
+1. **Two graphs, one cross-anchor**: a relationship state anchored to a narrative block (anchor badge) and a block able to anchor several states — cross-navigation to redefine (FN032 equivalent), risk of confusion between the Start block and the initial state.
+2. **Data model to rework**: new entity (relationship state) + state transitions + journey attachment (generalize `journey_node` or create `relationship_state_node`) + agent badges on states. Vocabulary to reconcile: `initial/evolution/final` (TSK53) vs `pivot/condition` (vision) vs block types (Start/Scene/Pivot/Condition/End).
+3. **State chaining matrix** (RG028 equivalent) to define; cycles allowed as for journeys?
+4. **Migration of existing projects**: relationships (block, pair, typ, kind) → states (one relationship = one state anchored to its block, kind → state type).
+5. **Preview / export**: the current per-anchor-block relationship rendering must be reworked (journey state sequence; the history is the sequence itself).
+6. **Filters**: the new "relationship states" view must take part in the journey filter (FN029); the agent filter (FN039) changes meaning (no more Block Sequence).
+7. **Uniqueness to redefine**: RG035 (block, pair) disappears — new rule, e.g. one anchored state per block, or multiple badges allowed?
+8. **Heavy workstream**: model + JSON + migration + use cases + new view (tab +1, menus, context menus, snap) + specs + tests — to be split into tasks; TSK52 (split `main_window.py`) would be a useful prerequisite.
+
+### Open questions for next steps
+
+- (a) Is a relationship state a type among {initial, pivot, condition, evolution, final}, or a reuse of block types?
+- (b) Is a state's anchor to a narrative block unique (one badge per block) or multiple?
+- (c) Is the "relationship states" view a separate tab or an overlay of "Journeys"?
+- (d) What happens to SU012/FN036 (matrix view) — replaced by a dedicated FN?

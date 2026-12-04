@@ -139,3 +139,34 @@ Revue exhaustive des deux dossiers (recherche de « Relationships » ligne à li
 
 ### `docs/specification/05_menu-FR.yaml`
 - `docs/specification/05_menu-FR.yaml:170` — description: "Le menu contextuel doit rester aligné dynamiquement sur le menu applicatif (mêmes actions et gestionnaires), selon la vue a…
+
+---
+
+## Premier retour TSC sur la vision macro (séance 14, 04-12-2026)
+
+**Vision proposée** : traiter les relations comme les blocs — enchaînement linéaire d'**états de relation** (initial → … → final) reliés par des transitions, chaque état ancré à un ou plusieurs blocs narratifs ; représentation graphique identique à celle des parcours (cartes d'états + badges d'ancrage + transitions) ; plus de matrice « Relationships » ni de « Block Sequence » sous le filtre agent. Les états initiaux/finaux signalent l'ancrage aux blocs de début/fin des parcours, pas le début/la fin sémantique de la relation. Un état peut appartenir à plusieurs parcours, avec embranchements (états « pivot » / « condition »), donc des évolutions différentes selon les parcours. Les relations peuvent dépasser deux agents.
+
+### Cohérence globale — les atouts
+
+1. **Alignement fort avec le modèle existant** : blocs = nœuds + transitions (RG028, matrice des types), parcours = séquences (RG044, `journey_node.sequence_order`), participations = badges sur les blocs. Faire des états de relation des « nœuds d'un second graphe » réutilise exactement ces mécanismes : `BaseGraphicsWorkspace` (TSK47, `src/ui/views/base_workspace.py:38`), `BaseNode`/`Connection`, les use cases de gestion de parcours et de transitions, la persistance des layouts (RG060), les filtres (FN029/RG048).
+2. **La sémantique d'ancrage initial/final aux blocs de début/fin de parcours colle avec RG068** (le bloc Start appartient à tous les parcours) et évite d'inventer une horloge : le rang reste `sequence_order`.
+3. **Multi-agents naturel** : les « participations » deviennent des « agents d'un état de relation » — le concept existe déjà (`Participation` agent↔bloc), à transposer agent↔état.
+4. **Simplification UI réelle** : suppression de la matrice (RG069/RG070) et du Block Sequence ; une seule mécanique graphique (celle de « Journeys ») au lieu de deux.
+
+### Difficultés à anticiper
+
+1. **Deux graphes, un ancrage croisé** : état de relation ancré à un bloc narratif (badge d'ancrage) et bloc pouvant ancrer plusieurs états — navigation croisée à redéfinir (équivalent FN032), risque de confusion entre « Start » bloc et état initial.
+2. **Modèle de données à refondre** : nouvelle entité (état de relation) + transitions d'états + attache aux parcours (généraliser `journey_node` ou créer `relationship_state_node`) + badges d'agents sur les états. Vocabulaire à concilier : `initial/evolution/final` (TSK53) vs `pivot/condition` (vision) vs types de blocs (Start/Scene/Pivot/Condition/End).
+3. **Matrice d'enchaînement des états** (équivalent RG028) à définir ; cycles autorisés comme pour les parcours ?
+4. **Migration des projets existants** : relations (bloc, paire, typ, kind) → états (une relation = un état ancré à son bloc, kind → type d'état).
+5. **Preview / export** : le rendu actuel des relations par bloc d'ancrage est à refondre (séquence d'états du parcours, historique = la séquence elle-même).
+6. **Filtres** : la nouvelle vue « états de relation » doit participer au filtre de parcours (FN029) ; le filtre agent (FN039) change de sens (plus de Block Sequence).
+7. **Unicité à redéfinir** : RG035 (bloc, paire) disparaît — nouvelle règle, ex. un seul état ancré par bloc, ou badges multiples autorisés ?
+8. **Chantier lourd** : modèle + JSON + migration + use cases + nouvelle vue (tab +1, menus, contextuels, snap) + specs + tests — à découper en tâches ; TSK52 (éclater `main_window.py`) serait un prérequis utile.
+
+### Questions ouvertes pour la suite
+
+- (a) Un état de relation = un type parmi {initial, pivot, condition, evolution, final}, ou réutilisation des types de blocs ?
+- (b) L'ancrage d'un état à un bloc narratif est-il unique (un badge par bloc) ou multiple ?
+- (c) La vue « états de relation » est-elle un onglet séparé ou une surcouche de « Journeys » ?
+- (d) Que deviennent SU012/FN036 (vue matrice) — remplacées par une FN dédiée ?
