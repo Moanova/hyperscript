@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 04-12-2026 — TSK39 validée → Done (5.1–5.2/5.3 livrés) ; TSK53 créée et passée en Doing (analyse conception : états des relations initial/évolution/final, point 6 TSK39) — état : **To do 1 · Doing 1 · Review 0 · Done 52** (54 tâches).
+- **Dernière modification** : 04-12-2026 — TSK39 validée → Done (5.1–5.2/5.3 livrés) ; TSK53 créée et passée en Doing (analyse conception : états des relations initial/évolution/final, point 6 TSK39) — TSK53 implémentée (états des relations) → Review — état : **To do 1 · Doing 0 · Review 1 · Done 52** (54 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -41,9 +41,9 @@
 
 ### Doing
 
-- [ ] TSK53 — Analyse conception : états des relations (initial/évolution/final, point 6 TSK39)
-
 ### Review
+
+- [ ] TSK53 — Analyse conception : états des relations (initial/évolution/final, point 6 TSK39)
 
 ### Done
 

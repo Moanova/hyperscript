@@ -174,12 +174,12 @@ class _MatrixCell(QGraphicsRectItem):
                 self.card = None
         else:
             if self.card is None:
-                self.card = MatrixRelationshipCard(rel.typ)
+                self.card = MatrixRelationshipCard(f"{rel.typ} ({rel.kind})")  # TSK53: label = typ (kind)
                 self.card.setParentItem(self)
                 self.card.setPos((self.rect().width() - _REL_CARD_W) / 2,
                                  (self.rect().height() - _REL_CARD_H) / 2)
                 self.card.setZValue(1)
-            self.card.set_relationship(rel.id, rel.typ, tooltip)
+            self.card.set_relationship(rel.id, f"{rel.typ} ({rel.kind})", tooltip)  # TSK53
             self.card.setOpacity(JourneyFilterService.filter_opacity() if dimmed else 1.0)
         self.update()
 
@@ -603,7 +603,10 @@ class RelationshipsWorkspace(QWidget):
                 continue
             rel = None
             if self._anchor_block_id is not None:
-                rel = RelationshipService.pair_state_at_block(nm, ai, aj, self._anchor_block_id)
+                rel = RelationshipService.pair_state_at_block(
+                    nm, ai, aj, self._anchor_block_id,
+                    reference_journey_id=RelationshipService.reference_journey_id(
+                        nm, self._journey_filter_active))  # TSK53
             dimmed = False
             clickable = True
             if rel is not None and rel.id not in vis_rel:
@@ -613,7 +616,7 @@ class RelationshipsWorkspace(QWidget):
                 clickable = False  # RG069: creation forbidden for uninvolved agents
             tooltip = ""
             if rel is not None:
-                tooltip = f"{rel.typ}\n{agents[ai].lb} — {agents[aj].lb}"
+                tooltip = f"{rel.typ} ({rel.kind})\n{agents[ai].lb} — {agents[aj].lb}"  # TSK53
                 if anchor is not None:
                     tooltip += f"\nAnchor: {anchor.lb} ({anchor.typ})"
                 if rel.note:

@@ -19,13 +19,16 @@ class ActivateJourneyUseCase:
     def __init__(self, project_service: ProjectService):
         self.project_service = project_service
 
-    def execute(self, journey: Journey) -> Optional[Journey]:
-        """Activate the journey as the current one; return True on success."""
+    def execute(self, journey: Journey, mark_modified: bool = True) -> Optional[Journey]:
+        """Activate the journey as the current one; return it on success.
+        TSK53 (session 14): mark_modified=False for the session-only reset to
+        the default journey when "All journeys" is re-checked (RG047)."""
         if not self.project_service.current_project:
             return None
         narrative_map = self.project_service.current_project.narrative_maps[0]  # MVP: single map
         if journey not in narrative_map.journey:
             return None
         narrative_map.active_journey_id = journey.id  # FN026
-        self.project_service.set_modified(True)
+        if mark_modified:
+            self.project_service.set_modified(True)
         return journey

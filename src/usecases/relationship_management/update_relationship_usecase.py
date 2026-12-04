@@ -24,10 +24,18 @@ class UpdateRelationshipUseCase:
 
     def execute(self, relationship: Relationship, typ: Optional[str] = None,
                 block_id: Optional[int] = None, note: Optional[str] = None,
-                content: Optional[str] = None) -> Optional[Relationship]:
+                content: Optional[str] = None,
+                kind: Optional[str] = None) -> Optional[Relationship]:
         # None means "unchanged"; pass "" to clear a field
-        """Apply the relationship updates; return it, or None when refused."""
+        """Apply the relationship updates (type, anchor, note, content, state kind
+        TSK53); return it, or None when refused."""
         narrative_map = self.project_service.current_project.narrative_maps[0]  # MVP: single map
+        if kind is not None:
+            new_block_id = block_id if block_id is not None else relationship.block_id
+            RelationshipService.check_kind_unicity(  # TSK53: per-journey kind unicity
+                narrative_map, relationship.agent_1_id, relationship.agent_2_id,
+                new_block_id, kind, exclude_relationship_id=relationship.id)
+            relationship.kind = kind  # validated by Relationship.__post_init__
         if typ is not None:
             if not RelationshipService.validate_type(typ):  # FN037
                 raise ValueError(f"Invalid relationship type: {typ}. "

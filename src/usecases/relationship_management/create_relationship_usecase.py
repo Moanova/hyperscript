@@ -27,8 +27,10 @@ class CreateRelationshipUseCase:
         self.project_service = project_service
 
     def execute(self, agent_1_id: int, agent_2_id: int, typ: str, block_id: int,
-                note: Optional[str] = None, content: Optional[str] = None) -> Optional[Relationship]:
-        """Create the relationship (distinct pair RG035, anchor block); return it, or None when refused."""
+                note: Optional[str] = None, content: Optional[str] = None,
+                kind: str = "evolution") -> Optional[Relationship]:
+        """Create the relationship (distinct pair RG035, anchor block, state kind
+        TSK53); return it, or None when refused."""
         project = self.project_service.current_project
         if project is None:
             return None
@@ -45,12 +47,15 @@ class CreateRelationshipUseCase:
         if RelationshipService.find_relationship(
                 narrative_map, block_id, agent_1_id, agent_2_id) is not None:
             return None  # RG035: duplicate (block, pair) refused
+        RelationshipService.check_kind_unicity(  # TSK53: per-journey kind unicity
+            narrative_map, agent_1_id, agent_2_id, block_id, kind)
         relationship = Relationship(
             id=narrative_map.get_next_id('relationship'),
             block_id=block_id,
             agent_1_id=agent_1_id,
             agent_2_id=agent_2_id,  # canonical sorted storage in Relationship.__post_init__ (TSK25)
             typ=typ,
+            kind=kind,  # TSK53: relationship state (validated by Relationship.__post_init__)
             note=(note if note and note.strip() else None),
             content=(content if content and content.strip() else None),
         )

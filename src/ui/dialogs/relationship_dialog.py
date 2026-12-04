@@ -22,7 +22,7 @@ from typing import List, Optional
 
 from PySide6.QtWidgets import QComboBox
 
-from core.models.data_model import Agent, NarrativeMap, Relationship
+from core.models.data_model import Agent, NarrativeMap, Relationship, RELATIONSHIP_KINDS
 from core.services.relationship_service import RelationshipService
 from config.config_loader import get as _get_config
 from ui.dialogs.base_dialog import FormDialog
@@ -80,6 +80,15 @@ class RelationshipDialog(FormDialog):
                 self.typ_combo.setCurrentIndex(index)
         self.form.addRow("Type:", self.typ_combo)
 
+        # State combo (TSK53 session 14: initial/evolution/final)
+        self.kind_combo = QComboBox()
+        self.kind_combo.addItems(RELATIONSHIP_KINDS)
+        if self.entity is not None:
+            index = self.kind_combo.findText(self.entity.kind)
+            if index >= 0:
+                self.kind_combo.setCurrentIndex(index)
+        self.form.addRow("State:", self.kind_combo)
+
         # Anchor block combo (ordered by minimum rank across all journeys, RG069)
         self.block_combo = QComboBox()
         self._block_ids = RelationshipService.ordered_anchor_block_ids(self._narrative_map)
@@ -117,12 +126,13 @@ class RelationshipDialog(FormDialog):
         self.accept()
 
     def get_values(self) -> dict:
-        """Return the entered values ('agent_1_id', 'agent_2_id', 'typ',
+        """Return the entered values ('agent_1_id', 'agent_2_id', 'typ', 'kind',
         'block_id', 'note', 'content')."""
         return {
             'agent_1_id': self.agent_1_combo.currentData(),
             'agent_2_id': self.agent_2_combo.currentData(),
             'typ': self.typ_combo.currentText(),
+            'kind': self.kind_combo.currentText(),  # TSK53
             'block_id': self.block_combo.currentData(),
             'note': self.note_edit.toPlainText(),
             'content': self.content_edit.toPlainText(),

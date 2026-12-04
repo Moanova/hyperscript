@@ -163,12 +163,22 @@ class Participation:
         return _entity_from_dict(cls, data)
 
 
+RELATIONSHIP_KINDS = ("initial", "evolution", "final")
+
+
+def _block_min_rank(narrative_map: 'NarrativeMap', block_id: int) -> int:
+    """Minimum sequence_order of a block across all journeys (RG069 ordering)."""
+    ranks = [jn.sequence_order for jn in narrative_map.journey_node if jn.block_id == block_id]
+    return min(ranks) if ranks else 0
+
+
 @dataclass
 class Relationship:
     """Non-directed, typed, binary agent-agent relationship, anchored to a block (RG035).
 
     The agent pair is unordered (TSK25): the two ids are stored canonically
-    sorted, so (A, B) and (B, A) denote the same pair.
+    sorted, so (A, B) and (B, A) denote the same pair. The state `kind`
+    (TSK53: initial/evolution/final) is displayed as `typ (kind)`.
     """
 
     id: int
@@ -176,6 +186,7 @@ class Relationship:
     agent_1_id: int  # Reference to Agent.id (canonical: the smaller id)
     agent_2_id: int  # Reference to Agent.id (canonical: the larger id)
     typ: str  # Relationship type, read from the configuration list (FN037)
+    kind: str = "evolution"  # TSK53: relationship state (RELATIONSHIP_KINDS)
     note: Optional[str] = None
     content: Optional[str] = None
     creation_date_time: datetime = field(default_factory=datetime.now)
@@ -186,6 +197,9 @@ class Relationship:
         # RG035 (TSK25): unordered pair — canonical sorted storage
         if self.agent_2_id < self.agent_1_id:
             self.agent_1_id, self.agent_2_id = self.agent_2_id, self.agent_1_id
+        # TSK53: state kind must be one of RELATIONSHIP_KINDS
+        if self.kind not in RELATIONSHIP_KINDS:
+            raise ValueError(f"invalid relationship kind: {self.kind!r}")
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize the entity to a JSON-compatible dict."""
@@ -271,7 +285,7 @@ class NarrativeMap:
             'lb': self.lb,
             'creation_date_time': _to_iso(self.creation_date_time),
             'modification_date_time': _to_iso(self.modification_date_time),
-            'active_journey_id': self.active_journey_id,
+            'active_journey_id': None,  # TSK53: session state, never persisted
             'block': [b.to_dict() for b in self.block],
             'transition': [t.to_dict() for t in self.transition],
             'participation': [p.to_dict() for p in self.participation],
@@ -283,19 +297,31 @@ class NarrativeMap:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'NarrativeMap':
         """Build the narrative map from its serialized dict (classmethod)."""
-        return cls(
+        raw_relationships = data.get('relationship', [])
+        nm = cls(
             id=data.get('id'),
             lb=data.get('lb'),
             creation_date_time=_from_iso(data.get('creation_date_time')),
             modification_date_time=_from_iso(data.get('modification_date_time')),
-            active_journey_id=data.get('active_journey_id'),
+            active_journey_id=None,  # TSK53: session state, never read from the file
             block=[Block.from_dict(b) for b in data.get('block', [])],
             transition=[Transition.from_dict(t) for t in data.get('transition', [])],
             participation=[Participation.from_dict(p) for p in data.get('participation', [])],
-            relationship=[Relationship.from_dict(r) for r in data.get('relationship', [])],
+            relationship=[Relationship.from_dict(r) for r in raw_relationships],
             journey=[Journey.from_dict(j) for j in data.get('journey', [])],
             journey_node=[Journey_node.from_dict(n) for n in data.get('journey_node', [])],
         )
+        # TSK53 migration: legacy relationships without "kind" -> the first of each
+        # pair (by minimum rank) becomes "initial", the others stay "evolution"
+        by_pair = {}
+        for raw, rel in zip(raw_relationships, nm.relationship):
+            if 'kind' in raw:
+                continue
+            by_pair.setdefault((rel.agent_1_id, rel.agent_2_id), []).append(rel)
+        for rels in by_pair.values():
+            rels.sort(key=lambda r: (_block_min_rank(nm, r.block_id), r.id))
+            rels[0].kind = "initial"
+        return nm
 
     def get_active_journey(self) -> Optional['Journey']:
         """Return the active journey; None active_journey_id means the default journey."""

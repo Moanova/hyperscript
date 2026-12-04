@@ -266,7 +266,7 @@ class PreviewService:
             a1 = agent_by_id.get(r.agent_1_id)
             a2 = agent_by_id.get(r.agent_2_id)
             pair = f"{_esc(a1.lb if a1 else '?')} — {_esc(a2.lb if a2 else '?')}"
-            label = f"{pair} : {_esc(r.typ)}"
+            label = f"{pair} : {_esc(r.typ)} ({_esc(r.kind)})"  # TSK53: state in parentheses
             if r.note:
                 if notes_as_title:
                     label = f'<span title="{_esc(r.note)}">{label}</span>'

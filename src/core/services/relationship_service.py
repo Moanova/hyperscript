@@ -98,18 +98,86 @@ class RelationshipService:
                       key=lambda bid: (RelationshipService.block_min_rank(narrative_map, bid), bid))
 
     @staticmethod
+    def block_rank_in_journey(narrative_map: NarrativeMap, block_id: int,
+                              journey_id: int) -> Optional[int]:
+        """Rank of a block in a given journey (its sequence_order, RG044);
+        None when the block is not attached to that journey."""
+        for jn in narrative_map.journey_node:
+            if jn.block_id == block_id and jn.journey_id == journey_id:
+                return jn.sequence_order
+        return None
+
+    @staticmethod
+    def reference_journey_id(narrative_map: NarrativeMap, filter_active: bool) -> Optional[int]:
+        """TSK53 (session 14): the reference journey for state derivation - the
+        active journey when the journey filter is on, the default journey
+        otherwise (same rule as RG040 for new-block attachment)."""
+        if filter_active:
+            active = narrative_map.get_active_journey()
+            return active.id if active else None
+        from core.services.journey_service import JourneyService
+        default = JourneyService.get_default_journey(narrative_map)
+        return default.id if default else None
+
+    @staticmethod
+    def check_kind_unicity(narrative_map: NarrativeMap, agent_1_id: int, agent_2_id: int,
+                           block_id: int, kind: str,
+                           exclude_relationship_id: Optional[int] = None) -> None:
+        """TSK53 (session 14): for each journey the anchor block belongs to, a pair
+        has at most one 'initial' and at most one 'final' state (evolutions are
+        unlimited). Raises ValueError on violation."""
+        if kind not in ("initial", "final"):
+            return
+        journey_ids = {jn.journey_id for jn in narrative_map.journey_node
+                       if jn.block_id == block_id}
+        for r in RelationshipService.get_pair_relationships(narrative_map, agent_1_id, agent_2_id):
+            if exclude_relationship_id is not None and r.id == exclude_relationship_id:
+                continue
+            if r.kind != kind:
+                continue
+            r_journeys = {jn.journey_id for jn in narrative_map.journey_node
+                          if jn.block_id == r.block_id}
+            if journey_ids & r_journeys:
+                raise ValueError(
+                    f"a '{kind}' state already exists for this pair "
+                    f"in a journey of the anchor block")
+
+    @staticmethod
     def pair_state_at_block(narrative_map: NarrativeMap, agent_1_id: int, agent_2_id: int,
-                            block_id: int) -> Optional[Relationship]:
-        """RG069/SU011: the state of an agent pair at a given block = the
-        relationship anchored to the last block of rank lower than or equal to
-        the block's rank (ranks = minimum across all journeys). Derived data,
-        never stored. With RG035 (unique (block, pair)) at most one
-        relationship per (block, pair), so the result is unambiguous."""
-        threshold = RelationshipService.block_min_rank(narrative_map, block_id)
+                            block_id: int,
+                            reference_journey_id: Optional[int] = None) -> Optional[Relationship]:
+        """RG069/SU011, revised session 14 (TSK53): the current state of an agent
+        pair at a given block = the relationship anchored to the last block of
+        rank lower than or equal to the block's rank IN THE REFERENCE JOURNEY
+        (active journey if the filter is on, default journey otherwise). Fallback:
+        minimum rank across all journeys when the selected block does not belong
+        to the reference journey. If that current relationship has kind "final"
+        and the selected block is strictly after its anchor, the result is None
+        (the relationship is not materialized beyond the final anchor - empty
+        cell). Derived data, never stored. With RG035 (unique (block, pair)) at
+        most one relationship per (block, pair), so the result is unambiguous."""
+        ref = reference_journey_id
+        if ref is not None and RelationshipService.block_rank_in_journey(
+                narrative_map, block_id, ref) is None:
+            ref = None  # selected block outside the reference journey: fallback
+        if ref is not None:
+            threshold = RelationshipService.block_rank_in_journey(narrative_map, block_id, ref)
+
+            def rank_of(r: Relationship) -> Optional[int]:
+                # only states whose anchor belongs to the reference journey count
+                return RelationshipService.block_rank_in_journey(narrative_map, r.block_id, ref)
+        else:
+            threshold = RelationshipService.block_min_rank(narrative_map, block_id)
+
+            def rank_of(r: Relationship) -> Optional[int]:
+                return RelationshipService.block_min_rank(narrative_map, r.block_id)
         best = None
         best_rank = -1
         for r in RelationshipService.get_pair_relationships(narrative_map, agent_1_id, agent_2_id):
-            rank = RelationshipService.block_min_rank(narrative_map, r.block_id)
-            if rank <= threshold and rank > best_rank:
-                best, best_rank = r, rank
+            rank = rank_of(r)
+            if rank is None or rank > threshold or rank <= best_rank:
+                continue
+            best, best_rank = r, rank
+        if best is not None and best.kind == "final" and threshold > best_rank:
+            return None  # TSK53: empty cell beyond the final anchor
         return best

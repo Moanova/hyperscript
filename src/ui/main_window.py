@@ -1065,8 +1065,16 @@ class MainWindow(QMainWindow):
 
     def _set_journey_filter_active(self, active: bool):
         """FN029/RG048: toggle the journey filter on the map views (visual only,
-        RG047: does not mark the project as modified)."""
+        RG047: does not mark the project as modified). TSK53 (session 14):
+        re-checking "All journeys" also resets the active journey to the default
+        one, without marking the project as modified (session state)."""
         self.journey_filter_active = active
+        if not active:  # TSK53: reset active journey to the default (no set_modified)
+            nm = self._current_narrative_map()
+            if nm is not None:
+                default = JourneyService.get_default_journey(nm)
+                if default is not None and nm.active_journey_id != default.id:
+                    self.activate_journey_usecase.execute(default, mark_modified=False)
         if self.journeys_workspace is not None:
             self.journeys_workspace.set_journey_filter_active(active)
         if self.relationships_workspace is not None:  # TSK27: resync the side panel
@@ -1320,7 +1328,7 @@ class MainWindow(QMainWindow):
         values = dialog.get_values()
         rel = self.create_relationship_usecase.execute(
             values['agent_1_id'], values['agent_2_id'], values['typ'], values['block_id'],
-            note=values['note'], content=values['content'])
+            note=values['note'], content=values['content'], kind=values['kind'])  # TSK53
         if rel is None:
             self.info_bar.show_message(
                 "Relationship refused: a relationship already exists for this (block, agent pair) (RG035)")
@@ -1346,7 +1354,7 @@ class MainWindow(QMainWindow):
         values = dialog.get_values()
         result = self.update_relationship_usecase.execute(
             rel, typ=values['typ'], block_id=values['block_id'],
-            note=values['note'], content=values['content'])
+            note=values['note'], content=values['content'], kind=values['kind'])  # TSK53
         if result is None:
             self.info_bar.show_message(
                 "Relationship refused: the new anchor block already holds a relationship for this pair (RG035)")
@@ -1510,7 +1518,9 @@ class MainWindow(QMainWindow):
         anchor = ws.get_anchor_block_id()
         rel = None
         if a_row is not None and a_col is not None and anchor is not None:
-            rel = RelationshipService.pair_state_at_block(nm, a_row, a_col, anchor)
+            rel = RelationshipService.pair_state_at_block(
+                nm, a_row, a_col, anchor,
+                reference_journey_id=RelationshipService.reference_journey_id(nm, self.journey_filter_active))  # TSK53
         menu = QMenu(self)
         menu.setStyleSheet(theme.CONTEXT_MENU_STYLESHEET)
         if rel is not None:
@@ -1588,7 +1598,9 @@ class MainWindow(QMainWindow):
         a_row, a_col = ws.agent_id_at_row(row), ws.agent_id_at_col(col)
         block_id = ws.get_anchor_block_id()
         if a_row is not None and a_col is not None and block_id is not None:
-            rel = RelationshipService.pair_state_at_block(nm, a_row, a_col, block_id)
+            rel = RelationshipService.pair_state_at_block(
+                nm, a_row, a_col, block_id,
+                reference_journey_id=RelationshipService.reference_journey_id(nm, self.journey_filter_active))  # TSK53
             if rel is not None:
                 block_id = rel.block_id
         # TSK39 (2.2): setCurrentTab (emits currentChanged -> the page really
