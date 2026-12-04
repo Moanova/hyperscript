@@ -287,7 +287,7 @@ The decision "strictly linear, no cycles" can be read two ways:
 ## Model v1.1 adjustments (session 14, TSC decisions)
 
 - **`state_types` vocabulary agreed**: {`initial`, `evolution`, `pivot`, `condition`, `final`} (block mapping: initial↔Start, final↔End, evolution↔Scene, pivot/condition shared).
-- **`StateAgent` removed**: the (state_id, agent_id) tuple uniqueness was self-evident (relation-entity key), and above all **state badges carry the anchor blocks, not the agents** — visually, a state card shows **narrative block** badges (like the participation badges on Journeys blocks, transposed). Consequence: the agents involved in a relationship are read through the anchor blocks and their participations; model v1 has no agent↔state entity.
+- **`StateAgent` removed**: the (state_id, agent_id) tuple uniqueness was self-evident (relation-entity key), and above all **state badges carry the anchor blocks, not the agents** — visually, a state card shows **narrative block** badges (like the participation badges on Journeys blocks, transposed). Consequence: the agents involved in a relationship are read through the anchor blocks and their participations; model v1 has no agent↔state entity — **overturned in v1.3** (`StateAgent` restored, see section below).
 - **Linearity: reading (B) agreed** — linear **per journey**: the state graph may branch at pivot/condition states, a journey's state sequence is linear and cycle-free (consistent with RG028/RG041/RG044).
 
 ### Model v1.1 (summary)
@@ -304,3 +304,12 @@ The decision "strictly linear, no cycles" can be read two ways:
 
 - **`Journey_node` not generalized**: since every relationship state is **mandatorily anchored** (`anchor_block_id` required), there is no need to attach it directly to journeys. A state's membership in a journey is **derived from its anchor block** (a state belongs to the same journeys as its anchor block), and its rank in a journey is that anchor block's `sequence_order`. No state-type `Journey_node` is stored.
 - **Ripple effect in `07_data_model` v2** (FR/EN): `Journey_node` restored with `block_id` only; `journey_node_card` cardinality from `Block` only; `Relationship_state` description and derived-membership note updated accordingly.
+
+---
+
+## Model v1.3 adjustments (session 14, TSC decision)
+
+- **`StateAgent` restored** (overturns the v1.1 "StateAgent removed" decision): the state↔agent association exists as **stored data** { id, state_id, agent_id, dates }, with uniqueness of the (state_id, agent_id) tuple. It holds the **agents participating in the state**, viewed and edited via the state's **Edit** dialog — which opens relationships to **more than two agents** (goal of the macro vision).
+- **Badges ≠ agents**: the state card badge remains the **anchor block** (whether the anchor is set or not); participating agents are not shown as badges.
+- **Agent filter, dual depending on the view**: "Journeys" view → acts on **participations** (unchanged); "Relationships" view → acts **directly on `state_agent`** (keeps only state sequences containing at least one state associated with the filtered agent).
+- **Ripple effects**: `07_data_model` v2 (FR/EN) extended (`$defs.StateAgent`, `state_agent` property of `Narrative_map`, `state_agent_card` cardinality, deletion cascades); **SU012 rewritten** in `01_user_stories-FR/EN.md` (Relationships view = graph of state cards connected by state transitions; no more agent × agent matrix nor block sequence panel).

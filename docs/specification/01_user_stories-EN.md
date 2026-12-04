@@ -210,13 +210,13 @@
     - The dedicated view (SU012) is initialized separately.
 
 
-## SU012: Manage the "Relationships" view
-- **Description**: As an author, I can visualize in a dedicated workspace the agent matrix (one agent per row and per column), each cell showing the type of the relationship state between the agent pair at the selected block, with a side panel listing the blocks in sequence order, and with cross-navigation to the anchor block in the "Journeys" view.
+## SU012: View the "Relationships" view
+- **Description**: As an author, I can view the narrative map's relationship states in a dedicated workspace as cards connected by state transitions — just as the "Journeys" view shows narrative blocks connected by transitions — each card displaying its anchor block as a badge, in order to follow how relationships evolve along the story and the journeys.
 - **Details**:
-    - The "Relationships" view displays **all the project's agents**, even those with no (yet) relationship.
-    - The matrix is symmetric (non-directed relationships, RG035); the initial row/column order is alphabetical on the label (ties by identifier), and the user can move each row and each column (order persisted at project level, as RG067).
-    - Cell (A, B) shows the type of the A-B pair's state at the selected block: the relationship anchored to the last block of rank lower than or equal to the selected block's rank (derived data, never stored); there is only one relationship per (block, pair), hence a single type per cell (RG035); the cell is empty if the pair has no anchor at a lower or equal rank.
-    - The side panel (on the right) contains, from top to bottom: the journey filter zone, the agent filter zone (mirrors of the "Display" menu — same actions, always synchronized state, two ways to trigger the same action; RG047/RG048/RG063), then the block list ordered from top to bottom by **minimum rank across all journeys** (ties by block identifier), restricted to the blocks visible under the active filters (intersection RG064).
-    - By default, the **Start** block is selected (the Start belongs to all journeys — business rule adopted session 06, to be implemented in a dedicated task before TSK20); when arriving on the view from a block selected in "Journeys", that block is selected if it belongs to the active filter, otherwise the Start (an element outside the filter is not selectable, RG048). This state is visual and not persisted (RG047/RG056).
-    - Cross-navigation: from "Relationships", "View in Journeys view" switches to "Journeys" and focuses the relationship's anchor block (FN032; temporary visual state RG056).
-- **MVP scope**: the "Relationships" view (matrix + side panel) is part of the MVP.
+    - The "Relationships" view shows **one card per relationship state** (label, type from `state_types`, note); **state transitions** connect the cards along each relationship's initial → … → final chain.
+    - Each card displays its state's **anchor block** as a badge (whether the anchor is set or not); the agents participating in the state are viewed and edited via the state's **Edit** dialog (`state_agent`).
+    - Cross-navigation: from "Relationships", "View in Journeys view" switches to "Journeys" and focuses the state's anchor block (FN032; temporary visual state RG056).
+    - **Derived journey membership**: a state is displayed iff its anchor block belongs to the journeys visible under the active journey filter (RG048); with "All journeys", all states are displayed.
+    - **Agent filter (dual depending on the view)**: in "Relationships", it acts directly on `state_agent` data — it keeps only the state sequences containing at least one state associated with the filtered agent (transitions between kept states remain displayed); in "Journeys", it acts on agents' participations in blocks (unchanged).
+    - The agent × agent matrix and the block sequence side panel are removed.
+- **MVP scope**: the reworked "Relationships" view is part of the MVP.

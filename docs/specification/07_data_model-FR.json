@@ -2,7 +2,7 @@
    "$schema": "http://json-schema.org/draft-07/schema#",
    "name": "Hyperscript ::: Modèle de données",
    "version": "0.2.0-alpha",
-   "description": "Modèle de données des projets Hyperscript : projets, cartes narratives, blocs narratifs, transitions, participations, états de relation (chaînes d'états) et parcours. — v2 (TSK54, séance 14) : Relationship remplacé par Relationship_state + State_transition ; l'appartenance d'un état à un parcours est dérivée de son bloc d'ancrage (Journey_node inchangé)",
+   "description": "Modèle de données des projets Hyperscript : projets, cartes narratives, blocs narratifs, transitions, participations, états de relation (chaînes d'états) et parcours. — v2 (TSK54, séance 14) : Relationship remplacé par Relationship_state + State_transition + StateAgent (v1.3 : agents participants à un état, donnée de filtrage) ; l'appartenance d'un état à un parcours est dérivée de son bloc d'ancrage (Journey_node inchangé)",
    "type": "object",
    "properties": {
       "id": {
@@ -123,6 +123,13 @@
                   "$ref": "#/$defs/State_transition"
                },
                "description": "Transitions entre états de relation (TSK54)"
+            },
+            "state_agent": {
+               "type": "array",
+               "items": {
+                  "$ref": "#/$defs/StateAgent"
+               },
+               "description": "Associations état↔agent de la carte : agents participant à un état de relation (édités via le dialogue Edit de l'état ; donnée du filtre agent de la vue Relationships ; TSK54 v1.3)"
             }
          },
          "required": [
@@ -478,6 +485,41 @@
             "to_state_id",
             "creation_date_time"
          ]
+      },
+      "StateAgent": {
+         "type": "object",
+         "category": "relationship",
+         "description": "Association état↔agent (TSK54 v1.3) : agents participant à un état de relation ; unicité du tuple (state_id, agent_id) ; éditée via le dialogue Edit de l'état (relations multi-agents possibles) et utilisée directement par le filtre agent de la vue Relationships ; PAS affichée en badge (les badges des cartes d'état = bloc d'ancrage)",
+         "properties": {
+            "id": {
+               "type": "integer",
+               "description": "Identifiant unique de l'association"
+            },
+            "state_id": {
+               "type": "integer",
+               "description": "Identifiant de l'état (référence à Relationship_state.id)"
+            },
+            "agent_id": {
+               "type": "integer",
+               "description": "Identifiant de l'agent participant (référence à Agent.id)"
+            },
+            "creation_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Date et heure de création"
+            },
+            "modification_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Date et heure de dernière modification"
+            }
+         },
+         "required": [
+            "id",
+            "state_id",
+            "agent_id",
+            "creation_date_time"
+         ]
       }
    },
    "cardinalities": [
@@ -540,6 +582,18 @@
             "to": "0..*"
          },
          "directional_relationship": true
+      },
+      {
+         "name": "state_agent_card",
+         "description": "0 ou n agents participent à 0 ou n états de relation ; unicité du tuple (state_id, agent_id) ; badges des cartes d'état = bloc d'ancrage, pas les agents (TSK54 v1.3)",
+         "from": "Agent",
+         "to": "Relationship_state",
+         "relationship": "StateAgent",
+         "cardinality": {
+            "from": "0..*",
+            "to": "0..*"
+         },
+         "directional_relationship": false
       }
    ],
    "notes": [
@@ -547,7 +601,7 @@
       "Les relations directionnelles ont une source et une cible.",
       "Appartenance à un parcours dérivée (jamais stockée) : une Transition appartient à un parcours ssi ses deux blocs extrémités y appartiennent ; une Participation ou un état de relation (Relationship_state) y appartient ssi son bloc d'ancrage y appartient (TSK54).",
       "Enchaînement des états de relation : la séquence des états d'une relation est explicitée par les State_transition ; par parcours, la séquence d'états est strictement linéaire et sans cycle (TSK54, lecture B).",
-      "Cascades de suppression : suppression d'un agent → ses participations ; d'un bloc → ses transitions, participations, états de relation ancrés et nœuds de parcours ; d'un état de relation → ses transitions d'état (State_transition) et ses nœuds de parcours ; d'une transition → les nœuds de parcours la référençant.",
+      "Cascades de suppression : suppression d'un agent → ses participations et associations state_agent ; d'un bloc → ses transitions, participations, états de relation ancrés et nœuds de parcours ; d'un état de relation → ses transitions d'état (State_transition) et ses associations state_agent ; d'une transition → les nœuds de parcours la référençant.",
       "Pas de migration des projets planoscript existants (hors périmètre) : les clés JSON sont définies librement pour hyperscript."
    ]
 }

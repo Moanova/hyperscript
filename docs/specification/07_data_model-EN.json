@@ -2,7 +2,7 @@
    "$schema": "http://json-schema.org/draft-07/schema#",
    "name": "Hyperscript ::: Data Model",
    "version": "0.2.0-alpha",
-   "description": "Hyperscript project data model: projects, narrative maps, narrative blocks, transitions, participations, relationship states (state chains) and journeys. — v2 (TSK54, session 14): Relationship replaced by Relationship_state + State_transition; a state's membership in a journey is derived from its anchor block (Journey_node unchanged)",
+   "description": "Hyperscript project data model: projects, narrative maps, narrative blocks, transitions, participations, relationship states (state chains) and journeys. — v2 (TSK54, session 14): Relationship replaced by Relationship_state + State_transition + StateAgent (v1.3: agents participating in a state, agent-filter data); a state's membership in a journey is derived from its anchor block (Journey_node unchanged)",
    "type": "object",
    "properties": {
       "id": {
@@ -123,6 +123,13 @@
                   "$ref": "#/$defs/State_transition"
                },
                "description": "Transitions between relationship states (TSK54)"
+            },
+            "state_agent": {
+               "type": "array",
+               "items": {
+                  "$ref": "#/$defs/StateAgent"
+               },
+               "description": "State↔agent associations of the map: agents participating in a relationship state (edited via the state's Edit dialog; data used by the agent filter of the Relationships view; TSK54 v1.3)"
             }
          },
          "required": [
@@ -478,6 +485,41 @@
             "to_state_id",
             "creation_date_time"
          ]
+      },
+      "StateAgent": {
+         "type": "object",
+         "category": "relationship",
+         "description": "State↔agent association (TSK54 v1.3): agents participating in a relationship state; uniqueness of the (state_id, agent_id) tuple; edited via the state's Edit dialog (multi-agent relationships possible) and used directly by the agent filter of the Relationships view; NOT shown as a badge (state card badges = anchor block)",
+         "properties": {
+            "id": {
+               "type": "integer",
+               "description": "Unique association identifier"
+            },
+            "state_id": {
+               "type": "integer",
+               "description": "State identifier (reference to Relationship_state.id)"
+            },
+            "agent_id": {
+               "type": "integer",
+               "description": "Participating agent identifier (reference to Agent.id)"
+            },
+            "creation_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Creation date and time"
+            },
+            "modification_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Last modification date and time"
+            }
+         },
+         "required": [
+            "id",
+            "state_id",
+            "agent_id",
+            "creation_date_time"
+         ]
       }
    },
    "cardinalities": [
@@ -540,6 +582,18 @@
             "to": "0..*"
          },
          "directional_relationship": true
+      },
+      {
+         "name": "state_agent_card",
+         "description": "0..n agents participate in 0..n relationship states; uniqueness of the (state_id, agent_id) tuple; state card badges = anchor block, not agents (TSK54 v1.3)",
+         "from": "Agent",
+         "to": "Relationship_state",
+         "relationship": "StateAgent",
+         "cardinality": {
+            "from": "0..*",
+            "to": "0..*"
+         },
+         "directional_relationship": false
       }
    ],
    "notes": [
@@ -547,7 +601,7 @@
       "Directional relationships have a source and a target.",
       "Journey membership is derived (never stored): a Transition belongs to a journey iff both its endpoint blocks belong to it; a Participation or a relationship state (Relationship_state) belongs to it iff its anchor block belongs to it (TSK54).",
       "State chaining: the sequence of states of a relationship is made explicit by State_transition entries; per journey, the state sequence is strictly linear and cycle-free (TSK54, reading B).",
-      "Deletion cascades: deleting an agent → its participations; a block → its transitions, participations, anchored relationship states and journey nodes; a relationship state → its state transitions (State_transition) and its journey nodes; a transition → the journey nodes referencing it.",
+      "Deletion cascades: deleting an agent → its participations and state_agent associations; a block → its transitions, participations, anchored relationship states and journey nodes; a relationship state → its state transitions (State_transition) and its state_agent associations; a transition → the journey nodes referencing it.",
       "No migration of existing planoscript projects (out of scope): JSON keys are defined freely for hyperscript."
    ]
 }

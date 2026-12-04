@@ -287,7 +287,7 @@ La décision « strictement linéaire, sans cycles » peut se lire deux façons 
 ## Ajustements v1.1 du modèle (séance 14, décisions TSC)
 
 - **Vocabulaire `state_types` acté** : {`initial`, `evolution`, `pivot`, `condition`, `final`} (correspondance blocs : initial↔Start, final↔End, evolution↔Scene, pivot/condition communs).
-- **`StateAgent` supprimé** : l'unicité du tuple (state_id, agent_id) allait de soi (clé de l'entité de relation), et surtout **les badges des états portent sur les blocs d'ancrage, pas sur les agents** — visuellement, la carte d'état affiche des badges de **blocs narratifs** (comme les badges de participation des blocs de la vue Journeys, transposés). Conséquence : les agents concernés par une relation se lisent via les blocs d'ancrage et leurs participations ; le modèle v1 n'a plus d'entité agent↔état.
+- **`StateAgent` supprimé** : l'unicité du tuple (state_id, agent_id) allait de soi (clé de l'entité de relation), et surtout **les badges des états portent sur les blocs d'ancrage, pas sur les agents** — visuellement, la carte d'état affiche des badges de **blocs narratifs** (comme les badges de participation des blocs de la vue Journeys, transposés). Conséquence : les agents concernés par une relation se lisent via les blocs d'ancrage et leurs participations ; le modèle v1 n'a plus d'entité agent↔état — **remis en cause en v1.3** (`StateAgent` rétabli, voir section ci-dessous).
 - **Linéarité : lecture (B) actée** — linéaire **par parcours** : le graphe des états peut brancher sur les états pivot/condition, la séquence d'états d'un parcours est linéaire et sans cycle (cohérent avec RG028/RG041/RG044).
 
 ### Modèle v1.1 (résumé)
@@ -304,3 +304,12 @@ La décision « strictement linéaire, sans cycles » peut se lire deux façons 
 
 - **`Journey_node` non généralisé** : puisque chaque état de relation est **obligatoirement ancré** (`anchor_block_id` requis), il n'est pas nécessaire de le rattacher directement aux parcours. L'appartenance d'un état à un parcours est **dérivée de son bloc d'ancrage** (un état appartient aux mêmes parcours que son bloc d'ancrage), et son rang dans un parcours est le `sequence_order` de ce bloc d'ancrage. Aucun `Journey_node` de type état n'est stocké.
 - **Répercussion dans `07_data_model` v2** (FR/EN) : `Journey_node` restauré avec `block_id` seul ; cardinalité `journey_node_card` depuis `Block` uniquement ; description de `Relationship_state` et note d'appartenance dérivée mises à jour en conséquence.
+
+---
+
+## Ajustements v1.3 du modèle (séance 14, décision TSC)
+
+- **`StateAgent` rétabli** (remise en cause de la décision v1.1 « StateAgent supprimé ») : l'association état↔agent existe comme **donnée stockée** { id, state_id, agent_id, dates }, avec unicité du tuple (state_id, agent_id). Elle correspond aux **agents participant à l'état**, consultés et édités via le dialogue **Edit** de l'état — ce qui ouvre les relations à **plus de deux agents** (objectif de la vision macro).
+- **Badges ≠ agents** : le badge des cartes d'état reste le **bloc d'ancrage** (indicateur d'ancrage défini ou non) ; les agents participants ne sont pas affichés en badge.
+- **Filtre agent dual selon la vue** : vue « Journeys » → agit sur les **participations** (inchangé) ; vue « Relationships » → agit **directement sur `state_agent`** (ne conserve que les séquences d'états contenant au moins un état associé à l'agent filtré).
+- **Répercussions** : `07_data_model` v2 (FR/EN) complété (`$defs.StateAgent`, propriété `state_agent` de `Narrative_map`, cardinalité `state_agent_card`, cascades de suppression) ; **SU012 réécrite** dans `01_user_stories-FR/EN.md` (vue Relationships = graphe de cartes d'états reliées par des transitions d'état ; plus de matrice agent × agent ni de panneau de séquence de blocs).
