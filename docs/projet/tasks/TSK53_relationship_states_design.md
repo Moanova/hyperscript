@@ -90,6 +90,16 @@ La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état 
 
 **Conclusion TSC** : `active_journey_id` est un état de session, pas une donnée métier — ne pas le persister (null à la sauvegarde) serait cohérent avec RG047 et avec le rebasculement sur « All journeys ». Rétrocompatible : le champ est déjà nullable, les anciens fichiers restent lisibles. À faire si acté : `07_data_model` FR/EN + conception 03 (préciser « non persisté »), RG047 à compléter, tests de sérialisation.
 
+### Supprimer entièrement `active_journey_id` du fichier projet — conséquences (séance 14, question TSC)
+
+Deux options :
+- **A. Ne plus écrire le champ (null à la sauvegarde), champ conservé dans le dataclass** : léger, rétrocompatible (`from_dict` ignore déjà les clés inconnues, `data_model.py:52`).
+- **B. Retirer le champ du schéma JSON et du dataclass** : l'état « actif » devient purement session (UI) — avec la règle actée, actif = parcours du filtre si on, défaut sinon ; le « parcours sélectionné » serait stocké côté session (ex. `MainWindow`), plus dans `NarrativeMap`.
+
+**Conséquences de B** : migration en lecture OK (clé ignorée), mais refactor large — `data_model.py` (champ + `get_active_journey`), RG039/RG040, FN026, `main_window.py`, workspaces, panneaux, specs `07_data_model` FR/EN + conception 03, tests de sérialisation + tous les tests posant `active_journey_id`. Aucun impact fonctionnel si l'état est bien déplacé en session.
+
+**Recommandation** : l'option A suffit — mêmes effets métiers (rien n'est plus persisté), sans toucher au modèle ni aux consommateurs. L'option B n'a d'intérêt que pour alléger le schéma, au prix d'un refactor conséquent.
+
 **Précision (séance 14)** : parcours actif ≠ parcours par défaut. Par défaut = flag `journey.default`, un et un seul par carte (RG039/FN038 « Set as Default... »). Actif = `NarrativeMap.active_journey_id` (FN026, coché dans « Display › Journey »), avec repli sur le par défaut quand aucun n'est activé (`data_model.py:258,300-301` : « None = default journey »). Le filtre « All journeys » (FN029) ne fait que désactiver le filtrage d'affichage (`_set_journey_filter_active(False)`, purement visuel RG047) : il ne touche pas à `active_journey_id`, donc un parcours actif existe bien même filtre off.
 
 **Inventaire des usages de `active_journey_id` (séance 14)** — l'actif ne sert pas qu'aux rangs :
