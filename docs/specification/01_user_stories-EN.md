@@ -189,25 +189,37 @@
     - File export (SU007/FN013, "Files > Export Map...") remains out of the MVP and greyed out; the coexistence "Preview" (in-app view) / "Export Map" (file, post-MVP) is assumed.
 
 
-## SU011: Manage a Relationship Between Agents
-- **Description**: As an author, I can create, annotate, edit or delete a typed relationship between two agents, anchored to a block, in order to follow the evolution of the relationships between characters or artefacts along my story.
+## SU011: Manage a Relationship State
+- **Description**: As an author, I can create, annotate, edit or delete a **relationship state** — one link of a relationship between agents — defined by a label, a state type, a note, content, an anchor block and the agents participating in it, in order to follow how relationships evolve along the story.
 - **Details**:
-    - A relationship is binary: it links exactly two **distinct** agents (no self-relationship). An evolution towards relationships involving more than two agents is post-MVP.
-    - It is non-directed (unordered agent pair) and typed; the type is read from a value list defined in a configuration file (enriching this list by the author is post-MVP).
-    - It is anchored to a block: "at this point of the story, a relationship of that type between A and B holds".
-    - There can be only one relationship per (block, agent pair): the link between a block and a relationship is unique for the MVP.
-    - The history of an agent pair is the set of its anchored relationships, ordered by the position of their block in the journey; the current state of the pair at a block is the last relationship anchored to a block located before or at the same rank in that journey (derived data, never stored).
-    - Derived journey membership: a relationship belongs to a journey if and only if its anchor block belongs to it.
-    - Deleting an agent or a block cascades to its relationships.
+    - A relationship between agents is the **chain of its states**; it may involve **several agents** — the agents participating in a state are chosen at creation and editable on update.
+    - The **state type** is read from the configured list of state types: initial, evolution, pivot, condition, final.
+    - The state is **mandatorily anchored to a single narrative block**; depending on the state type (business rules): the initial state is anchored to the map's Start block, the final state to the End block of the relevant journey; anchoring of the other state types will be decided later.
+    - **Derived journey membership**: a state belongs to a journey iff its anchor block does.
+    - Deleting an agent deletes its participations in relationship states; deleting a block cascades to the states anchored to it and their transitions.
+    - Any creation, modification or deletion of a state marks the map, and therefore the project, as modified.
 - **Acceptance criteria**:
-    - The user can create a relationship from the "Project" menu or the context menu: choice of the two agents, the type (from the configured list) and the anchor block.
-    - The user can edit a relationship (type, anchor block, note, content) via an edit dialog.
-    - The user can delete a relationship with prior confirmation.
-    - The application prevents duplicates (block, agent pair).
-    - Any creation, modification or deletion of a relationship marks the map, and therefore the project, as modified.
+    - The user can create a state from the "Project" menu or the context menu of the "Relationships" view: choice of state type, anchor block, participating agents, and entry of label, note and content.
+    - The user can edit a state (type, anchor block, participating agents, label, note, content) via an edit dialog.
+    - The user can delete a state with prior confirmation.
+    - The application enforces the anchoring rules by state type (initial → Start block, final → End block of the journey).
 - **MVP scope**:
-    - Agent-agent relationships are part of the MVP (model + configured type list).
+    - Relationship states (model + configured state type list) are part of the MVP.
     - The dedicated view (SU012) is initialized separately.
+
+
+## SU013: Manage a Transition Between Relationship States
+- **Description**: As an author, I can create, annotate, edit or delete a **transition between two relationship states**, in order to build each relationship's initial → … → final chain.
+- **Details**:
+    - The transition is directed (source state → target state); branching is allowed at pivot/condition states, but the **state sequence of a given journey is linear and cycle-free**.
+    - Deleting a state cascades to its transitions.
+    - Any creation, modification or deletion of a transition marks the map, and therefore the project, as modified.
+- **Acceptance criteria**:
+    - The user can create a transition from the "Project" menu or the context menu of the "Relationships" view: choice of source and target states, entry of a note.
+    - The user can edit a transition via an edit dialog.
+    - The user can delete a transition with prior confirmation.
+    - The application prevents creating a cycle in a journey's state sequence.
+- **MVP scope**: transitions between relationship states are part of the MVP.
 
 
 ## SU012: View the "Relationships" view

@@ -190,25 +190,37 @@
     - L'export sur fichier (SU007/FN013, « Files › Export Map... ») reste hors MVP et grisé ; la coexistence « Preview » (vue in-app) / « Export Map » (fichier, post-MVP) est assumée.
 
 
-## SU011 : Gérer une relation entre agents
-- **Description** : En tant qu'auteur, je peux créer, annoter, modifier ou supprimer une relation typée entre deux agents, ancrée à un bloc, afin de suivre l'évolution des relations entre personnages ou artefacts au fil de mon récit.
+## SU011 : Gérer un état de relation
+- **Description** : En tant qu'auteur, je peux créer, annoter, modifier ou supprimer un **état de relation** — maillon d'une relation entre agents — défini par un libellé, un type d'état, une note, un contenu, un bloc d'ancrage et les agents y participant, afin de suivre l'évolution des relations au fil du récit.
 - **Complément** :
-    - Une relation est binaire : elle relie exactement deux agents **distincts** (aucune relation d'un agent à lui-même). Une évolution vers des relations à plus de deux agents est hors MVP.
-    - Elle est non dirigée (paire d'agents non ordonnée) et typée ; le type est lu dans une liste de valeurs définie dans un fichier de configuration (l'enrichissement de cette liste par l'auteur est hors MVP).
-    - Elle est ancrée à un bloc : « à ce moment du récit, une relation de ce type entre A et B est vraie ».
-    - Il ne peut exister qu'une seule relation par couple (bloc, paire d'agents) : le lien entre un bloc et une relation est unique pour le MVP.
-    - L'historique d'une paire d'agents est l'ensemble de ses relations ancrées, ordonnées selon la position de leur bloc dans le parcours ; l'état courant de la paire à un bloc est la dernière relation ancrée à un bloc situé avant ou au même rang dans ce parcours (donnée dérivée, jamais stockée).
-    - Appartenance aux parcours dérivée : une relation appartient à un parcours si et seulement si son bloc d'ancrage y appartient.
-    - La suppression d'un agent ou d'un bloc entraîne la suppression en cascade de ses relations.
+    - Une relation entre agents est la **chaîne de ses états** ; elle peut impliquer **plusieurs agents** — les agents participant à un état sont choisis à la création et modifiables à l'édition.
+    - Le **type d'état** est lu dans la liste des types d'état définie en configuration : initial, evolution, pivot, condition, final.
+    - L'état est **obligatoirement ancré à un unique bloc narratif** ; selon le type d'état (règles de gestion) : l'état initial est ancré au bloc Début de la carte, l'état final au bloc Fin du parcours concerné ; l'ancrage des autres types d'état sera décidé ultérieurement.
+    - L'appartenance aux parcours est **dérivée** : un état appartient à un parcours si et seulement si son bloc d'ancrage y appartient.
+    - La suppression d'un agent entraîne la suppression de ses participations aux états de relation ; celle d'un bloc entraîne la suppression en cascade des états qui y sont ancrés et de leurs transitions.
+    - Toute création, modification ou suppression d'un état marque la carte, donc le projet, comme modifiés.
 - **Critères d'acceptation** :
-    - L'utilisateur peut créer une relation depuis le menu « Project » ou le menu contextuel : choix des deux agents, du type (dans la liste configurée) et du bloc d'ancrage.
-    - L'utilisateur peut modifier une relation (type, bloc d'ancrage, note, contenu) via un dialogue d'édition.
-    - L'utilisateur peut supprimer une relation avec confirmation préalable.
-    - L'application empêche les doublons (bloc, paire d'agents).
-    - Toute création, modification ou suppression de relation marque la carte, donc le projet, comme modifiés.
+    - L'utilisateur peut créer un état depuis le menu « Project » ou le menu contextuel de la vue « Relationships » : choix du type d'état, du bloc d'ancrage, des agents participants, saisie du libellé, de la note et du contenu.
+    - L'utilisateur peut modifier un état (type, bloc d'ancrage, agents participants, libellé, note, contenu) via un dialogue d'édition.
+    - L'utilisateur peut supprimer un état avec confirmation préalable.
+    - L'application applique les règles d'ancrage selon le type d'état (initial → bloc Début, final → bloc Fin du parcours).
 - **Périmètre MVP** :
-    - Les relations agent-agent font partie du MVP (modèle + liste de types en configuration).
+    - Les états de relation (modèle + liste des types d'état en configuration) font partie du MVP.
     - La vue dédiée (SU012) est initialisée séparément.
+
+
+## SU013 : Gérer une transition entre états de relation
+- **Description** : En tant qu'auteur, je peux créer, annoter, modifier ou supprimer une **transition entre deux états de relation**, afin de constituer l'enchaînement initial → … → final de chaque relation.
+- **Complément** :
+    - La transition est dirigée (état source → état cible) ; des embranchements sont possibles aux états pivot/condition, mais la **séquence d'états d'un parcours donné est linéaire et sans cycle**.
+    - La suppression d'un état entraîne la suppression en cascade de ses transitions.
+    - Toute création, modification ou suppression d'une transition marque la carte, donc le projet, comme modifiés.
+- **Critères d'acceptation** :
+    - L'utilisateur peut créer une transition depuis le menu « Project » ou le menu contextuel de la vue « Relationships » : choix de l'état source et de l'état cible, saisie d'une note.
+    - L'utilisateur peut modifier une transition via un dialogue d'édition.
+    - L'utilisateur peut supprimer une transition avec confirmation préalable.
+    - L'application empêche la création d'un cycle dans la séquence d'états d'un parcours.
+- **Périmètre MVP** : les transitions entre états de relation font partie du MVP.
 
 
 ## SU012 : Visualiser la vue « Relationships »
