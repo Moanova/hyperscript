@@ -296,11 +296,11 @@
 
 
 ## FN039: Filter the display by agent
-- **Description**: Display either all blocks and transitions of the map, or only those an agent participates in — in the views bearing on the narrative map, not in the "Agents" view.
+- **Description**: Filter the display by agent — **dual depending on the view**: in the "Journeys" view, on participations (blocks the agent participates in); in the "Relationships" view and the "Preview" preview, directly on the agents associated with relationship states — in the views bearing on the narrative map, not in the "Agents" view.
 - **References**: SU006, SU008 ; rules RG063 (agent filter), RG064 (intersection with the journey filter).
 - **Expected behavior**:
     - Entry point: checkable "All agents" item at the top of "Display > Agent" (checked = filter disabled, default when a project is opened); checking an agent activates the agent filter.
-    - With the agent filter active, only the blocks the agent participates in, the transitions whose two blocks are visible, and the participations/relationships whose anchor block is visible remain fully visible; other elements are dimmed (reduced opacity) and non-interactive.
+    - With the agent filter active, the behavior is **dual depending on the view**: in the "Journeys" view, only the blocks the agent participates in, the transitions whose two blocks are visible and the participations whose block is visible remain fully visible; in the "Relationships" view (and the "Preview" preview), the filter acts directly on the **agents associated with relationship states** — only the **relationship states the agent participates in** (among the state's participating agents) and the transitions between kept states remain fully visible; in all cases, other elements are dimmed (reduced opacity) and non-interactive.
     - Agent filter and journey filter active at the same time: intersection of the two filters (RG064).
     - The agent filter is not persisted between sessions and does not mark the map as modified.
 

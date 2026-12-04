@@ -297,11 +297,11 @@
 
 
 ## FN039 : Filtrer l'affichage par agent
-- **Description** : Afficher soit tous les blocs et transitions de la carte, soit seulement ceux auxquels un agent participe — dans les vues portant sur la carte narrative, pas dans la vue « Agents ».
+- **Description** : Filtrer l'affichage par agent — **dual selon la vue** : dans la vue « Journeys », sur les participations (blocs auxquels l'agent participe) ; dans la vue « Relationships » et l'aperçu « Preview », directement sur les agents associés aux états de relation — dans les vues portant sur la carte narrative, pas dans la vue « Agents ».
 - **Références** : SU006, SU008 ; règles RG063 (filtre agent), RG064 (intersection avec le filtre de parcours).
 - **Comportement attendu** :
     - Point d'entrée : case cochable « All agents » en tête de « Display › Agent » (cochée = filtre désactivé, état par défaut à l'ouverture d'un projet) ; cocher un agent active le filtre agent.
-    - Sous filtre agent actif, ne restent pleinement visibles que les blocs auxquels l'agent participe, les transitions dont les deux blocs sont visibles, et les participations/relations dont le bloc d'ancrage est visible ; les autres éléments sont estompés (opacité réduite) et non interactifs.
+    - Sous filtre agent actif, le comportement est **dual selon la vue** : dans la vue « Journeys », ne restent pleinement visibles que les blocs auxquels l'agent participe, les transitions dont les deux blocs sont visibles et les participations dont le bloc est visible ; dans la vue « Relationships » (et l'aperçu « Preview »), le filtre agit directement sur les **agents associés aux états de relation** — ne restent pleinement visibles que les **états de relation auxquels l'agent participe** (parmi les agents participants de l'état) et les transitions entre états conservés ; dans tous les cas, les autres éléments sont estompés (opacité réduite) et non interactifs.
     - Filtre agent et filtre de parcours actifs simultanément : intersection des deux filtres (RG064).
     - Le filtre agent n'est pas persisté entre les sessions et ne marque pas la carte comme modifiée.
 
