@@ -9,6 +9,32 @@ Les entrées sont ajoutées dans l'ordre antechronologique.
 
 ---
 
+## Séance n°14 (2026-12-04)
+
+Séance de spécification / macro-conception (TSK54, mode analyse exclusively — livrables documentaires uniquement).
+
+### Travaux
+- TSK39 : anomalies 5.1/5.2/5.3 implémentées et validées (marquage « (default) » du parcours par défaut, sélection du parcours avant édition, export direct dans le dossier choisi), tests 117 passed + 9 skipped, tâche passée en Done. Point 6 (matrice des relations) → TSK53.
+- TSK40–TSK42, TSK44–TSK51 passées de Review à Done ; TSK43 clôturée (analyse livrée, plan exécuté via TSK44–TSK52).
+- TSK53 implémentée et Done (`kind` sur Relationship, `active_journey_id` purement session, dérivation par parcours de référence, cellule vide après l'ancrage `final`, libellé `typ (kind)`), 125 passed + 9 skipped ; tests utilisateur montrant qu'une re-conception plus profonde est nécessaire → TSK54.
+- **TSK54 (Doing) — macro-conception du nouveau mécanisme de gestion des relations**, livrables documentaires : `docs/conception/06_relationships_macro_design-FR/EN.md` (revue exhaustive des références à « Relationships ») ; `07_data_model` v2 (`Relationship` supprimée, `Relationship_state` + `State_transition` + `StateAgent`, `Journey_node` inchangé) ; SU011 réécrite + SU013 créée + SU012 réécrite ; FN034/FN036/FN037 réécrites + FN040 créée, FN013/FN029/FN032/FN033/FN039 mises à jour ; `04_interface` §6 réécrite ; `05_menu` restructuré (Transitions imbriqué sous Blocs et sous Relations) ; RG071–RG077 ajoutées, RG035/RG069/RG070 marquées supprimées (numéros conservés) ; revue de cohérence de `02_business_rules` ; purge de 267 références séance/tâche dans `docs/specification` et `docs/conception` (exception : doc 06, conservé) ; matrices `docs/projet/implementation-*` marquées « à refondre (TSK54) ».
+- Tous les commits poussés sur `dev` (jusqu'à `fe0a3c7`).
+
+### Choix actés (séance TSC 2026-12-04)
+- Relations = chaînes d'états (initial → … → final) reliées par des transitions d'état, ancrage obligatoire à un unique bloc ; initial→bloc Début, final→bloc Fin du parcours (règles de gestion) ; types d'état `initial/evolution/pivot/condition/final` ; séquence linéaire et sans cycle par parcours (embranchements pivot/condition au niveau du graphe) ; appartenance aux parcours dérivée du bloc d'ancrage (`Journey_node` non généralisé) ; migration des projets existants ignorée.
+- Badges des cartes d'état = bloc d'ancrage (indicateur d'ancrage défini ou non) ; agents participants à l'état = données `StateAgent`, édités via le dialogue Edit (relations multi-agents possibles) et utilisés directement par le filtre agent de la vue « Relationships » (filtre dual : participations dans « Journeys »).
+- Vue « Relationships » refondue en graphe de cartes d'états (même apparence que « Journeys ») ; plus de matrice ni de liste de blocs ; SU012/FN036 réécrites en conséquence.
+- Aperçu/export restituent les états ancrés au bloc (pas de section d'historique dédiée pour le MVP).
+- Convention : les documents de spécification/conception ne portent pas de références aux séances/tâches (autorisées uniquement dans `docs/projet`) ; les numéros de règles/fonctionnalités supprimées sont conservés pour la traçabilité (notification de suppression conservée provisoirement).
+
+### État en fin de séance
+- Kanban : TSK54 en Doing (analyse livrée, en attente de la phase de conception technique) ; To do 1 · Doing 1 · Review 0 · Done 53.
+- Push `dev` effectué sur instruction explicite (jusqu'à `fe0a3c7`) ; PR dev→main et merge à la charge de TSC (déclenche la CI).
+- Prochaine séance : conception technique de la refonte du mécanisme de gestion des relations (architecture, use cases, rework du code existant).
+
+### Problèmes rencontrés
+- Tests offscreen Qt (9 skipped) non exécutables dans le sandbox (pas de libGL, apt sans root) — à valider sur la machine de dev de TSC (voir BLOCKERS.md).
+
 ## Séance n°13 (2026-11-27)
 
 Séance de méthodologie / outillage (hors kanban) : environnement virtuel reproductible, CI, documentation des règles de travail, restructuration du kanban, licence.
