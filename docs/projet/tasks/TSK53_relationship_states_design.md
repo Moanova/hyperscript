@@ -19,20 +19,29 @@ Donc : un état = une `Relationship` + un champ `kind` (`initial`/`evolution`/`f
 
 ## Réponses et décisions TSC (séance 14, 04-12-2026)
 
-### 1. Ordre des états multi-parcours — exemple détaillé
+### 1. Ordre des états multi-parcours — exemple détaillé (un tableau par parcours)
 
-Deux parcours, blocs d'identifiants strictement uniques (B11/B12 propres à J1, B21 propre à J2, B11 partagé) :
+Deux parcours partageant le bloc B11. Relation A–B : état *initial* ancré à B21, état *évolution* ancré à B11.
 
-| Bloc | Appartient à | Rang dans J1 | Rang dans J2 | Rang minimal `block_min_rank` |
-|---|---|---|---|---|
-| B0 (Start) | J1, J2 | 0 | 0 | 0 |
-| B11 | J1, J2 | 1 | 2 | **1** |
-| B12 | J1 | 2 | — | 2 |
-| B21 | J2 | — | 1 | **1** |
+**Parcours J1** (ordre : B0 → B11 → B12) :
 
-État *initial* de la paire A–B ancré à **B21**, état *évolution* ancré à **B11**. Dans J2 (ordre B0 → B21 → B11), à la scène B21 l'état courant devrait être l'initial, à B11 l'évolution. Mais le calcul actuel donne seuil(B21) = 1, et B11 a aussi rang minimal 1 : ex æquo, départage par id de bloc → la matrice peut afficher l'évolution (B11) dès la scène B21, en contradiction avec J2.
+| Bloc | État de A–B ancré à ce bloc | Rang dans J1 | Rang minimal |
+|---|---|---|---|
+| B0 (Start) | — | 0 | 0 |
+| B11 | évolution | 1 | **1** |
+| B12 | — | 2 | 2 |
 
-**Conséquence actée** : dériver l'état courant **dans le parcours actif/filtré** (FN029, `sequence_order` RG044), pas sur le rang minimal global.
+**Parcours J2** (ordre : B0 → B21 → B11) :
+
+| Bloc | État de A–B ancré à ce bloc | Rang dans J2 | Rang minimal |
+|---|---|---|---|
+| B0 (Start) | — | 0 | 0 |
+| B21 | initial | 1 | 1 |
+| B11 | évolution | 2 | **1** |
+
+**Le problème** : dans J2, B11 est au rang 2 (après l'initial B21), mais son rang *minimal* vaut 1 à cause de J1. Le calcul actuel (`pair_state_at_block`, seuil = rang minimal) mélange les deux parcours : à la scène B21 de J2 (seuil 1), B11 a aussi rang minimal 1 → ex æquo, départage par id/ordre de stockage, la matrice peut afficher l'évolution (B11) à la scène de l'initial, ou l'inverse à la scène B11. Le rang minimal écrase l'information « dans J2, B11 vient après B21 ».
+
+**Conséquence actée** : dériver l'état courant **dans le parcours actif/filtré** (rang = `sequence_order` du parcours, RG044) — dans J2, à B11 le seuil vaudrait 2 et l'évolution serait bien retenue. Le rang minimal ne sert plus que pour ordonner la liste des blocs du panneau latéral.
 
 ### 2. Sémantique « vivante indéfiniment » — le seuil expliqué
 
@@ -74,3 +83,4 @@ Analyse read-only — aucune modification de code dans cette tâche. Livrable = 
 - 2026-12-04 : créée en To do puis passée en **Doing** (dépendance #TSK39 passée en Done le même jour) — analyse de faisabilité de la proposition « états initial/évolution/final » consignée ci-dessus (constats file:line vérifiés dans le code).
 - 2026-12-04 : **réponses TSC consignées** (ordre des états → dérivation par parcours actif ; sémantique vivante-indéfiniment confirmée ; un initial par parcours / 0..n finaux par parcours ; cascade de suppression confirmée, cartes incohérentes autorisées). Questions ouvertes restantes : (c) cellule vide ou estompée après final, (d) historique dans Preview/export.
 - 2026-12-04 : **compléments TSC** — exemple multi-parcours explicité en tableau (blocs d'id uniques) ; seuil de `pair_state_at_block` explicité ; règle corrigée actée (1 initial / 0..n évolutions / 0..1 final **par parcours**, premier état = première évolution si l'initial supprimé — comportement naturel de la cascade, à documenter) ; affichage acté : cellule vide au-delà du bloc d'ancrage du `final`. Reste ouvert : (d) historique dans Preview/export.
+- 2026-12-04 : **exemple multi-parcours repris sous forme de deux tableaux** (un par parcours : bloc / état ancré / rang dans le parcours / rang minimal) — le rang minimal de B11 (1, via J1) écrase son rang dans J2 (2).
