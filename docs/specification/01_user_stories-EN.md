@@ -230,5 +230,4 @@
     - Cross-navigation: from "Relationships", "View in Journeys view" switches to "Journeys" and focuses the state's anchor block (FN032; temporary visual state RG056).
     - **Derived journey membership**: a state is displayed iff its anchor block belongs to the journeys visible under the active journey filter (RG048); with "All journeys", all states are displayed.
     - **Agent filter (dual depending on the view)**: in "Relationships", it acts directly on the **agents associated with states** — it keeps only the state sequences containing at least one state associated with the filtered agent (transitions between kept states remain displayed); in "Journeys", it acts on agents' participations in blocks (unchanged).
-    - The agent × agent matrix and the block sequence side panel are removed.
 - **MVP scope**: the reworked "Relationships" view is part of the MVP.

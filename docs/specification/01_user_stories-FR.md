@@ -231,5 +231,4 @@
     - Navigation croisée : depuis « Relationships », « Voir dans la vue Journeys » bascule vers « Journeys » et met le focus sur le bloc d'ancrage de l'état (FN032 ; état visuel temporaire RG056).
     - Appartenance aux parcours **dérivée** : un état est affiché si et seulement si son bloc d'ancrage appartient aux parcours visibles sous le filtre de parcours actif (RG048) ; avec « Tous les parcours », tous les états sont affichés.
     - **Filtre agent (dual selon la vue)** : dans « Relationships », il agit directement sur les **agents associés aux états** — il ne conserve que les séquences d'états contenant au moins un état associé à l'agent filtré (les transitions entre états conservés restent affichées) ; dans « Journeys », il agit sur les participations des agents aux blocs (inchangé).
-    - La matrice agent × agent et le panneau latéral de séquence de blocs disparaissent.
 - **Périmètre MVP** : la vue « Relationships » ainsi revue fait partie du MVP.
