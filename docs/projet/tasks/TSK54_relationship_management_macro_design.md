@@ -21,6 +21,7 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 ## Livrables (documentaires uniquement)
 
 - Notes de macro-conception dans `docs/conception/` (FR/EN) : options étudiées, décision actée, schéma du modèle retenu.
+- **Document initialisé pour cette tâche** : `docs/conception/06_relationships_macro_design-FR.md` / `-EN.md` — revue exhaustive des références à « Relationships » dans `docs/conception/` et `docs/specification/`.
 - Specs révisées `docs/specification/` (FR/EN) : `02_business_rules`, `03_features`, `04_interface`, `05_menu`, `07_data_model` selon la décision.
 - Mise à jour de cette fiche (décisions actées, plan d'implémentation pressenti).
 - Kanban : TSK54 → Review après livraison des documents, puis tâches d'implémentation dédiées si feu vert.
@@ -28,3 +29,5 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 ## Journal
 
 - 2026-12-04 : créée en To do puis passée en **Doing** (dépendance #TSK53 Done le même jour) — mode analyse exclusivement, livrables documentaires. Constats de départ : TSK53 (états `kind`) livrée et pushée (`231f4fe`), mais tests utilisateur insuffisants → re-conception deeper nécessaire.
+
+- 2026-12-04 : **revue documentaire faite** — `docs/conception/06_relationships_macro_design-FR/EN.md` initialisé avec la liste exhaustive des références à « Relationships » dans `docs/conception/` + `docs/specification/`.
