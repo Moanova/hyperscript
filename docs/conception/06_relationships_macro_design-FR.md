@@ -248,9 +248,11 @@ Project 1───* NarrativeMap 1───* Block            (inchangé)
 
 L'entité `Relationship` n'existe plus : **une relation = la chaîne d'états, dérivée** (pas d'agrégat stocké). Le modèle v1 est amendé en conséquence : pas de `relationship_id`, pas d'entité `Relationship`.
 
-### 2. `Journey_node` réutilisé au lieu de `StateJourney` (acté)
+### 2. Attache des états aux parcours (acté en v1.1, **remis en cause en v1.2** — voir section dédiée ci-dessous)
 
 Pourquoi j'avais proposé `StateJourney` : simple analogie. Mais **réutiliser `Journey_node` en le généralisant** est meilleur : un seul mécanisme d'attache + rang + filtre (RG041 appartenance dérivée, RG044 séquence, FN029 filtre de parcours). Proposition : généraliser `Journey_node` avec `entity_type` (`block` | `state`) + `entity_id` (en remplacement de `block_id`), ou garder `block_id` nullable + `state_id` nullable.
+
+**Remis en cause en v1.2** : comme tout état de relation est **obligatoirement ancré** (`anchor_block_id` requis), l'appartenance d'un état à un parcours se **dérive de son bloc d'ancrage** — `Journey_node` reste **non généralisé** (décision v1.2, section ci-dessous).
 
 ### 3. Ancrage selon le type d'état → règles de gestion (acté)
 
@@ -264,7 +266,7 @@ L'ancrage (initial→Start, final→End du parcours) n'est **pas une contrainte 
 | Rôle du premier/dernier | Start = début de la carte, rattaché à **tous** les parcours (RG068) ; End = fin | initial/final = **ancrage** aux blocs Start/End des parcours, pas début/fin sémantique de la relation |
 | Enchaînement | matrice RG028 (branchements possibles : Pivot/Condition ont 0..n sorties) | strictement linéaire **par parcours** : séquence d'états d'un parcours sans cycle (voir §6) |
 | Unicité | un Start par carte (RG068) ; unicité (bloc, agent) pour les participations | un initial ancré au Start ; un final ancré au End du parcours rattaché (règles de gestion) |
-| Séquence | `sequence_order` par parcours (RG044) | idem via `Journey_node` généralisé |
+| Séquence | `sequence_order` par parcours (RG044) | dérivé du rang du bloc d'ancrage dans le parcours |
 
 Correspondance : `initial`↔`Start`, `final`↔`End`, `pivot`/`condition` communs, `evolution`↔`Scene` (maillon neutre de la chaîne).
 
@@ -286,12 +288,19 @@ La décision « strictement linéaire, sans cycles » peut se lire deux façons 
 
 - **Vocabulaire `state_types` acté** : {`initial`, `evolution`, `pivot`, `condition`, `final`} (correspondance blocs : initial↔Start, final↔End, evolution↔Scene, pivot/condition communs).
 - **`StateAgent` supprimé** : l'unicité du tuple (state_id, agent_id) allait de soi (clé de l'entité de relation), et surtout **les badges des états portent sur les blocs d'ancrage, pas sur les agents** — visuellement, la carte d'état affiche des badges de **blocs narratifs** (comme les badges de participation des blocs de la vue Journeys, transposés). Conséquence : les agents concernés par une relation se lisent via les blocs d'ancrage et leurs participations ; le modèle v1 n'a plus d'entité agent↔état.
-- **Linéarité : lecture (B) actée** — linéaire **par parcours** : le graphe des états peut brancher sur les états pivot/condition, la séquence d'états d'un parcours est linéaire et sans cycle (cohérent avec RG028/RG041/RG044 et `Journey_node` généralisé).
+- **Linéarité : lecture (B) actée** — linéaire **par parcours** : le graphe des états peut brancher sur les états pivot/condition, la séquence d'états d'un parcours est linéaire et sans cycle (cohérent avec RG028/RG041/RG044).
 
 ### Modèle v1.1 (résumé)
 
 - `RelationshipState` { id, lb, typ ∈ `state_types`, anchor_block_id, note, content, dates } — remplace `Relationship` (supprimée, migration ignorée) ;
 - `StateTransition` { id, from_state_id, to_state_id, note, dates } — embranchements possibles aux pivot/condition, séquence linéaire sans cycle par parcours ;
-- `Journey_node` généralisé (`entity_type`: block|state, `entity_id`) — attache + rang des états aux parcours ;
+- `Journey_node` **inchangé** (v1.2) : pas d'attache directe des états aux parcours — appartenance et rang d'un état dans un parcours **dérivés du bloc d'ancrage** ;
 - ancrage initial→Start / final→End du parcours = **règles de gestion** (use cases), pas des contraintes du modèle ;
 - badges d'affichage sur les cartes d'état = **blocs d'ancrage**.
+
+---
+
+## Ajustements v1.2 du modèle (séance 14, décision TSC)
+
+- **`Journey_node` non généralisé** : puisque chaque état de relation est **obligatoirement ancré** (`anchor_block_id` requis), il n'est pas nécessaire de le rattacher directement aux parcours. L'appartenance d'un état à un parcours est **dérivée de son bloc d'ancrage** (un état appartient aux mêmes parcours que son bloc d'ancrage), et son rang dans un parcours est le `sequence_order` de ce bloc d'ancrage. Aucun `Journey_node` de type état n'est stocké.
+- **Répercussion dans `07_data_model` v2** (FR/EN) : `Journey_node` restauré avec `block_id` seul ; cardinalité `journey_node_card` depuis `Block` uniquement ; description de `Relationship_state` et note d'appartenance dérivée mises à jour en conséquence.

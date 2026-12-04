@@ -2,7 +2,7 @@
    "$schema": "http://json-schema.org/draft-07/schema#",
    "name": "Hyperscript ::: Modèle de données",
    "version": "0.2.0-alpha",
-   "description": "Modèle de données des projets Hyperscript : projets, cartes narratives, blocs narratifs, transitions, participations, états de relation (chaînes d'états) et parcours. — v2 (TSK54, séance 14) : Relationship remplacé par Relationship_state + State_transition, Journey_node généralisé",
+   "description": "Modèle de données des projets Hyperscript : projets, cartes narratives, blocs narratifs, transitions, participations, états de relation (chaînes d'états) et parcours. — v2 (TSK54, séance 14) : Relationship remplacé par Relationship_state + State_transition ; l'appartenance d'un état à un parcours est dérivée de son bloc d'ancrage (Journey_node inchangé)",
    "type": "object",
    "properties": {
       "id": {
@@ -370,33 +370,24 @@
                "format": "date-time",
                "description": "Date et heure de dernière modification"
             },
-            "entity_type": {
-               "type": "string",
-               "enum": [
-                  "block",
-                  "state"
-               ],
-               "description": "Type de l'entité rattachée : bloc narratif ou état de relation (TSK54)"
-            },
-            "entity_id": {
+            "block_id": {
                "type": "integer",
-               "description": "Identifiant de l'entité rattachée (Block.id ou Relationship_state.id selon entity_type)"
+               "description": "Identifiant du bloc rattaché (référence à Block.id) - le rattachement se fait sur les blocs, pas sur les transitions ; les états de relation ne sont PAS rattachés directement : leur appartenance à un parcours est dérivée de leur bloc d'ancrage (TSK54)"
             }
          },
          "required": [
             "id",
             "journey_id",
-            "entity_type",
-            "entity_id",
+            "block_id",
             "sequence_order",
             "creation_date_time"
          ],
-         "description": "Rattachement d'un bloc OU d'un état de relation à un parcours (TSK54 : généralisé avec entity_type/entity_id) - le rattachement se fait sur les entités, pas sur les transitions (RG041)"
+         "description": "Rattachement d'un bloc à un parcours - le rattachement se fait sur les entités, pas sur les transitions (RG041) ; inchangé en v2 (TSK54)"
       },
       "Relationship_state": {
          "type": "object",
          "category": "entity",
-         "description": "État d'une relation (TSK54, séance 14) : maillon d'une chaîne d'états de relation, ancré à un bloc narratif (anchor_block_id) et rattaché à un ou plusieurs parcours via Journey_node généralisé ; remplace l'ancienne entité Relationship. Ancrage initial→bloc Start, final→bloc End du parcours rattaché = règles de gestion (use cases), pas une contrainte du schéma.",
+         "description": "État d'une relation (TSK54, séance 14) : maillon d'une chaîne d'états de relation, ancré à un bloc narratif (anchor_block_id) ; il appartient à un ou plusieurs parcours ssi son bloc d'ancrage y appartient (dérivé, jamais stocké) ; remplace l'ancienne entité Relationship. Ancrage initial→bloc Start, final→bloc End du parcours rattaché = règles de gestion (use cases), pas une contrainte du schéma.",
          "properties": {
             "id": {
                "type": "integer",
@@ -516,8 +507,8 @@
       },
       {
          "name": "journey_node_card",
-         "description": "0 ou n blocs OU états de relation sont rattachés à 0 ou n parcours (Journey_node généralisé, TSK54)",
-         "from": "Block / Relationship_state",
+         "description": "0 ou n blocs sont rattachés à 0 ou n parcours (les états de relation ne sont pas rattachés directement : leur appartenance à un parcours est dérivée de leur bloc d'ancrage, TSK54)",
+         "from": "Block",
          "to": "Journey",
          "relationship": "Journey_node",
          "cardinality": {

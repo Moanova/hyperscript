@@ -2,7 +2,7 @@
    "$schema": "http://json-schema.org/draft-07/schema#",
    "name": "Hyperscript ::: Data Model",
    "version": "0.2.0-alpha",
-   "description": "Hyperscript project data model: projects, narrative maps, narrative blocks, transitions, participations, relationship states (state chains) and journeys. — v2 (TSK54, session 14): Relationship replaced by Relationship_state + State_transition, Journey_node generalized",
+   "description": "Hyperscript project data model: projects, narrative maps, narrative blocks, transitions, participations, relationship states (state chains) and journeys. — v2 (TSK54, session 14): Relationship replaced by Relationship_state + State_transition; a state's membership in a journey is derived from its anchor block (Journey_node unchanged)",
    "type": "object",
    "properties": {
       "id": {
@@ -370,33 +370,24 @@
                "format": "date-time",
                "description": "Last modification date and time"
             },
-            "entity_type": {
-               "type": "string",
-               "enum": [
-                  "block",
-                  "state"
-               ],
-               "description": "Type of the attached entity: narrative block or relationship state (TSK54)"
-            },
-            "entity_id": {
+            "block_id": {
                "type": "integer",
-               "description": "Id of the attached entity (Block.id or Relationship_state.id depending on entity_type)"
+               "description": "Attached block identifier (reference to Block.id) - attachment is on blocks, not on transitions; relationship states are NOT attached directly: their journey membership is derived from their anchor block (TSK54)"
             }
          },
          "required": [
             "id",
             "journey_id",
-            "entity_type",
-            "entity_id",
+            "block_id",
             "sequence_order",
             "creation_date_time"
          ],
-         "description": "Attachment of a block OR a relationship state to a journey (TSK54: generalized with entity_type/entity_id) - attachment is on entities, not on transitions (RG041)"
+         "description": "Attachment of a block to a journey - attachment is on entities, not on transitions (RG041); unchanged in v2 (TSK54)"
       },
       "Relationship_state": {
          "type": "object",
          "category": "entity",
-         "description": "A relationship state (TSK54, session 14): one link of a relationship state chain, anchored to a narrative block (anchor_block_id) and attached to one or more journeys via the generalized Journey_node; replaces the legacy Relationship entity. initial→Start block, final→End block of the attached journey = business rules (use cases), not a schema constraint.",
+         "description": "A relationship state (TSK54, session 14): one link of a relationship state chain, anchored to a narrative block (anchor_block_id); it belongs to one or more journeys iff its anchor block does (derived, never stored); replaces the legacy Relationship entity. initial→Start block, final→End block of the attached journey = business rules (use cases), not a schema constraint.",
          "properties": {
             "id": {
                "type": "integer",
@@ -516,8 +507,8 @@
       },
       {
          "name": "journey_node_card",
-         "description": "0..n blocks OR relationship states are attached to 0..n journeys (generalized Journey_node, TSK54)",
-         "from": "Block / Relationship_state",
+         "description": "0..n blocks are attached to 0..n journeys (relationship states are not attached directly: their journey membership is derived from their anchor block, TSK54)",
+         "from": "Block",
          "to": "Journey",
          "relationship": "Journey_node",
          "cardinality": {

@@ -248,9 +248,11 @@ Project 1───* NarrativeMap 1───* Block            (unchanged)
 
 The `Relationship` entity no longer exists: **a relationship = the state chain, derived** (no stored aggregate). Model v1 amended accordingly: no `relationship_id`, no `Relationship` entity.
 
-### 2. Reuse `Journey_node` instead of `StateJourney` (agreed)
+### 2. Attaching states to journeys (agreed in v1.1, **overturned in v1.2** — see dedicated section below)
 
 Why I had proposed `StateJourney`: mere analogy. But **reusing `Journey_node`, generalized**, is better: a single attachment + rank + filter mechanism (RG041 derived membership, RG044 sequence, FN029 journey filter). Proposal: generalize `Journey_node` with `entity_type` (`block` | `state`) + `entity_id` (replacing `block_id`), or keep `block_id` nullable + `state_id` nullable.
+
+**Overturned in v1.2**: since every relationship state is **mandatorily anchored** (`anchor_block_id` required), a state's membership in a journey is **derived from its anchor block** — `Journey_node` remains **not generalized** (v1.2 decision, section below).
 
 ### 3. Anchoring by state type → business rules (agreed)
 
@@ -264,7 +266,7 @@ The anchoring (initial→Start, final→End of the journey) is **not a model con
 | Role of first/last | Start = start of the map, attached to **all** journeys (RG068); End = end | initial/final = **anchor** to the journeys' Start/End blocks, not the semantic beginning/end of the relationship |
 | Chaining | RG028 matrix (branching allowed: Pivot/Condition have 0..n outputs) | strictly linear **per journey**: a journey's state sequence has no cycle (see §6) |
 | Uniqueness | one Start per map (RG068); (block, agent) uniqueness for participations | one initial anchored to Start; one final anchored to the attached journey's End (business rules) |
-| Sequence | `sequence_order` per journey (RG044) | same via generalized `Journey_node` |
+| Sequence | `sequence_order` per journey (RG044) | derived from the anchor block's rank in the journey |
 
 Mapping: `initial`↔`Start`, `final`↔`End`, `pivot`/`condition` shared, `evolution`↔`Scene` (neutral link of the chain).
 
@@ -286,12 +288,19 @@ The decision "strictly linear, no cycles" can be read two ways:
 
 - **`state_types` vocabulary agreed**: {`initial`, `evolution`, `pivot`, `condition`, `final`} (block mapping: initial↔Start, final↔End, evolution↔Scene, pivot/condition shared).
 - **`StateAgent` removed**: the (state_id, agent_id) tuple uniqueness was self-evident (relation-entity key), and above all **state badges carry the anchor blocks, not the agents** — visually, a state card shows **narrative block** badges (like the participation badges on Journeys blocks, transposed). Consequence: the agents involved in a relationship are read through the anchor blocks and their participations; model v1 has no agent↔state entity.
-- **Linearity: reading (B) agreed** — linear **per journey**: the state graph may branch at pivot/condition states, a journey's state sequence is linear and cycle-free (consistent with RG028/RG041/RG044 and the generalized `Journey_node`).
+- **Linearity: reading (B) agreed** — linear **per journey**: the state graph may branch at pivot/condition states, a journey's state sequence is linear and cycle-free (consistent with RG028/RG041/RG044).
 
 ### Model v1.1 (summary)
 
 - `RelationshipState` { id, lb, typ ∈ `state_types`, anchor_block_id, note, content, dates } — replaces `Relationship` (removed, migration ignored) ;
 - `StateTransition` { id, from_state_id, to_state_id, note, dates } — branching allowed at pivot/condition, linear cycle-free sequence per journey ;
-- `Journey_node` generalized (`entity_type`: block|state, `entity_id`) — state attachment + rank per journey ;
+- `Journey_node` **unchanged** (v1.2): no direct attachment of states to journeys — a state's membership and rank in a journey are **derived from its anchor block** ;
 - initial→Start / final→End anchoring = **business rules** (use cases), not model constraints ;
 - badges displayed on state cards = **anchor blocks**.
+
+---
+
+## Model v1.2 adjustments (session 14, TSC decision)
+
+- **`Journey_node` not generalized**: since every relationship state is **mandatorily anchored** (`anchor_block_id` required), there is no need to attach it directly to journeys. A state's membership in a journey is **derived from its anchor block** (a state belongs to the same journeys as its anchor block), and its rank in a journey is that anchor block's `sequence_order`. No state-type `Journey_node` is stored.
+- **Ripple effect in `07_data_model` v2** (FR/EN): `Journey_node` restored with `block_id` only; `journey_node_card` cardinality from `Block` only; `Relationship_state` description and derived-membership note updated accordingly.
