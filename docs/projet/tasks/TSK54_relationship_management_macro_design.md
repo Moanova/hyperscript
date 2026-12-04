@@ -18,6 +18,18 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 6. **Migration** : que deviennent les projets existants (relations sans `kind`, `active_journey_id` dans les vieux fichiers) ?
 7. **Périmètre MVP vs post-MVP** : que garde-t-on pour le MVP ?
 
+## Décisions actées (séance 14, TSC — vision macro)
+
+- Règles du mécanisme relations **différentes** de celles des blocs (RG068 non commune) ; sémantique anti-confusion.
+- **Première tâche de re-conception** : refonte du modèle de données.
+- Enchaînement des états **strictement linéaire, sans cycles** (sauf retour ultérieur acté).
+- **Migration des projets existants ignorée**.
+- **Preview désactivable** jusqu'à pleine opérationnalité du nouveau mécanisme.
+- Types d'état **spécifiques aux entités State** (existaient dans planoscript).
+- Ancrage : état **initial** → bloc **Start** (unique) ; état **final** → bloc **End** du parcours rattaché ; autres états → à trancher.
+- Vue **Relationships** complètement revue (apparence = vue Journeys) ; **SU012 et FN036 à réécrire**.
+-Réponses consignées (FN039 : le filtre agent porte sur les états de relation auxquels l'agent est rattaché, plus de Block Sequence ; RG035 : unicité (bloc, paire), disparaît avec le nouveau mécanisme).
+
 ## Livrables (documentaires uniquement)
 
 - Notes de macro-conception dans `docs/conception/` (FR/EN) : options étudiées, décision actée, schéma du modèle retenu.
@@ -33,3 +45,5 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 - 2026-12-04 : **revue documentaire faite** — `docs/conception/06_relationships_macro_design-FR/EN.md` initialisé avec la liste exhaustive des références à « Relationships » dans `docs/conception/` + `docs/specification/`.
 
 - 2026-12-04 : **premier retour TSC sur la vision macro consigné** dans `docs/conception/06_relationships_macro_design-FR/EN.md` — vision jugée globalement cohérente (alignement blocs/parcours, réutilisation de `BaseGraphicsWorkspace` TSK47, RG044, RG068) ; 8 difficultés à anticiper listées (double graphe + ancrage croisé, modèle à refondre, migration, preview/export, filtres, unicité, chantier lourd) + 4 questions ouvertes.
+
+- 2026-12-04 : **décisions TSC actées** (règles propres, modèle d'abord, linéaire sans cycles, migration ignorée, Preview désactivable, types State, ancrage initial→Start / final→End, vue Relationships revue, SU012/FN036 à réécrire) + réponses FN039/RG035 consignées dans `docs/conception/06_relationships_macro_design-FR/EN.md`.

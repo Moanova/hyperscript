@@ -170,3 +170,23 @@ Revue exhaustive des deux dossiers (recherche de « Relationships » ligne à li
 - (b) L'ancrage d'un état à un bloc narratif est-il unique (un badge par bloc) ou multiple ?
 - (c) La vue « états de relation » est-elle un onglet séparé ou une surcouche de « Journeys » ?
 - (d) Que deviennent SU012/FN036 (vue matrice) — remplacées par une FN dédiée ?
+
+---
+
+## Décisions TSC (séance 14, 04-12-2026) — vision macro
+
+- **Règles propres** : les règles du mécanisme de gestion des relations seront sensiblement différentes de celles des blocs narratifs (RG068 **non** commune aux deux).
+- **Sémantique** : choisie pour éviter les confusions autant que faire se peut.
+- **Première tâche de re-conception** : la refonte du **modèle de données**.
+- **Enchaînement des états** : strictement **linéaire, sans cycles** (sauf si la conception détaillée y revient ultérieurement).
+- **Migration des projets existants** : **ignorée**.
+- **Preview** : la vue d'aperçu pourra être **désactivée** jusqu'à ce que le nouveau mécanisme soit pleinement opérationnel.
+- **Types d'état** : spécifiques aux entités **State** (présentes dans une version de planoscript, supprimées alors car le modèle ne répondait pas au besoin).
+- **Ancrage aux blocs** : chaque état **initial** ancré à un et un seul bloc, le bloc **Start** ; chaque état **final** ancré au bloc **End** du parcours auquel il est rattaché ; pour les autres états, à trancher ultérieurement.
+- **Vue** : visualisation et gestion toujours dans la vue **Relationships**, complètement revue (même apparence que la vue Journeys).
+- **Specs** : SU012 et FN036 à **réécrire**.
+
+### Réponses aux questions ouvertes (séance 14)
+
+- **Changement de sens du filtre agent (FN039)** : aujourd'hui, sous filtre agent, restent pleinement visibles les blocs auxquels l'agent participe, les transitions entre blocs visibles, et les **participations/relations dont le bloc d'ancrage est visible** (FN039/RG063) ; dans la vue « Relationships », les agents non concernés sont estompés, la création de relation les concernant interdite (RG069) et le panneau liste les blocs (Block Sequence). **Avec le nouveau mécanisme** (plus de matrice ni de Block Sequence sous le filtre agent) : le filtre agent porte directement sur les **états de relation auxquels l'agent est rattaché** (badge d'agent sur l'état) dans la vue Relationships revue — ne restent visibles que ces états, leurs transitions et leurs blocs d'ancrage. Dans « Journeys »/Preview, il continue de porter sur les blocs via les participations directes ; à trancher : un bloc reste-t-il visible aussi via un état de relation ancré auquel l'agent participe ?
+- **Rappel RG035 (unicité)** : une relation est binaire (deux agents **distincts**, paire non ordonnée stockée triée), typée (liste de config), ancrée à exactement un bloc, et il ne peut exister **qu'une seule relation par couple (bloc, paire d'agents)**. **Avec le nouveau mécanisme, RG035 disparaît**, remplacée par les règles des états (initial ancré au Start, final au End du parcours, enchaînement linéaire sans cycle).

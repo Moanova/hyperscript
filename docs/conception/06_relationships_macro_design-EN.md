@@ -170,3 +170,23 @@ Exhaustive review of both folders (line-by-line search for "Relationships"): **8
 - (b) Is a state's anchor to a narrative block unique (one badge per block) or multiple?
 - (c) Is the "relationship states" view a separate tab or an overlay of "Journeys"?
 - (d) What happens to SU012/FN036 (matrix view) — replaced by a dedicated FN?
+
+---
+
+## TSC decisions (session 14, 2026-12-04) — macro vision
+
+- **Separate rules**: the relationship mechanism rules will be sensibly different from the narrative-block ones (RG068 **not** shared between the two).
+- **Semantics**: chosen to avoid confusion as much as possible.
+- **First redesign task**: the **data model** rework.
+- **State chaining**: strictly **linear, no cycles** (unless detailed design later revisits this decision).
+- **Migration of existing projects**: **ignored**.
+- **Preview**: the preview view may be **disabled** until the new mechanism is fully operational.
+- **State types**: specific to **State** entities (they existed in a planoscript version, removed because the model then did not meet the need).
+- **Anchoring to blocks**: each **initial** state is anchored to one and only one block, the **Start** block; each **final** state is anchored to the **End** block of the journey it is attached to; for other states, to be decided later.
+- **View**: visualization and management stay in the **Relationships** view, fully reworked (same look as the Journeys view).
+- **Specs**: SU012 and FN036 to be **rewritten**.
+
+### Answers to the open questions (session 14)
+
+- **Meaning shift of the agent filter (FN039)**: today, under the agent filter, the fully visible elements are the blocks the agent participates in, the transitions between visible blocks, and the **participations/relationships whose anchor block is visible** (FN039/RG063); in the "Relationships" view, uninvolved agents are dimmed, creating a relationship about them is forbidden (RG069) and the panel lists the blocks (Block Sequence). **With the new mechanism** (no matrix, no Block Sequence under the agent filter): the agent filter applies directly to the **relationship states the agent is attached to** (agent badge on the state) in the reworked Relationships view — only those states, their transitions and their anchor blocks stay visible. In "Journeys"/Preview it keeps applying to blocks via direct participations; to be decided: does a block also stay visible via an anchored relationship state the agent participates in?
+- **Reminder on RG035 (uniqueness)**: a relationship is binary (two **distinct** agents, unordered pair stored sorted), typed (config list), anchored to exactly one block, and there can be **only one relationship per (block, agent pair)**. **With the new mechanism, RG035 disappears**, replaced by the state rules (initial anchored to Start, final to the journey's End, linear chaining without cycles).
