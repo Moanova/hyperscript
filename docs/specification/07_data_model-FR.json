@@ -1,8 +1,8 @@
 {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "name": "Hyperscript ::: Modèle de données",
-   "version": "0.1.0-alpha",
-   "description": "Modèle de données des projets Hyperscript : projets, cartes narratives, blocs narratifs, transitions, participations, relations agent-agent et parcours.",
+   "version": "0.2.0-alpha",
+   "description": "Modèle de données des projets Hyperscript : projets, cartes narratives, blocs narratifs, transitions, participations, états de relation (chaînes d'états) et parcours. — v2 (TSK54, séance 14) : Relationship remplacé par Relationship_state + State_transition, Journey_node généralisé",
    "type": "object",
    "properties": {
       "id": {
@@ -96,13 +96,6 @@
                },
                "description": "Participations de la carte (agent présent dans un bloc)"
             },
-            "relationship": {
-               "type": "array",
-               "items": {
-                  "$ref": "#/$defs/Relationship"
-               },
-               "description": "Relations agent-agent de la carte, ancrées à un bloc"
-            },
             "journey": {
                "type": "array",
                "items": {
@@ -116,6 +109,20 @@
                   "$ref": "#/$defs/Journey_node"
                },
                "description": "Nœuds de parcours (rattachement des blocs aux parcours)"
+            },
+            "relationship_state": {
+               "type": "array",
+               "items": {
+                  "$ref": "#/$defs/Relationship_state"
+               },
+               "description": "États de relation de la carte (chaînes d'états ; TSK54) — remplace l'ancienne liste `relationship`"
+            },
+            "state_transition": {
+               "type": "array",
+               "items": {
+                  "$ref": "#/$defs/State_transition"
+               },
+               "description": "Transitions entre états de relation (TSK54)"
             }
          },
          "required": [
@@ -298,68 +305,6 @@
             "creation_date_time"
          ]
       },
-      "Relationship": {
-         "type": "object",
-         "category": "relationship",
-         "description": "Relation agent-agent, non dirigée et typée, ancrée à un bloc ; binaire (agent_1_id, agent_2_id — paire non ordonnée, stockée triée) jusqu'à éventuelle évolution hors MVP",
-         "properties": {
-            "id": {
-               "type": "integer",
-               "description": "Identifiant unique de la relation"
-            },
-            "block_id": {
-               "type": "integer",
-               "description": "Identifiant du bloc d'ancrage (référence à Block.id) - « à ce moment du récit, une relation de ce type entre A et B est vraie » ; pas de clock_id, le rang est celui du bloc dans le parcours"
-            },
-            "agent_1_id": {
-               "type": "integer",
-               "description": "Identifiant d'un agent de la paire (référence à Agent.id) — paire non ordonnée, stockée triée (agent_1_id < agent_2_id)"
-            },
-            "agent_2_id": {
-               "type": "integer",
-               "description": "Identifiant de l'autre agent de la paire (référence à Agent.id)"
-            },
-            "typ": {
-               "type": "string",
-               "description": "Type de la relation - lu dans la liste de valeurs du fichier de configuration (MVP ; enrichissement par l'auteur hors MVP)"
-            },
-            "kind": {
-               "type": "string",
-               "enum": [
-                  "initial",
-                  "evolution",
-                  "final"
-               ],
-               "description": "État de la relation (TSK53, séance 14), affiché `typ (kind)` : initial / evolution / final — règle par parcours du bloc d'ancrage : 1 initial, 0..n evolution, 0..1 final (validé à la création/modification) ; champ optionnel (rétrocompatibilité : absent sur les anciens fichiers, migré à la lecture)"
-            },
-            "note": {
-               "type": "string",
-               "description": "Annotation de la relation"
-            },
-            "content": {
-               "type": "string",
-               "description": "Contenu narratif de la relation"
-            },
-            "creation_date_time": {
-               "type": "string",
-               "format": "date-time",
-               "description": "Date et heure de création"
-            },
-            "modification_date_time": {
-               "type": "string",
-               "format": "date-time",
-               "description": "Date et heure de dernière modification"
-            }
-         },
-         "required": [
-            "id",
-            "block_id",
-            "agent_1_id",
-            "agent_2_id",
-            "typ",
-            "creation_date_time"
-         ]
-      },
       "Journey": {
          "type": "object",
          "category": "entity",
@@ -411,13 +356,79 @@
                "type": "integer",
                "description": "Identifiant du parcours (référence à Journey.id)"
             },
-            "block_id": {
-               "type": "integer",
-               "description": "Identifiant du bloc rattaché (référence à Block.id) - le rattachement se fait sur les blocs, pas sur les transitions"
-            },
             "sequence_order": {
                "type": "integer",
                "description": "Rang réel du bloc dans la séquence du parcours : DFS depuis le bloc Début sur les transitions du parcours, branches explorées par id de transition croissant, mémoïsation des cycles, repli déterministe pour les blocs inatteignables ; recalculé à chaque modification du graphe et au chargement"
+            },
+            "creation_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Date et heure de création"
+            },
+            "modification_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Date et heure de dernière modification"
+            },
+            "entity_type": {
+               "type": "string",
+               "enum": [
+                  "block",
+                  "state"
+               ],
+               "description": "Type de l'entité rattachée : bloc narratif ou état de relation (TSK54)"
+            },
+            "entity_id": {
+               "type": "integer",
+               "description": "Identifiant de l'entité rattachée (Block.id ou Relationship_state.id selon entity_type)"
+            }
+         },
+         "required": [
+            "id",
+            "journey_id",
+            "entity_type",
+            "entity_id",
+            "sequence_order",
+            "creation_date_time"
+         ],
+         "description": "Rattachement d'un bloc OU d'un état de relation à un parcours (TSK54 : généralisé avec entity_type/entity_id) - le rattachement se fait sur les entités, pas sur les transitions (RG041)"
+      },
+      "Relationship_state": {
+         "type": "object",
+         "category": "entity",
+         "description": "État d'une relation (TSK54, séance 14) : maillon d'une chaîne d'états de relation, ancré à un bloc narratif (anchor_block_id) et rattaché à un ou plusieurs parcours via Journey_node généralisé ; remplace l'ancienne entité Relationship. Ancrage initial→bloc Start, final→bloc End du parcours rattaché = règles de gestion (use cases), pas une contrainte du schéma.",
+         "properties": {
+            "id": {
+               "type": "integer",
+               "description": "Identifiant unique de l'état"
+            },
+            "lb": {
+               "type": "string",
+               "description": "Libellé de l'état"
+            },
+            "typ": {
+               "type": "string",
+               "enum": [
+                  "initial",
+                  "evolution",
+                  "pivot",
+                  "condition",
+                  "final"
+               ],
+               "default_value": "evolution",
+               "description": "Type d'état de relation - lu dans la liste de valeurs `state_types` du fichier de configuration (TSK54) : initial, evolution, pivot, condition, final"
+            },
+            "anchor_block_id": {
+               "type": "integer",
+               "description": "Identifiant du bloc narratif d'ancrage (référence à Block.id) ; affiché en badge sur la carte de l'état dans la vue Relationships"
+            },
+            "note": {
+               "type": "string",
+               "description": "Annotation de l'état"
+            },
+            "content": {
+               "type": "string",
+               "description": "Contenu narratif de l'état"
             },
             "creation_date_time": {
                "type": "string",
@@ -432,9 +443,48 @@
          },
          "required": [
             "id",
-            "journey_id",
-            "block_id",
-            "sequence_order",
+            "lb",
+            "typ",
+            "anchor_block_id",
+            "creation_date_time"
+         ]
+      },
+      "State_transition": {
+         "type": "object",
+         "category": "relationship",
+         "description": "Transition dirigée état → état (TSK54) : enchaînement des états d'une relation ; branchements possibles aux états pivot/condition, séquence d'états d'un parcours strictement linéaire et sans cycle (lecture B actée)",
+         "properties": {
+            "id": {
+               "type": "integer",
+               "description": "Identifiant unique de la transition d'état"
+            },
+            "from_state_id": {
+               "type": "integer",
+               "description": "Identifiant de l'état source (référence à Relationship_state.id)"
+            },
+            "to_state_id": {
+               "type": "integer",
+               "description": "Identifiant de l'état cible (référence à Relationship_state.id)"
+            },
+            "note": {
+               "type": "string",
+               "description": "Annotation de la transition"
+            },
+            "creation_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Date et heure de création"
+            },
+            "modification_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Date et heure de dernière modification"
+            }
+         },
+         "required": [
+            "id",
+            "from_state_id",
+            "to_state_id",
             "creation_date_time"
          ]
       }
@@ -466,8 +516,8 @@
       },
       {
          "name": "journey_node_card",
-         "description": "0 ou n blocs sont rattachés à 0 ou n parcours",
-         "from": "Block",
+         "description": "0 ou n blocs OU états de relation sont rattachés à 0 ou n parcours (Journey_node généralisé, TSK54)",
+         "from": "Block / Relationship_state",
          "to": "Journey",
          "relationship": "Journey_node",
          "cardinality": {
@@ -477,14 +527,25 @@
          "directional_relationship": false
       },
       {
-         "name": "relationship_card",
-         "description": "Une relation est ancrée à exactement un bloc et relie exactement deux agents ; unicité (bloc, paire) — RG035 durcie séance 06 pour le MVP, plusieurs relations par paire possibles en post-MVP",
-
+         "name": "relationship_state_anchor_card",
+         "description": "Chaque état de relation est ancré à 0 ou 1 bloc narratif ; un bloc peut ancrer 0 ou n états (badge d'ancrage affiché sur la carte de l'état)",
          "from": "Block",
-         "to": "Agent",
-         "relationship": "Relationship",
+         "to": "Relationship_state",
+         "relationship": "Relationship_state.anchor_block_id",
          "cardinality": {
             "from": "1",
+            "to": "0..*"
+         },
+         "directional_relationship": false
+      },
+      {
+         "name": "state_transition_card",
+         "description": "Enchaînement état → état ; branchements possibles aux états pivot/condition, séquence linéaire sans cycle par parcours (TSK54)",
+         "from": "Relationship_state",
+         "to": "Relationship_state",
+         "relationship": "State_transition",
+         "cardinality": {
+            "from": "0..*",
             "to": "0..*"
          },
          "directional_relationship": true
@@ -493,9 +554,9 @@
    "notes": [
       "Les cardinalités suivent cette notation : 0..* (zéro ou plusieurs), 1..* (un ou plusieurs), 0..1 (zéro ou un), 1 (exactement un).",
       "Les relations directionnelles ont une source et une cible.",
-      "Appartenance à un parcours dérivée (jamais stockée) : une Transition appartient à un parcours ssi ses deux blocs extrémités y appartiennent ; une Participation ou une Relation y appartient ssi son bloc d'ancrage y appartient.",
-      "État courant d'une paire d'agents à un bloc = dernière Relation ancrée à un bloc de rang ≤ au rang du bloc dans le parcours (dérivé, jamais stocké).",
-      "Cascades de suppression : suppression d'un agent → ses participations et relations ; d'un bloc → ses transitions, participations, relations ancrées et nœuds de parcours ; d'une transition → les nœuds de parcours la référençant.",
+      "Appartenance à un parcours dérivée (jamais stockée) : une Transition appartient à un parcours ssi ses deux blocs extrémités y appartiennent ; une Participation ou un état de relation (Relationship_state) y appartient ssi son bloc d'ancrage y appartient (TSK54).",
+      "Enchaînement des états de relation : la séquence des états d'une relation est explicitée par les State_transition ; par parcours, la séquence d'états est strictement linéaire et sans cycle (TSK54, lecture B).",
+      "Cascades de suppression : suppression d'un agent → ses participations ; d'un bloc → ses transitions, participations, états de relation ancrés et nœuds de parcours ; d'un état de relation → ses transitions d'état (State_transition) et ses nœuds de parcours ; d'une transition → les nœuds de parcours la référençant.",
       "Pas de migration des projets planoscript existants (hors périmètre) : les clés JSON sont définies librement pour hyperscript."
    ]
 }

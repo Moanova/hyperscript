@@ -1,8 +1,8 @@
 {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "name": "Hyperscript ::: Data Model",
-   "version": "0.1.0-alpha",
-   "description": "Hyperscript project data model: projects, narrative maps, narrative blocks, transitions, participations, agent-agent relationships and journeys.",
+   "version": "0.2.0-alpha",
+   "description": "Hyperscript project data model: projects, narrative maps, narrative blocks, transitions, participations, relationship states (state chains) and journeys. — v2 (TSK54, session 14): Relationship replaced by Relationship_state + State_transition, Journey_node generalized",
    "type": "object",
    "properties": {
       "id": {
@@ -96,13 +96,6 @@
                },
                "description": "Participations of the map (agent present in a block)"
             },
-            "relationship": {
-               "type": "array",
-               "items": {
-                  "$ref": "#/$defs/Relationship"
-               },
-               "description": "Agent-agent relationships of the map, anchored to a block"
-            },
             "journey": {
                "type": "array",
                "items": {
@@ -116,6 +109,20 @@
                   "$ref": "#/$defs/Journey_node"
                },
                "description": "Journey nodes (attachment of blocks to journeys)"
+            },
+            "relationship_state": {
+               "type": "array",
+               "items": {
+                  "$ref": "#/$defs/Relationship_state"
+               },
+               "description": "Relationship states of the map (state chains; TSK54) — replaces the legacy `relationship` list"
+            },
+            "state_transition": {
+               "type": "array",
+               "items": {
+                  "$ref": "#/$defs/State_transition"
+               },
+               "description": "Transitions between relationship states (TSK54)"
             }
          },
          "required": [
@@ -298,68 +305,6 @@
             "creation_date_time"
          ]
       },
-      "Relationship": {
-         "type": "object",
-         "category": "relationship",
-         "description": "Agent-agent relationship, non-directed and typed, anchored to a block; binary (agent_1_id, agent_2_id — unordered pair, stored sorted) until possible post-MVP evolution",
-         "properties": {
-            "id": {
-               "type": "integer",
-               "description": "Unique relationship identifier"
-            },
-            "block_id": {
-               "type": "integer",
-               "description": "Anchor block identifier (reference to Block.id) - \"at this point of the story, a relationship of that type between A and B holds\"; no clock_id, the rank is the block's rank in the journey"
-            },
-            "agent_1_id": {
-               "type": "integer",
-               "description": "Identifier of one agent of the pair (reference to Agent.id) — unordered pair, stored sorted (agent_1_id < agent_2_id)"
-            },
-            "agent_2_id": {
-               "type": "integer",
-               "description": "Identifier of the other agent of the pair (reference to Agent.id)"
-            },
-            "typ": {
-               "type": "string",
-               "description": "Relationship type - read from the configuration file value list (MVP; author enrichment post-MVP)"
-            },
-            "kind": {
-               "type": "string",
-               "enum": [
-                  "initial",
-                  "evolution",
-                  "final"
-               ],
-               "description": "Relationship state (TSK53, session 14), displayed as `typ (kind)`: initial / evolution / final — per journey of the anchor block: 1 initial, 0..n evolution, 0..1 final (validated on creation/edition); optional field (backward compatibility: absent in legacy files, migrated on read)"
-            },
-            "note": {
-               "type": "string",
-               "description": "Relationship annotation"
-            },
-            "content": {
-               "type": "string",
-               "description": "Relationship narrative content"
-            },
-            "creation_date_time": {
-               "type": "string",
-               "format": "date-time",
-               "description": "Creation date and time"
-            },
-            "modification_date_time": {
-               "type": "string",
-               "format": "date-time",
-               "description": "Last modification date and time"
-            }
-         },
-         "required": [
-            "id",
-            "block_id",
-            "agent_1_id",
-            "agent_2_id",
-            "typ",
-            "creation_date_time"
-         ]
-      },
       "Journey": {
          "type": "object",
          "category": "entity",
@@ -411,13 +356,79 @@
                "type": "integer",
                "description": "Journey identifier (reference to Journey.id)"
             },
-            "block_id": {
-               "type": "integer",
-               "description": "Attached block identifier (reference to Block.id) - attachment is on blocks, not on transitions"
-            },
             "sequence_order": {
                "type": "integer",
                "description": "Actual rank of the block in the journey sequence: DFS from the Start block over the journey's transitions, branches by increasing transition id, cycle memoization, deterministic fallback for unreachable blocks; recomputed on every graph change and at load"
+            },
+            "creation_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Creation date and time"
+            },
+            "modification_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Last modification date and time"
+            },
+            "entity_type": {
+               "type": "string",
+               "enum": [
+                  "block",
+                  "state"
+               ],
+               "description": "Type of the attached entity: narrative block or relationship state (TSK54)"
+            },
+            "entity_id": {
+               "type": "integer",
+               "description": "Id of the attached entity (Block.id or Relationship_state.id depending on entity_type)"
+            }
+         },
+         "required": [
+            "id",
+            "journey_id",
+            "entity_type",
+            "entity_id",
+            "sequence_order",
+            "creation_date_time"
+         ],
+         "description": "Attachment of a block OR a relationship state to a journey (TSK54: generalized with entity_type/entity_id) - attachment is on entities, not on transitions (RG041)"
+      },
+      "Relationship_state": {
+         "type": "object",
+         "category": "entity",
+         "description": "A relationship state (TSK54, session 14): one link of a relationship state chain, anchored to a narrative block (anchor_block_id) and attached to one or more journeys via the generalized Journey_node; replaces the legacy Relationship entity. initial→Start block, final→End block of the attached journey = business rules (use cases), not a schema constraint.",
+         "properties": {
+            "id": {
+               "type": "integer",
+               "description": "Unique state identifier"
+            },
+            "lb": {
+               "type": "string",
+               "description": "State label"
+            },
+            "typ": {
+               "type": "string",
+               "enum": [
+                  "initial",
+                  "evolution",
+                  "pivot",
+                  "condition",
+                  "final"
+               ],
+               "default_value": "evolution",
+               "description": "Relationship state type - read from the `state_types` configuration list (TSK54): initial, evolution, pivot, condition, final"
+            },
+            "anchor_block_id": {
+               "type": "integer",
+               "description": "Identifier of the anchor narrative block (reference to Block.id); shown as a badge on the state card in the Relationships view"
+            },
+            "note": {
+               "type": "string",
+               "description": "State annotation"
+            },
+            "content": {
+               "type": "string",
+               "description": "Narrative content of the state"
             },
             "creation_date_time": {
                "type": "string",
@@ -432,9 +443,48 @@
          },
          "required": [
             "id",
-            "journey_id",
-            "block_id",
-            "sequence_order",
+            "lb",
+            "typ",
+            "anchor_block_id",
+            "creation_date_time"
+         ]
+      },
+      "State_transition": {
+         "type": "object",
+         "category": "relationship",
+         "description": "Directed state → state transition (TSK54): chains the states of a relationship; branching allowed at pivot/condition states, a journey's state sequence is strictly linear and cycle-free (reading B agreed)",
+         "properties": {
+            "id": {
+               "type": "integer",
+               "description": "Unique state-transition identifier"
+            },
+            "from_state_id": {
+               "type": "integer",
+               "description": "Source state id (reference to Relationship_state.id)"
+            },
+            "to_state_id": {
+               "type": "integer",
+               "description": "Target state id (reference to Relationship_state.id)"
+            },
+            "note": {
+               "type": "string",
+               "description": "Transition annotation"
+            },
+            "creation_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Creation date and time"
+            },
+            "modification_date_time": {
+               "type": "string",
+               "format": "date-time",
+               "description": "Last modification date and time"
+            }
+         },
+         "required": [
+            "id",
+            "from_state_id",
+            "to_state_id",
             "creation_date_time"
          ]
       }
@@ -466,8 +516,8 @@
       },
       {
          "name": "journey_node_card",
-         "description": "0..n blocks are attached to 0..n journeys",
-         "from": "Block",
+         "description": "0..n blocks OR relationship states are attached to 0..n journeys (generalized Journey_node, TSK54)",
+         "from": "Block / Relationship_state",
          "to": "Journey",
          "relationship": "Journey_node",
          "cardinality": {
@@ -477,13 +527,25 @@
          "directional_relationship": false
       },
       {
-         "name": "relationship_card",
-         "description": "A relationship is anchored to exactly one block and links exactly two agents; uniqueness (block, pair) — RG035 hardened session 06 for the MVP, several relationships per pair possible post-MVP",
+         "name": "relationship_state_anchor_card",
+         "description": "Each relationship state is anchored to 0 or 1 narrative block; a block can anchor 0..n states (anchor badge shown on the state card)",
          "from": "Block",
-         "to": "Agent",
-         "relationship": "Relationship",
+         "to": "Relationship_state",
+         "relationship": "Relationship_state.anchor_block_id",
          "cardinality": {
             "from": "1",
+            "to": "0..*"
+         },
+         "directional_relationship": false
+      },
+      {
+         "name": "state_transition_card",
+         "description": "State → state chaining; branching allowed at pivot/condition states, linear cycle-free sequence per journey (TSK54)",
+         "from": "Relationship_state",
+         "to": "Relationship_state",
+         "relationship": "State_transition",
+         "cardinality": {
+            "from": "0..*",
             "to": "0..*"
          },
          "directional_relationship": true
@@ -492,9 +554,9 @@
    "notes": [
       "Cardinalities use this notation: 0..* (zero or more), 1..* (one or more), 0..1 (zero or one), 1 (exactly one).",
       "Directional relationships have a source and a target.",
-      "Derived journey membership (never stored): a Transition belongs to a journey iff both its end blocks do; a Participation or a Relationship belongs to it iff its anchor block does.",
-      "Current state of an agent pair at a block = last Relationship anchored to a block of rank ≤ the block's rank in the journey (derived, never stored).",
-      "Deletion cascades: deleting an agent → its participations and relationships; a block → its transitions, participations, anchored relationships and journey nodes; a transition → the journey nodes referencing it.",
+      "Journey membership is derived (never stored): a Transition belongs to a journey iff both its endpoint blocks belong to it; a Participation or a relationship state (Relationship_state) belongs to it iff its anchor block belongs to it (TSK54).",
+      "State chaining: the sequence of states of a relationship is made explicit by State_transition entries; per journey, the state sequence is strictly linear and cycle-free (TSK54, reading B).",
+      "Deletion cascades: deleting an agent → its participations; a block → its transitions, participations, anchored relationship states and journey nodes; a relationship state → its state transitions (State_transition) and its journey nodes; a transition → the journey nodes referencing it.",
       "No migration of existing planoscript projects (out of scope): JSON keys are defined freely for hyperscript."
    ]
 }
