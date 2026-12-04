@@ -66,6 +66,22 @@ La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état 
 - (d) Preview / export HTML : section « historique de la relation » listant les états par rang du parcours actif ? (à régler après les points ci-dessus)
 - (e) **Mode « Tous les parcours » (filtre off) — ACTÉ séance 14** : la dérivation de l'état courant dans la matrice suit la même logique que RG040 — **filtre on → parcours actif** (celui sélectionné/coché dans le filtre, FN026), **filtre off → parcours par défaut** (RG039). Précision : `active_journey_id` reste renseigné en permanence (création = défaut, `create_project_usecase.py:41` ; modifié par FN026 ; remis au défaut si l'actif est supprimé, RG039) — recroire « All journeys » ne le remet pas à zéro (`_set_journey_filter_active(False)` ne touche pas à l'attribut) ; la règle filtre off → défaut s'applique au niveau de la **dérivation** (comme RG040 pour le rattachement des blocs), sans modifier l'attribut stocké. Repli si le bloc sélectionné n'appartient pas au parcours de référence : à définir à l'implémentation (rang minimal, ou seuil = +∞).
 
+### Rebasculement de l'actif sur « All journeys » — analyse des conséquences (séance 14, question TSC)
+
+**Proposition TSC** : recroire « All journeys » remet `active_journey_id` sur le parcours par défaut (comportement jugé plus propre que de conserver le dernier actif filtre off).
+
+**Conséquences sur les autres fonctionnalités — neutres** (tous les consommateurs n'utilisent l'actif que filtre on, ou retombent déjà sur le défaut) :
+- RG040 `attach_new_block` (`journey_service.py:50-60`) : filtre off → défaut déjà. ✅
+- FN029 filtre d'affichage, preview filtré (`main_window.py:888`), case cochée du menu (`:1038`), `_visible_relationship_ids` (`relationships_workspace.py:579`) : actif utilisé seulement si filtre on. ✅
+- RG069 `pair_state_at_block` : n'utilise pas l'actif (rang minimal). ✅ — et avec ce rebasculement, la question (e) se simplifie : **dériver l'état courant toujours dans le parcours actif** (qui vaut défaut filtre off).
+- RG039 (repli si l'actif est supprimé) : inchangé. ✅
+
+**Points à gérer à l'implémentation** :
+1. **Flag « modifié »** : `ActivateJourneyUseCase.execute` fait `set_modified(True)` (FN026) — un rebasculement au recoche de « All journeys » ne doit PAS marquer le projet modifié (RG047 : le filtre est un état de session) → chemin sans `set_modified` (paramètre ou use case dédié).
+2. **Persistance** : `active_journey_id` est persisté (`07_data_model` FR/EN, `data_model.py:274,291`) — rebasculé, il le reste ; à la réouverture, actif = défaut avec filtre off par défaut (RG047) : cohérent.
+3. **Specs** : FN026 à compléter, RG047/RG039 à ajuster.
+4. **Tests** : ceux qui posent le filtre off puis lisent l'actif (`test_journeys_filters_panel_offscreen`, tests TSK39 2.4…).
+
 **Précision (séance 14)** : parcours actif ≠ parcours par défaut. Par défaut = flag `journey.default`, un et un seul par carte (RG039/FN038 « Set as Default... »). Actif = `NarrativeMap.active_journey_id` (FN026, coché dans « Display › Journey »), avec repli sur le par défaut quand aucun n'est activé (`data_model.py:258,300-301` : « None = default journey »). Le filtre « All journeys » (FN029) ne fait que désactiver le filtrage d'affichage (`_set_journey_filter_active(False)`, purement visuel RG047) : il ne touche pas à `active_journey_id`, donc un parcours actif existe bien même filtre off.
 
 **Inventaire des usages de `active_journey_id` (séance 14)** — l'actif ne sert pas qu'aux rangs :
