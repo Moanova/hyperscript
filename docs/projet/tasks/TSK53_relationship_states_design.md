@@ -100,6 +100,8 @@ Deux options :
 
 **Recommandation** : l'option A suffit — mêmes effets métiers (rien n'est plus persisté), sans toucher au modèle ni aux consommateurs. L'option B n'a d'intérêt que pour alléger le schéma, au prix d'un refactor conséquent.
 
+**Option A actée (séance 14, TSC)** — avec la précision suivante sur l'alignement schéma/dataclass : prise strictement, l'option A conserve le champ **des deux côtés** (dataclass + `07_data_model`), la valeur étant forcée à `null` à la sauvegarde — il n'y a donc **pas de désalignement** schéma/dataclass, juste un champ documenté « état de session, non persisté ». Un désalignement n'apparaîtrait que si l'on retirait le champ du JSON sans toucher au dataclass (ou l'inverse). Bonne pratique du dépôt : le JSON projet ne contient que les données métier (les états de session/vues vont dans `user_state.json` / le fichier layout, RG047/RG060) — un champ toujours-null est acceptable s'il est documenté comme tel dans `07_data_model` ; le retirer du schéma propre ne vaudra le coup que dans un refactor dédié (option B).
+
 **Précision (séance 14)** : parcours actif ≠ parcours par défaut. Par défaut = flag `journey.default`, un et un seul par carte (RG039/FN038 « Set as Default... »). Actif = `NarrativeMap.active_journey_id` (FN026, coché dans « Display › Journey »), avec repli sur le par défaut quand aucun n'est activé (`data_model.py:258,300-301` : « None = default journey »). Le filtre « All journeys » (FN029) ne fait que désactiver le filtrage d'affichage (`_set_journey_filter_active(False)`, purement visuel RG047) : il ne touche pas à `active_journey_id`, donc un parcours actif existe bien même filtre off.
 
 **Inventaire des usages de `active_journey_id` (séance 14)** — l'actif ne sert pas qu'aux rangs :
