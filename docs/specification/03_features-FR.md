@@ -362,8 +362,8 @@
 - **Comportement attendu** :
     - Depuis la vue « Parcours », « Voir dans la vue Agents » bascule vers la vue « Agents » et met en évidence la colonne du bloc ciblé.
     - Depuis la vue « Agents », « Voir dans la vue Parcours » bascule vers la vue « Parcours » et met le focus sur le bloc (ou sur l'ensemble des blocs d'un agent).
-    - Depuis la vue « Relations », « Voir dans la vue Parcours » bascule vers la vue « Parcours » et met le focus sur le bloc d'ancrage d'une relation.
-    - Depuis la vue « Journeys », basculer sur la vue « Relationships » sélectionne dans le panneau latéral le bloc actuellement sélectionné dans « Journeys » s'il appartient au filtre actif, sinon le bloc Début (RG069) — acté séance 06.
+    - Depuis la vue « Relations », « Voir dans la vue Parcours » bascule vers la vue « Parcours » et met le focus sur le **bloc d'ancrage de l'état de relation** ciblé.
+    - Depuis la vue « Journeys », basculer sur la vue « Relationships » met en **évidence les états de relation ancrés au bloc** actuellement sélectionné dans « Journeys », si ce bloc appartient au filtre actif (TSK54, séance 14).
     - Le focus est un état visuel temporaire : un clic dans le vide ou la touche Échap le relâche.
     - La navigation ne marque ni la carte ni le projet comme modifiés.
 

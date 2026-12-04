@@ -361,8 +361,8 @@
 - **Expected behavior**:
     - From the "Journeys" view, "View in Agents view" switches to the "Agents" view and highlights the targeted block's column.
     - From the "Agents" view, "View in Journeys view" switches to the "Journeys" view and sets the focus on the block (or on all the blocks of an agent).
-    - From the "Relationships" view, "View in Journeys view" switches to the "Journeys" view and sets the focus on a relationship's anchor block.
-    - From the "Journeys" view, switching to the "Relationships" view selects in the side panel the block currently selected in "Journeys" if it belongs to the active filter, otherwise the Start block (RG069) - adopted session 06.
+    - From the "Relationships" view, "View in Journeys view" switches to the "Journeys" view and sets the focus on the **anchor block of the targeted relationship state**.
+    - From the "Journeys" view, switching to the "Relationships" view **highlights the relationship states anchored to the block** currently selected in "Journeys", if this block belongs to the active filter (TSK54, session 14).
     - The focus is a temporary visual state: a click in the empty area or the Escape key releases it.
     - Navigation marks neither the map nor the project as modified.
 
