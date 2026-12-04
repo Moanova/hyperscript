@@ -416,17 +416,15 @@
 # Vue « Relations »
 
 ## FN036 : Vue « Relationships »
-- **Description** : Visualiser dans l'espace de travail « Relationships » la matrice agent × agent des relations entre agents — chaque cellule affiche le type de l'état de la paire au bloc sélectionné (dernier bloc d'ancrage de rang inférieur ou égal, donnée dérivée) — avec un panneau latéral droit (filtres de parcours et d'agent, puis liste des blocs ordonnée par rang minimal sur tous les parcours), et navigation croisée vers le bloc d'ancrage dans la vue « Journeys » (FN032).
-- **Références** : SU012 ; filtre de parcours FN029 ; filtre agent FN039.
+- **Description** : Visualiser dans l'espace de travail « Relationships » les états de relation de la carte narrative sous forme de **cartes reliées par des transitions** — même apparence et mêmes mécanismes que la vue « Journeys » (blocs reliés par des transitions) — chaque carte affichant en badge son **bloc d'ancrage**, avec navigation croisée vers ce bloc dans la vue « Journeys » (FN032).
+- **Références** : SU012 ; filtre de parcours FN029 ; filtre agent FN039 (dual selon la vue).
 - **Comportement attendu** :
-    - La matrice affiche **tous les agents du projet**, même sans relation ; matrice symétrique (relations non dirigées, RG035).
-    - Ordre initial des axes : alphabétique sur le libellé (ex æquo par identifiant) ; lignes et colonnes déplaçables manuellement par l'utilisateur, ordre persisté au niveau projet (fichier layout projet, comme RG067) et restauré à la réouverture.
-    - La matrice est **dynamique** selon le bloc sélectionné dans le panneau : la cellule (A, B) affiche le type **et l'état** (`typ (kind)`) de la relation courante de la paire — ancrée au dernier bloc de rang inférieur ou égal **dans le parcours de référence** (actif si filtre on, par défaut sinon ; repli rang minimal si le bloc n'appartient pas au parcours de référence) ; cellule vide sinon, **et vide aussi pour tout bloc ultérieur au bloc d'ancrage d'un état `final`** (RG069 révisée ; TSK53, séance 14).
-    - Panneau latéral droit, trois zones de haut en bas : filtre de parcours, filtre agent (miroirs synchronisés du menu « Display » — mêmes actions, un seul état ; RG047), liste des blocs ordonnée par rang minimal sur tous les parcours (ex æquo par identifiant de bloc), restreinte aux blocs visibles sous les filtres actifs (intersection RG064).
-    - Bloc sélectionné par défaut : le Start ; à l'arrivée depuis un bloc sélectionné dans « Journeys », ce bloc s'il appartient au filtre actif, sinon le Start (un élément hors filtre n'est pas sélectionnable, RG048).
-    - Filtre de parcours actif (RG048) : les relations dont le bloc d'ancrage est hors filtre sont estompées (opacité de configuration) et non interactives.
-    - Filtre agent actif (RG063) : tous les agents restent affichés ; les agents non concernés sont estompés (même opacité que le filtre de parcours) et la création d'une relation les concernant est interdite.
-    - La vue « Relationships » fait partie du périmètre MVP.
+    - Une **carte par état de relation** : libellé, type (lu dans la liste des types d'état définie en configuration), note ; les **transitions entre états** relient les cartes selon l'enchaînement initial → … → final de chaque relation.
+    - Le **badge** de chaque carte est le **bloc d'ancrage** de l'état (indicateur d'ancrage défini ou non) ; les **agents participant à l'état** sont consultés et modifiés via le dialogue **Edit** de l'état, et non affichés en badge.
+    - Appartenance aux parcours **dérivée** : un état est affiché si et seulement si son bloc d'ancrage appartient aux parcours visibles sous le filtre de parcours actif (RG048) ; avec « Tous les parcours », tous les états sont affichés. Filtre de parcours actif : les états dont le bloc d'ancrage est hors filtre sont estompés (opacité de configuration) et non interactifs.
+    - **Filtre agent dual** : dans cette vue, il agit directement sur les **agents associés aux états** — seules les séquences d'états contenant au moins un état associé à l'agent filtré restent pleinement affichées (les transitions entre états conservés restent affichées), les autres états sont estompés et non interactifs ; dans la vue « Journeys », il agit sur les participations des agents aux blocs (inchangé).
+    - Navigation croisée : « Voir dans la vue Journeys » bascule vers « Journeys » et met le focus sur le bloc d'ancrage de l'état sélectionné (FN032 ; état visuel temporaire RG056).
+    - La vue « Relationships » ainsi revue fait partie du périmètre MVP.
 
 
 ---

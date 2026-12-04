@@ -214,10 +214,10 @@
 ## SU012 : Visualiser la vue « Relationships »
 - **Description** : En tant qu'auteur, je peux visualiser dans un espace de travail dédié les états de relation de la carte narrative sous forme de cartes reliées par des transitions d'état — comme la vue « Journeys » affiche les blocs narratifs reliés par des transitions — chaque carte portant en badge son bloc d'ancrage, afin de suivre l'évolution des relations au fil du récit et des parcours.
 - **Complément** :
-    - La vue « Relationships » affiche une **carte par état de relation** (libellé, type lu dans `state_types`, note) ; les **transitions d'état** relient les cartes selon l'enchaînement initial → … → final de chaque relation.
-    - Chaque carte affiche en **badge le bloc d'ancrage** de l'état (indicateur d'ancrage défini ou non) ; les agents participant à l'état sont consultés et modifiés via le dialogue **Edit** de l'état (`state_agent`).
+    - La vue « Relationships » affiche une **carte par état de relation** (libellé, type lu dans la liste des types d'état définie en configuration, note) ; les **transitions entre états** relient les cartes selon l'enchaînement initial → … → final de chaque relation.
+    - Chaque carte affiche en **badge le bloc d'ancrage** de l'état (indicateur d'ancrage défini ou non) ; les agents participant à l'état sont consultés et modifiés via le dialogue **Edit** de l'état.
     - Navigation croisée : depuis « Relationships », « Voir dans la vue Journeys » bascule vers « Journeys » et met le focus sur le bloc d'ancrage de l'état (FN032 ; état visuel temporaire RG056).
     - Appartenance aux parcours **dérivée** : un état est affiché si et seulement si son bloc d'ancrage appartient aux parcours visibles sous le filtre de parcours actif (RG048) ; avec « Tous les parcours », tous les états sont affichés.
-    - **Filtre agent (dual selon la vue)** : dans « Relationships », il agit directement sur les données `state_agent` — il ne conserve que les séquences d'états contenant au moins un état associé à l'agent filtré (les transitions entre états conservés restent affichées) ; dans « Journeys », il agit sur les participations des agents aux blocs (inchangé).
+    - **Filtre agent (dual selon la vue)** : dans « Relationships », il agit directement sur les **agents associés aux états** — il ne conserve que les séquences d'états contenant au moins un état associé à l'agent filtré (les transitions entre états conservés restent affichées) ; dans « Journeys », il agit sur les participations des agents aux blocs (inchangé).
     - La matrice agent × agent et le panneau latéral de séquence de blocs disparaissent.
 - **Périmètre MVP** : la vue « Relationships » ainsi revue fait partie du MVP.

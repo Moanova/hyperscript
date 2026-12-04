@@ -415,17 +415,15 @@
 # "Relationships" view
 
 ## FN036: "Relationships" view
-- **Description**: Visualize in the "Relationships" workspace the agent × agent matrix of relationships between agents — each cell shows the type of the pair's state at the selected block (last anchor block of lower or equal rank, derived data) — with a right side panel (journey and agent filters, then the block list ordered by minimum rank across all journeys), and cross-navigation to the anchor block in the "Journeys" view (FN032).
-- **References**: SU012 ; journey filter FN029 ; agent filter FN039.
+- **Description**: View the narrative map's relationship states in the "Relationships" workspace as **cards connected by transitions** — same appearance and mechanisms as the "Journeys" view (blocks connected by transitions) — each card displaying its **anchor block** as a badge, with cross-navigation to that block in the "Journeys" view (FN032).
+- **References**: SU012 ; journey filter FN029 ; agent filter FN039 (dual depending on the view).
 - **Expected behavior**:
-    - The matrix displays **all the project's agents**, even without any relationship; symmetric matrix (non-directed relationships, RG035).
-    - Initial axis order: alphabetical on the label (ties by identifier); rows and columns manually movable by the user, order persisted at project level (project layout file, as RG067) and restored on reopening.
-    - The matrix is **dynamic** according to the block selected in the panel: cell (A, B) shows the type **and state** (`typ (kind)`) of the pair's current relationship — anchored to the last block of lower or equal rank **in the reference journey** (active if filter on, default otherwise; fallback: minimum rank if the block does not belong to the reference journey); empty cell otherwise, **and also empty for any block after the anchor block of a `final` state** (RG069 revised; TSK53, session 14).
-    - Right side panel, three zones from top to bottom: journey filter, agent filter (synchronized mirrors of the "Display" menu — same actions, a single state; RG047), block list ordered by minimum rank across all journeys (ties by block identifier), restricted to the blocks visible under the active filters (intersection RG064).
-    - Default selected block: the Start; when arriving from a block selected in "Journeys", that block if it belongs to the active filter, otherwise the Start (an element outside the filter is not selectable, RG048).
-    - Active journey filter (RG048): relationships whose anchor block is outside the filter are dimmed (configured opacity) and non-interactive.
-    - Active agent filter (RG063): all agents remain displayed; uninvolved agents are dimmed (same opacity as the journey filter) and creating a relationship involving them is forbidden.
-    - The "Relationships" view is part of the MVP scope.
+    - One **card per relationship state**: label, type (read from the configured list of state types), note; **transitions between states** connect the cards along each relationship's initial → … → final chain.
+    - Each card's **badge** is the state's **anchor block** (whether the anchor is set or not); the **agents participating in the state** are viewed and edited via the state's **Edit** dialog, not shown as badges.
+    - **Derived journey membership**: a state is displayed iff its anchor block belongs to the journeys visible under the active journey filter (RG048); with "All journeys", all states are displayed. Active journey filter: states whose anchor block is outside the filter are dimmed (configured opacity) and non-interactive.
+    - **Agent filter, dual**: in this view it acts directly on the **agents associated with states** — only state sequences containing at least one state associated with the filtered agent remain fully displayed (transitions between kept states stay visible), other states are dimmed and non-interactive; in the "Journeys" view it acts on agents' participations in blocks (unchanged).
+    - Cross-navigation: "View in Journeys view" switches to "Journeys" and focuses the selected state's anchor block (FN032; temporary visual state RG056).
+    - The reworked "Relationships" view is part of the MVP scope.
 
 
 ---

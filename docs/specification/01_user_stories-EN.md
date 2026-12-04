@@ -213,10 +213,10 @@
 ## SU012: View the "Relationships" view
 - **Description**: As an author, I can view the narrative map's relationship states in a dedicated workspace as cards connected by state transitions — just as the "Journeys" view shows narrative blocks connected by transitions — each card displaying its anchor block as a badge, in order to follow how relationships evolve along the story and the journeys.
 - **Details**:
-    - The "Relationships" view shows **one card per relationship state** (label, type from `state_types`, note); **state transitions** connect the cards along each relationship's initial → … → final chain.
-    - Each card displays its state's **anchor block** as a badge (whether the anchor is set or not); the agents participating in the state are viewed and edited via the state's **Edit** dialog (`state_agent`).
+    - The "Relationships" view shows **one card per relationship state** (label, type from the configured list of state types, note); **transitions between states** connect the cards along each relationship's initial → … → final chain.
+    - Each card displays its state's **anchor block** as a badge (whether the anchor is set or not); the agents participating in the state are viewed and edited via the state's **Edit** dialog.
     - Cross-navigation: from "Relationships", "View in Journeys view" switches to "Journeys" and focuses the state's anchor block (FN032; temporary visual state RG056).
     - **Derived journey membership**: a state is displayed iff its anchor block belongs to the journeys visible under the active journey filter (RG048); with "All journeys", all states are displayed.
-    - **Agent filter (dual depending on the view)**: in "Relationships", it acts directly on `state_agent` data — it keeps only the state sequences containing at least one state associated with the filtered agent (transitions between kept states remain displayed); in "Journeys", it acts on agents' participations in blocks (unchanged).
+    - **Agent filter (dual depending on the view)**: in "Relationships", it acts directly on the **agents associated with states** — it keeps only the state sequences containing at least one state associated with the filtered agent (transitions between kept states remain displayed); in "Journeys", it acts on agents' participations in blocks (unchanged).
     - The agent × agent matrix and the block sequence side panel are removed.
 - **MVP scope**: the reworked "Relationships" view is part of the MVP.
