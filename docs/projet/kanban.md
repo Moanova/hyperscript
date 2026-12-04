@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 04-12-2026 — TSK39 validée → Done (5.1–5.2/5.3 livrés) ; TSK53 créée et passée en Doing (analyse conception : états des relations initial/évolution/final, point 6 TSK39) — TSK53 implémentée (états des relations) → Review — état : **To do 1 · Doing 0 · Review 1 · Done 52** (54 tâches).
+- **Dernière modification** : 04-12-2026 — TSK39 validée → Done (5.1–5.2/5.3 livrés) ; TSK53 créée et passée en Doing (analyse conception : états des relations initial/évolution/final, point 6 TSK39) — TSK53 validée → Done ; TSK54 créée en Doing (macro-conception du nouveau mécanisme de gestion des relations, mode analyse) — état : **To do 1 · Doing 1 · Review 0 · Done 53** (55 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -30,6 +30,7 @@
 - **23-11-2026** : panneau latéral redimensionnable/repliable + ajustements vue « Relationships » (TSK35–TSK36 → Done).
 - **26-11-2026** : vue « Preview » (TSK37–TSK38 → Done) ; retours de test séance 12 + export HTML « Export Project... » (TSK39–TSK42 → Review) ; revue de code / dette technique (TSK43 → Doing), refactorisations (TSK44–TSK51 → Review) ; TSK52 post-MVP → To do.
 - **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51, TSK43 (close) → Done ; TSK39 → Done (anomalies 5.1–5.2/5.3 livrées) ; TSK53 créée en Doing (analyse conception : états des relations, point 6 TSK39).
+- **04-12-2026** : TSK53 (états des relations) implémentée, pushée puis validée → Done ; TSK54 créée en Doing — macro-conception du nouveau mécanisme de gestion des relations (tests utilisateur : re-conception plus profonde nécessaire ; mode analyse, livrables documentaires).
 
 ---
 
@@ -41,9 +42,9 @@
 
 ### Doing
 
-### Review
+- [ ] TSK54 — Macro-conception du nouveau mécanisme de gestion des relations (mode analyse)
 
-- [ ] TSK53 — Analyse conception : états des relations (initial/évolution/final, point 6 TSK39)
+### Review
 
 ### Done
 
@@ -99,6 +100,7 @@
 - [x] TSK49 — Tailles des dialogues/boutons en `config.json` (plan TSK43 pt 6)
 - [x] TSK50 — Corrections d'encapsulation (plan TSK43 pt 7)
 - [x] TSK51 — Complétion des docstrings en anglais (plan TSK43 pt 8)
+- [x] TSK53 — Analyse conception : états des relations (initial/évolution/final, point 6 TSK39)
 
 ---
 
@@ -211,3 +213,5 @@
 - TSK52 — Structure post-MVP (plan TSK43 pt 9) : éclater `main_window.py` (1 616 lignes) en modules, décider du placement de `core/models/view_model.py` — conception préalable requise → #TSK51 — fiche `tasks/TSK52_main_window_split_post_mvp.md`
 
 - TSK53 — Analyse conception : états des relations (initial/évolution/final) — à chaque scène le dernier état est restitué dans la matrice « Relationships » (donnée dérivée depuis la scène d'ancrage), plus matérialisée au-delà de l'ancrage de l'état final ; analyse de faisabilité (pas de modification de code) → #TSK39 — fiche `tasks/TSK53_relationship_states_design.md`
+
+- TSK54 — Macro-conception du nouveau mécanisme de gestion des relations : repenser le mécanisme de bout en bout (modèle, matrice, preview/export, filtres) à partir des constats TSK53 — **mode analyse, livrables uniquement documentaires** (notes de conception + specs, aucun code) → #TSK53 — fiche `tasks/TSK54_relationship_management_macro_design.md`

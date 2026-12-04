@@ -1,6 +1,6 @@
 # TSK53 — Analyse conception : états des relations (initial / évolutions / final)
 
-- **Statut** : Review (04-12-2026, après implémentation + tests) ; dépend de #TSK39 (Done 04-12-2026).
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** ; dépend de #TSK39 (Done 04-12-2026).
 - **Origine** : point 6 de la fiche TSK39 (séance 14, 04-12-2026) — la matrice « Relationships » ne permet pas de gérer l'évolution des relations (début/fin) : impossible de signaler qu'une relation réelle (Océane–Lucas) ou supposée (Chloé–Lucas, Léane–Maxime) a un début et une fin.
 
 ## Proposition TSC (séance 14)
@@ -142,3 +142,5 @@ Deux options :
 - 2026-12-04 : **implémentée et passée en Review** (feu vert TSC séance 14) — modèle (`kind` + validation enum, migration `from_dict`, `active_journey_id` forcé à null dans `to_dict` et ignoré dans `from_dict`) ; `RelationshipService` (`block_rank_in_journey`, `reference_journey_id`, `pair_state_at_block` dérivé dans le parcours de référence + cellule vide après `final`, `check_kind_unicity`) ; use cases create/update (`kind` + validation par parcours) ; `ActivateJourneyUseCase(mark_modified=False)` + rebasculement dans `_set_journey_filter_active(False)` ; UI (combo « State » dans le dialogue, matrice `typ (kind)` + `pair_state_at_block` avec parcours de référence, tooltips) ; preview/export `typ (kind)` ; specs FR/EN révisées (RG035/RG039/RG047/RG069/RG070, FN013/FN026/FN033/FN034/FN036, `07_data_model`, conception 03) ; matrices `implementation-FR/EN.md`. **Vérifications** : py_compile OK, pyflakes clean sur `src/`, **125 tests passed + 9 skipped** (offscreen Qt sans libGL — à valider sur poste de dev), dont 8 nouveaux unitaires `tests/test_relations/test_tsk53_relationship_states.py`.
 - 2026-12-04 : **exemple multi-parcours repris sous forme de deux tableaux** (un par parcours : bloc / état ancré / rang dans le parcours / rang minimal) — le rang minimal de B11 (1, via J1) écrase son rang dans J2 (2).
 - 2026-12-04 : **question ouverte (e)** — en mode « Tous les parcours » (filtre off), la dérivation par parcours actif doit être complétée d'une règle de repli pour un bloc sélectionné hors du parcours actif (options A/B ci-dessus, non actées).
+
+- 2026-12-04 : **validée TSC et passée en Done** — implémentation livrée et pushée (`231f4fe`), mais les tests utilisateur montrent qu'une **re-conception plus profonde** du mécanisme de gestion des relations est nécessaire → sorti en tâche dédiée **TSK54** (macro-conception, Doing).
