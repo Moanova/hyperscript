@@ -323,3 +323,7 @@
 ## RG075
 - **Description** : L'appartenance aux parcours est **dérivée** : un **état de relation** appartient à un parcours si et seulement si son **bloc d'ancrage** y appartient ; une **transition entre états** appartient à un parcours si et seulement si les **blocs d'ancrage de ses deux états** y appartiennent.
 - **Classification** : 3. Logique des parcours et appartenance
+
+## RG076
+- **Description** : Suppressions en cascade (complément de RG023) : la suppression d'un **agent** entraîne celle de ses participations et de ses participations aux états de relation ; celle d'un **bloc** entraîne celle de ses transitions, de ses participations, des **états de relation qui y sont ancrés** et de ses nœuds de parcours ; celle d'un **état de relation** entraîne celle de ses **transitions d'état** et de ses participations d'agents ; celle d'une **transition entre blocs** entraîne celle des nœuds de parcours la référençant. L'application autorise les cartes résultantes incohérentes.
+- **Classification** : 2. Structure de la carte narrative

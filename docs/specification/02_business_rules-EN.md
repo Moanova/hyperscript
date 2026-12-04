@@ -323,3 +323,7 @@
 ## RG075
 - **Description**: Journey membership is **derived**: a **relationship state** belongs to a journey iff its **anchor block** does; a **transition between states** belongs to a journey iff the **anchor blocks of its two states** do.
 - **Classification** : 3. Journey logic and membership
+
+## RG076
+- **Description**: Deletion cascades (complement to RG023): deleting an **agent** deletes its participations and its participations in relationship states; deleting a **block** deletes its transitions, its participations, the **relationship states anchored to it** and its journey nodes; deleting a **relationship state** deletes its **state transitions** and its agent participations; deleting a **transition between blocks** deletes the journey nodes referencing it. The application allows the resulting incoherent maps.
+- **Classification** : 2. Narrative map structure
