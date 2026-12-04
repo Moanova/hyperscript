@@ -239,3 +239,43 @@ Project 1───* NarrativeMap 1───* Block            (inchangé)
 - (d) Vocabulaire des types d'état (`state_types` en config) : {initial, evolution, pivot, condition, final} ?
 - (e) Unicité (state, agent) dans `StateAgent` ; un état peut-il lier 0 agent ?
 - (f) L'enchaînement linéaire interdit les embranchements : les états pivot/condition restent des maillons de la chaîne (l'évolution différente par parcours vient des chaînes distinctes par parcours, pas d'embranchements) — à confirmer.
+
+---
+
+## Réponses TSC et ajustements du modèle v1 (séance 14)
+
+### 1. `Relationship` coquille supprimée (acté)
+
+L'entité `Relationship` n'existe plus : **une relation = la chaîne d'états, dérivée** (pas d'agrégat stocké). Le modèle v1 est amendé en conséquence : pas de `relationship_id`, pas d'entité `Relationship`.
+
+### 2. `Journey_node` réutilisé au lieu de `StateJourney` (acté)
+
+Pourquoi j'avais proposé `StateJourney` : simple analogie. Mais **réutiliser `Journey_node` en le généralisant** est meilleur : un seul mécanisme d'attache + rang + filtre (RG041 appartenance dérivée, RG044 séquence, FN029 filtre de parcours). Proposition : généraliser `Journey_node` avec `entity_type` (`block` | `state`) + `entity_id` (en remplacement de `block_id`), ou garder `block_id` nullable + `state_id` nullable.
+
+### 3. Ancrage selon le type d'état → règles de gestion (acté)
+
+L'ancrage (initial→Start, final→End du parcours) n'est **pas une contrainte du modèle** mais une **règle de gestion** à implémenter dans les use cases (comme RG068 pour les blocs, mais non commune).
+
+### 4. Comparatif vocabulaire : types d'état (proposés) vs types de blocs (existants, Journeys)
+
+| | Blocs narratifs (existant) | États de relation (proposé) |
+|---|---|---|
+| Types | `Start`, `Scene`, `Pivot`, `Condition`, `End` (config) | `initial`, `evolution`, `pivot`, `condition`, `final` (config `state_types`) |
+| Rôle du premier/dernier | Start = début de la carte, rattaché à **tous** les parcours (RG068) ; End = fin | initial/final = **ancrage** aux blocs Start/End des parcours, pas début/fin sémantique de la relation |
+| Enchaînement | matrice RG028 (branchements possibles : Pivot/Condition ont 0..n sorties) | strictement linéaire **par parcours** : séquence d'états d'un parcours sans cycle (voir §6) |
+| Unicité | un Start par carte (RG068) ; unicité (bloc, agent) pour les participations | un initial ancré au Start ; un final ancré au End du parcours rattaché (règles de gestion) |
+| Séquence | `sequence_order` par parcours (RG044) | idem via `Journey_node` généralisé |
+
+Correspondance : `initial`↔`Start`, `final`↔`End`, `pivot`/`condition` communs, `evolution`↔`Scene` (maillon neutre de la chaîne).
+
+### 5. Unicité (state, agent) — explication
+
+Dans `StateAgent` (state_id, agent_id), la question était : un même agent peut-il apparaître **deux fois** sur le même état ? Par analogie avec l'existant — « une participation unique par (bloc, agent) » (conception 03 §unicité) — la règle serait **une entrée `StateAgent` unique par (state_id, agent_id)**, sinon l'état afficherait deux badges identiques pour le même agent. C'est une règle de gestion à valider, pas un champ du modèle.
+
+### 6. Linéarité des séquences d'états — explication et point à clarifier
+
+La décision « strictement linéaire, sans cycles » peut se lire deux façons :
+- **(A) Graphe global en chaîne** : chaque état a ≤1 transition entrante et ≤1 sortante, globalement. Alors un état partagé par deux parcours ne peut pas diverger : les deux parcours voient la **même** évolution. Cela contredit « évolutions différentes selon les parcours » dès que l'initial (ancré au Start commun) est partagé.
+- **(B) Linéaire par parcours** (comme les blocs, RG028/RG041/RG044) : le graphe des états peut comporter des embranchements aux états pivot/condition, mais la **séquence d'états d'un parcours donné est linéaire et sans cycle** ; la divergence entre parcours vient des embranchements (un état pivot a plusieurs sorties, chaque parcours en suit une). C'est cohérent avec « évolutions différentes selon les parcours » et avec la réutilisation du mécanisme Journey_node.
+
+**Recommandation** : retenir **(B)**, cohérent avec la vision initiale et le mécanisme des blocs. À confirmer par TSC.

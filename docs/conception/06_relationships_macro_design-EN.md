@@ -239,3 +239,43 @@ Project 1───* NarrativeMap 1───* Block            (unchanged)
 - (d) State type vocabulary (`state_types` in config): {initial, evolution, pivot, condition, final}?
 - (e) (state, agent) uniqueness in `StateAgent`; can a state link 0 agents?
 - (f) Linear chaining forbids branching: pivot/condition states remain links in the chain (per-journey divergence comes from distinct chains per journey, not from branching) — to confirm.
+
+---
+
+## TSC answers and data model v1 adjustments (session 14)
+
+### 1. `Relationship` shell removed (agreed)
+
+The `Relationship` entity no longer exists: **a relationship = the state chain, derived** (no stored aggregate). Model v1 amended accordingly: no `relationship_id`, no `Relationship` entity.
+
+### 2. Reuse `Journey_node` instead of `StateJourney` (agreed)
+
+Why I had proposed `StateJourney`: mere analogy. But **reusing `Journey_node`, generalized**, is better: a single attachment + rank + filter mechanism (RG041 derived membership, RG044 sequence, FN029 journey filter). Proposal: generalize `Journey_node` with `entity_type` (`block` | `state`) + `entity_id` (replacing `block_id`), or keep `block_id` nullable + `state_id` nullable.
+
+### 3. Anchoring by state type → business rules (agreed)
+
+The anchoring (initial→Start, final→End of the journey) is **not a model constraint** but a **business rule** to implement in the use cases (like RG068 for blocks, but not shared).
+
+### 4. Vocabulary comparison: proposed state types vs existing block types (Journeys)
+
+| | Narrative blocks (existing) | Relationship states (proposed) |
+|---|---|---|
+| Types | `Start`, `Scene`, `Pivot`, `Condition`, `End` (config) | `initial`, `evolution`, `pivot`, `condition`, `final` (config `state_types`) |
+| Role of first/last | Start = start of the map, attached to **all** journeys (RG068); End = end | initial/final = **anchor** to the journeys' Start/End blocks, not the semantic beginning/end of the relationship |
+| Chaining | RG028 matrix (branching allowed: Pivot/Condition have 0..n outputs) | strictly linear **per journey**: a journey's state sequence has no cycle (see §6) |
+| Uniqueness | one Start per map (RG068); (block, agent) uniqueness for participations | one initial anchored to Start; one final anchored to the attached journey's End (business rules) |
+| Sequence | `sequence_order` per journey (RG044) | same via generalized `Journey_node` |
+
+Mapping: `initial`↔`Start`, `final`↔`End`, `pivot`/`condition` shared, `evolution`↔`Scene` (neutral link of the chain).
+
+### 5. (state, agent) uniqueness — explanation
+
+In `StateAgent` (state_id, agent_id), the question was: can the same agent appear **twice** on the same state? By analogy with the existing rule — "one participation per (block, agent)" (design 03 §uniqueness) — the rule would be **one `StateAgent` entry per (state_id, agent_id)**, otherwise the state would show two identical badges for the same agent. A business rule to validate, not a model field.
+
+### 6. Linearity of state sequences — explanation and point to clarify
+
+The decision "strictly linear, no cycles" can be read two ways:
+- **(A) Global chain graph**: each state has ≤1 incoming and ≤1 outgoing transition, globally. Then a state shared by two journeys cannot diverge: both journeys see the **same** evolution. This contradicts "different evolutions per journey" as soon as the initial state (anchored to the shared Start) is shared.
+- **(B) Linear per journey** (like blocks, RG028/RG041/RG044): the state graph may branch at pivot/condition states, but the **state sequence of a given journey is linear and cycle-free**; divergence between journeys comes from the branches (a pivot state has several outputs, each journey follows one). This is consistent with "different evolutions per journey" and with reusing the Journey_node mechanism.
+
+**Recommendation**: keep **(B)**, consistent with the initial vision and the block mechanism. To be confirmed by TSC.
