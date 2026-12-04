@@ -68,6 +68,8 @@ La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état 
   - **A** — dériver dans le parcours actif même filtre off (le parcours actif existe toujours, FN026) ; repli à définir si le bloc sélectionné n'appartient pas au parcours actif (rang minimal, ou seuil = +∞ = dernier état connu du parcours actif) ;
   - **B** — conserver le rang minimal quand le filtre est off (le problème multi-parcours de l'exemple persiste dans ce mode, jugé déjà « illisible » par TSC), dériver dans le parcours actif seulement quand le filtre est on.
 
+**Précision (séance 14)** : parcours actif ≠ parcours par défaut. Par défaut = flag `journey.default`, un et un seul par carte (RG039/FN038 « Set as Default... »). Actif = `NarrativeMap.active_journey_id` (FN026, coché dans « Display › Journey »), avec repli sur le par défaut quand aucun n'est activé (`data_model.py:258,300-301` : « None = default journey »). Le filtre « All journeys » (FN029) ne fait que désactiver le filtrage d'affichage (`_set_journey_filter_active(False)`, purement visuel RG047) : il ne touche pas à `active_journey_id`, donc un parcours actif existe bien même filtre off.
+
 ## Impacts (si acté)
 
 `data_model.py` (champ `kind` + migration `07_data_model` FR/EN), use cases CRUD relation (validation : un initial par parcours, 0..n finaux par parcours), `pair_state_at_block` (dérivation par parcours actif + masquage après `final`), `relationships_workspace.py` + `filters_side_panel.py` (affichage cellule/liste), `preview_service.py` + export HTML (historique par rang du parcours actif), specs RG035/RG069/RG070 + FN034/FN036 + conception, tests unitaires + offscreen.
