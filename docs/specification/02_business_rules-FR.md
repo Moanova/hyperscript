@@ -307,3 +307,7 @@
 ## RG071
 - **Description** : Un **état de relation** est typé — le type est lu dans la liste des types d'état du fichier de configuration (initial, evolution, pivot, condition, final) — et **ancré à un unique bloc narratif** (ancrage obligatoire). De **0 à n agents** du projet participent à un état, avec **unicité du couple (état, agent)** : un même agent ne peut apparaître qu'une seule fois sur un même état. Une relation entre agents est la **chaîne de ses états** reliés par des transitions d'état (RG073).
 - **Classification** : 2. Structure de la carte narrative
+
+## RG072
+- **Description** : L'ancrage d'un état de relation dépend de son type : un état **initial** est ancré au bloc **Début** de la carte (unique, RG068) ; un état **final** est ancré au bloc **Fin** du parcours concerné ; pour les autres types d'état (evolution, pivot, condition), la règle d'ancrage sera précisée ultérieurement. Ces contraintes sont appliquées à la création et à la modification de l'état, dans le dialogue d'édition.
+- **Classification** : 2. Structure de la carte narrative

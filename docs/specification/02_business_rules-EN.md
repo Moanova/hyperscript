@@ -307,3 +307,7 @@
 ## RG071
 - **Description**: A **relationship state** is typed — the type is read from the list of state types of the configuration file (initial, evolution, pivot, condition, final) — and **anchored to a single narrative block** (anchoring is mandatory). **0 to n agents** of the project participate in a state, with **uniqueness of the (state, agent) pair**: the same agent can appear only once on a given state. A relationship between agents is the **chain of its states** linked by state transitions (RG073).
 - **Classification**: 2. Structure of the narrative map
+
+## RG072
+- **Description**: The anchoring of a relationship state depends on its type: an **initial** state is anchored to the map's **Start** block (unique, RG068); a **final** state is anchored to the **End** block of the relevant journey; for the other state types (evolution, pivot, condition), the anchoring rule will be specified later. These constraints are enforced on creation and on edit, in the edit dialog.
+- **Classification**: 2. Structure of the narrative map
