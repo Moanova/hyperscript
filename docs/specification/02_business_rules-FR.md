@@ -315,3 +315,7 @@
 ## RG073
 - **Description** : Une **transition entre états de relation** est dirigée (état source → état cible) et porte une note ; il ne peut exister qu'une seule transition pour une paire ordonnée d'états (source, cible). La suppression d'un état entraîne la suppression en cascade de ses transitions (RG076).
 - **Classification** : 2. Structure de la carte narrative
+
+## RG074
+- **Description** : Le graphe des états de relation peut comporter des **embranchements aux états pivot/condition** (plusieurs transitions sortantes possibles), mais la **séquence d'états d'un parcours donné est linéaire et sans cycle** : la création d'une transition qui créerait un cycle dans la séquence d'états d'un parcours est refusée. La divergence d'évolution entre parcours provient de ces embranchements.
+- **Classification** : 3. Logique des parcours et appartenance

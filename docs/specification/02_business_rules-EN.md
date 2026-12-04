@@ -270,7 +270,7 @@
 
 ## RG062
 - **Description**: The author can at any time designate one of the map's journeys as the default journey; the designation replaces the current default journey and does not change the active journey. There is always only one default journey (RG039).
-- **Classification**: 3. Journey logic and membership
+- **Classification** : 3. Journey logic and membership
 
 ## RG063
 - **Description** : The agent filter displays, in the views bearing on the narrative map, either all elements or only the blocks the agent participates in, the transitions whose two blocks are thus visible, and the participations/relationships whose anchor block is visible; the other elements are dimmed (same opacity level as the journey filter, set in the configuration) and non-interactive. The agent filter is disabled by default when a project is opened, is not persisted between sessions, marks neither the map nor the project as modified, and does not apply to the "Agents" view.
@@ -306,12 +306,16 @@
 
 ## RG071
 - **Description**: A **relationship state** is typed — the type is read from the list of state types of the configuration file (initial, evolution, pivot, condition, final) — and **anchored to a single narrative block** (anchoring is mandatory). **0 to n agents** of the project participate in a state, with **uniqueness of the (state, agent) pair**: the same agent can appear only once on a given state. A relationship between agents is the **chain of its states** linked by state transitions (RG073).
-- **Classification**: 2. Structure of the narrative map
+- **Classification** : 2. Narrative map structure
 
 ## RG072
 - **Description**: The anchoring of a relationship state depends on its type: an **initial** state is anchored to the map's **Start** block (unique, RG068); a **final** state is anchored to the **End** block of the relevant journey; for the other state types (evolution, pivot, condition), the anchoring rule will be specified later. These constraints are enforced on creation and on edit, in the edit dialog.
-- **Classification**: 2. Structure of the narrative map
+- **Classification** : 2. Narrative map structure
 
 ## RG073
 - **Description**: A **transition between relationship states** is directed (source state → target state) and carries a note; there can be only one transition for an ordered pair of states (source, target). Deleting a state cascades to its transitions (RG076).
-- **Classification**: 2. Structure of the narrative map
+- **Classification** : 2. Narrative map structure
+
+## RG074
+- **Description**: The graph of relationship states may **branch at pivot/condition states** (several outgoing transitions allowed), but the **state sequence of a given journey is linear and cycle-free**: creating a transition that would create a cycle in a journey's state sequence is refused. The divergence of evolution between journeys comes from these branches.
+- **Classification** : 3. Journey logic and membership
