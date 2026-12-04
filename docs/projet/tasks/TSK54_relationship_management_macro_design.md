@@ -28,7 +28,9 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 - Types d'état **spécifiques aux entités State** (existaient dans planoscript).
 - Ancrage : état **initial** → bloc **Start** (unique) ; état **final** → bloc **End** du parcours rattaché ; autres états → à trancher.
 - Vue **Relationships** complètement revue (apparence = vue Journeys) ; **SU012 et FN036 à réécrire**.
--Réponses consignées (FN039 : le filtre agent porte sur les états de relation auxquels l'agent est rattaché, plus de Block Sequence ; RG035 : unicité (bloc, paire), disparaît avec le nouveau mécanisme).
+- Filtre agent acté : **pas de changement sur Journeys** (participations seules, relations ignorées) ; dans la vue Relationships revue, le filtre porte sur les **agents qui participent à une séquence d'états de relations**.
+- **Proposition de modèle de données v1** (remplacement de `Relationship`) consignée dans `docs/conception/06_relationships_macro_design-FR/EN.md` : `RelationshipState` + `StateAgent` + `StateJourney` + `StateTransition` (+ coquille `Relationship` optionnelle), chaîne linéaire sans cycles.
+- Réponses consignées (FN039 : le filtre agent porte sur les états de relation auxquels l'agent est rattaché, plus de Block Sequence ; RG035 : unicité (bloc, paire), disparaît avec le nouveau mécanisme).
 
 ## Livrables (documentaires uniquement)
 
@@ -47,3 +49,5 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 - 2026-12-04 : **premier retour TSC sur la vision macro consigné** dans `docs/conception/06_relationships_macro_design-FR/EN.md` — vision jugée globalement cohérente (alignement blocs/parcours, réutilisation de `BaseGraphicsWorkspace` TSK47, RG044, RG068) ; 8 difficultés à anticiper listées (double graphe + ancrage croisé, modèle à refondre, migration, preview/export, filtres, unicité, chantier lourd) + 4 questions ouvertes.
 
 - 2026-12-04 : **décisions TSC actées** (règles propres, modèle d'abord, linéaire sans cycles, migration ignorée, Preview désactivable, types State, ancrage initial→Start / final→End, vue Relationships revue, SU012/FN036 à réécrire) + réponses FN039/RG035 consignées dans `docs/conception/06_relationships_macro_design-FR/EN.md`.
+
+- 2026-12-04 : filtre agent acté (Journeys inchangé / Relationships sur les séquences d'états) ; **proposition modèle de données v1** (RelationshipState, StateAgent, StateJourney, StateTransition) avec cardinalités, consignée dans le doc 06 FR/EN.

@@ -190,3 +190,52 @@ Exhaustive review of both folders (line-by-line search for "Relationships"): **8
 
 - **Meaning shift of the agent filter (FN039)**: today, under the agent filter, the fully visible elements are the blocks the agent participates in, the transitions between visible blocks, and the **participations/relationships whose anchor block is visible** (FN039/RG063); in the "Relationships" view, uninvolved agents are dimmed, creating a relationship about them is forbidden (RG069) and the panel lists the blocks (Block Sequence). **With the new mechanism** (no matrix, no Block Sequence under the agent filter): the agent filter applies directly to the **relationship states the agent is attached to** (agent badge on the state) in the reworked Relationships view — only those states, their transitions and their anchor blocks stay visible. In "Journeys"/Preview it keeps applying to blocks via direct participations; to be decided: does a block also stay visible via an anchored relationship state the agent participates in?
 - **Reminder on RG035 (uniqueness)**: a relationship is binary (two **distinct** agents, unordered pair stored sorted), typed (config list), anchored to exactly one block, and there can be **only one relationship per (block, agent pair)**. **With the new mechanism, RG035 disappears**, replaced by the state rules (initial anchored to Start, final to the journey's End, linear chaining without cycles).
+
+---
+
+## Data model proposal v1 (session 14, TSK54) — replacing `Relationship`
+
+**Principle**: a relationship = a **linear chain of states** (no cycles), each state anchored to a narrative block and attached to one or more journeys — like blocks, but with its own rules (RG068 not shared).
+
+### Schema (cardinalities)
+
+```
+Project 1───* NarrativeMap 1───* Block            (unchanged)
+                     │
+                     ├── 1───* Journey 1───* Journey_node (block_id)   (unchanged)
+                     │
+                     ├── 1───* RelationshipState      (new — replaces Relationship)
+                     │        │ *───0..1 Block      (anchor_block_id: initial→Start, final→End of the journey, others TBD)
+                     │        │ *───* Agent via StateAgent (state_id, agent_id)
+                     │        │ *───* Journey via StateJourney (state_id, journey_id, sequence_order)
+                     │        │ 1───0..1 outgoing StateTransition (linear chain: ≤1 in, ≤1 out)
+                     │        │ (option) *───1 Relationship shell (relationship_id) if the aggregate is kept
+                     │
+                     └── 1───* StateTransition (from_state_id → to_state_id, note, dates)
+```
+
+### Proposed entities
+
+| Entity | Fields | Replaces / notes |
+|---|---|---|
+| `RelationshipState` | id, lb, typ (State-specific type, config list `state_types`), anchor_block_id, note, content, dates | replaces `Relationship`; typ ∈ State types (initial/pivot/condition/evolution/final — vocabulary TBD) |
+| `StateAgent` | id, state_id, agent_id, note?, dates | participation transposed agent↔state (multi-agent); (state_id, agent_id) uniqueness to validate |
+| `StateJourney` | id, state_id, journey_id, sequence_order, dates | `Journey_node` analogue for states (or generalize `Journey_node` with entity_type/entity_id) |
+| `StateTransition` | id, from_state_id, to_state_id, note, dates | strictly linear chain, no cycles: each state has ≤1 incoming and ≤1 outgoing transition |
+| `Relationship` (optional shell) | id, lb, dates + `relationship_id` on each state | the "relationship" aggregate = the chain; to validate (stored or derived) |
+
+### Key cardinalities
+
+- NarrativeMap 1 — * RelationshipState ; Block 1 — 0..* RelationshipState (anchor; initial→Start unique, final→End of the attached journey) ;
+- RelationshipState * — * Agent (via StateAgent) ; RelationshipState * — * Journey (via StateJourney, with rank `sequence_order`) ;
+- StateTransition : from 1 — 1 to (linear chain, ≤1 each side) ;
+- old `Relationship` (binary pair + typ + block + kind) **removed** ; migration ignored (TSC decision).
+
+### Points to decide next
+
+- (a) Keep a `Relationship` shell aggregate (with `relationship_id`) or is a relationship a derived chain?
+- (b) Anchoring of non-initial/final states: one block or several?
+- (c) Dedicated `StateJourney` or generalized `Journey_node` (entity_type)?
+- (d) State type vocabulary (`state_types` in config): {initial, evolution, pivot, condition, final}?
+- (e) (state, agent) uniqueness in `StateAgent`; can a state link 0 agents?
+- (f) Linear chaining forbids branching: pivot/condition states remain links in the chain (per-journey divergence comes from distinct chains per journey, not from branching) — to confirm.

@@ -190,3 +190,52 @@ Revue exhaustive des deux dossiers (recherche de « Relationships » ligne à li
 
 - **Changement de sens du filtre agent (FN039)** : aujourd'hui, sous filtre agent, restent pleinement visibles les blocs auxquels l'agent participe, les transitions entre blocs visibles, et les **participations/relations dont le bloc d'ancrage est visible** (FN039/RG063) ; dans la vue « Relationships », les agents non concernés sont estompés, la création de relation les concernant interdite (RG069) et le panneau liste les blocs (Block Sequence). **Avec le nouveau mécanisme** (plus de matrice ni de Block Sequence sous le filtre agent) : le filtre agent porte directement sur les **états de relation auxquels l'agent est rattaché** (badge d'agent sur l'état) dans la vue Relationships revue — ne restent visibles que ces états, leurs transitions et leurs blocs d'ancrage. Dans « Journeys »/Preview, il continue de porter sur les blocs via les participations directes ; à trancher : un bloc reste-t-il visible aussi via un état de relation ancré auquel l'agent participe ?
 - **Rappel RG035 (unicité)** : une relation est binaire (deux agents **distincts**, paire non ordonnée stockée triée), typée (liste de config), ancrée à exactement un bloc, et il ne peut exister **qu'une seule relation par couple (bloc, paire d'agents)**. **Avec le nouveau mécanisme, RG035 disparaît**, remplacée par les règles des états (initial ancré au Start, final au End du parcours, enchaînement linéaire sans cycle).
+
+---
+
+## Proposition de modèle de données v1 (séance 14, TSK54) — remplacement de `Relationship`
+
+**Principe** : une relation = une **chaîne linéaire d'états** (sans cycle), chaque état ancré à un bloc narratif et rattaché à un ou plusieurs parcours — à la façon des blocs, mais avec ses propres règles (RG068 non commune).
+
+### Schéma (cardinalités)
+
+```
+Project 1───* NarrativeMap 1───* Block            (inchangé)
+                     │
+                     ├── 1───* Journey 1───* Journey_node (block_id)   (inchangé)
+                     │
+                     ├── 1───* RelationshipState      (nouveau — remplace Relationship)
+                     │        │ *───0..1 Block      (anchor_block_id : initial→Start, final→End du parcours, autres à trancher)
+                     │        │ *───* Agent via StateAgent (state_id, agent_id)
+                     │        │ *───* Journey via StateJourney (state_id, journey_id, sequence_order)
+                     │        │ 1───0..1 StateTransition sortante (chaîne linéaire : ≤1 entrante, ≤1 sortante)
+                     │        │ (option) *───1 Relationship coquille (relationship_id) si agrégat conservé
+                     │
+                     └── 1───* StateTransition (from_state_id → to_state_id, note, dates)
+```
+
+### Entités proposées
+
+| Entité | Champs | Remplace / notes |
+|---|---|---|
+| `RelationshipState` | id, lb, typ (type d'état spécifique State, liste de config `state_types`), anchor_block_id, note, content, dates | remplace `Relationship` ; typ ∈ types State (initial/pivot/condition/evolution/final — vocabulaire à figer) |
+| `StateAgent` | id, state_id, agent_id, note?, dates | participation transposée agent↔état (multi-agents) ; unicité (state_id, agent_id) à valider |
+| `StateJourney` | id, state_id, journey_id, sequence_order, dates | analogue de `Journey_node` pour les états (ou généralisation de `Journey_node` avec entity_type/entity_id) |
+| `StateTransition` | id, from_state_id, to_state_id, note, dates | chaîne strictement linéaire sans cycles : chaque état a ≤1 transition entrante et ≤1 sortante |
+| `Relationship` (option coquille) | id, lb, dates + `relationship_id` sur chaque état | agrégat « relation » = la chaîne ; à valider (stocké ou dérivé) |
+
+### Cardinalités clés
+
+- NarrativeMap 1 — * RelationshipState ; Block 1 — 0..* RelationshipState (ancrage ; initial→Start unique, final→End du parcours rattaché) ;
+- RelationshipState * — * Agent (via StateAgent) ; RelationshipState * — * Journey (via StateJourney, avec rang `sequence_order`) ;
+- StateTransition : from 1 — 1 to (chaîne linéaire, ≤1 de chaque côté) ;
+- `Relationship` (l'ancien modèle : paire binaire + typ + bloc + kind) **supprimé** ; migration ignorée (décision TSC).
+
+### Points à trancher ensuite
+
+- (a) Agrégat `Relationship` coquille conservé (avec `relationship_id`) ou relation = chaîne dérivée ?
+- (b) Ancrage des états non initial/final : un seul bloc ou plusieurs ?
+- (c) `StateJourney` dédié ou `Journey_node` généralisé (entity_type) ?
+- (d) Vocabulaire des types d'état (`state_types` en config) : {initial, evolution, pivot, condition, final} ?
+- (e) Unicité (state, agent) dans `StateAgent` ; un état peut-il lier 0 agent ?
+- (f) L'enchaînement linéaire interdit les embranchements : les états pivot/condition restent des maillons de la chaîne (l'évolution différente par parcours vient des chaînes distinctes par parcours, pas d'embranchements) — à confirmer.
