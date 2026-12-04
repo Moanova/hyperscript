@@ -64,6 +64,9 @@ La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état 
 ## Questions ouvertes restantes
 
 - (d) Preview / export HTML : section « historique de la relation » listant les états par rang du parcours actif ? (à régler après les points ci-dessus)
+- (e) **Mode « Tous les parcours » (filtre off)** : la matrice peut afficher tous les blocs en même temps. La dérivation « dans le parcours actif » y a-t-elle un sens ? Options identifiées (non actées) :
+  - **A** — dériver dans le parcours actif même filtre off (le parcours actif existe toujours, FN026) ; repli à définir si le bloc sélectionné n'appartient pas au parcours actif (rang minimal, ou seuil = +∞ = dernier état connu du parcours actif) ;
+  - **B** — conserver le rang minimal quand le filtre est off (le problème multi-parcours de l'exemple persiste dans ce mode, jugé déjà « illisible » par TSC), dériver dans le parcours actif seulement quand le filtre est on.
 
 ## Impacts (si acté)
 
@@ -84,3 +87,4 @@ Analyse read-only — aucune modification de code dans cette tâche. Livrable = 
 - 2026-12-04 : **réponses TSC consignées** (ordre des états → dérivation par parcours actif ; sémantique vivante-indéfiniment confirmée ; un initial par parcours / 0..n finaux par parcours ; cascade de suppression confirmée, cartes incohérentes autorisées). Questions ouvertes restantes : (c) cellule vide ou estompée après final, (d) historique dans Preview/export.
 - 2026-12-04 : **compléments TSC** — exemple multi-parcours explicité en tableau (blocs d'id uniques) ; seuil de `pair_state_at_block` explicité ; règle corrigée actée (1 initial / 0..n évolutions / 0..1 final **par parcours**, premier état = première évolution si l'initial supprimé — comportement naturel de la cascade, à documenter) ; affichage acté : cellule vide au-delà du bloc d'ancrage du `final`. Reste ouvert : (d) historique dans Preview/export.
 - 2026-12-04 : **exemple multi-parcours repris sous forme de deux tableaux** (un par parcours : bloc / état ancré / rang dans le parcours / rang minimal) — le rang minimal de B11 (1, via J1) écrase son rang dans J2 (2).
+- 2026-12-04 : **question ouverte (e)** — en mode « Tous les parcours » (filtre off), la dérivation par parcours actif doit être complétée d'une règle de repli pour un bloc sélectionné hors du parcours actif (options A/B ci-dessus, non actées).
