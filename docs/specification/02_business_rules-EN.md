@@ -35,7 +35,7 @@
 - **Classification** : 1. Project management and lifecycle
 
 ## RG007
-- **Description** : When no project is open, the entries of the Files (Close, Save, Save as...), Edit, Display and Project menus are greyed out. "Export Project..." is enabled as soon as a project is open (TSK42, session 12). "Export Map...", "Import Map...", "Recent Projects", the whole Edit menu and the Zoom submenu remain greyed out even with a project open (post-MVP, TSK42).
+- **Description** : When no project is open, the entries of the Files (Close, Save, Save as...), Edit, Display and Project menus are greyed out. "Export Project..." is enabled as soon as a project is open . "Export Map...", "Import Map...", "Recent Projects", the whole Edit menu and the Zoom submenu remain greyed out even with a project open (post-MVP,).
 - **Classification** : 1. Project management and lifecycle
 
 ## RG008
@@ -101,7 +101,7 @@
 - **Classification** : 2. Narrative map structure
 
 ## RG023
-- **Description** : Deleting a block cascades to its transitions, participations, **anchored relationship states** (RG076) and journey attachments; an information message is displayed if the block was referenced by other elements.
+- **Description** : Deleting a block cascades to its transitions, participations,**anchored relationship states** (RG076) and journey attachments; an information message is displayed if the block was referenced by other elements.
 - **Classification** : 2. Narrative map structure
 
 ## RG024
@@ -123,15 +123,15 @@
 ## RG028
 - **Description** : Chaining through transitions is constrained by the block-type matrix:
 
-  | Source block type | Allowed target block types |
-  | --- | --- |
-  | Start | Scene, Pivot |
-  | Scene | Scene, Pivot, End |
-  | Pivot | Condition |
-  | Condition | Scene, End |
-  | End | — (no outgoing transition) |
+ | Source block type | Allowed target block types |
+ | --- | --- |
+ | Start | Scene, Pivot |
+ | Scene | Scene, Pivot, End |
+ | Pivot | Condition |
+ | Condition | Scene, End |
+ | End | — (no outgoing transition) |
 
-  Cycles are allowed (e.g. Scene → Pivot → Condition → the same Scene). While building, a block can have 0 to n incoming and outgoing transitions; in a finalized, consistent map, 1 to n (except Start: 0 incoming; End: 0 outgoing) — this consistency check is out of the MVP. There can be only one transition per ordered pair of blocks.
+ Cycles are allowed (e.g. Scene → Pivot → Condition → the same Scene). While building, a block can have 0 to n incoming and outgoing transitions; in a finalized, consistent map, 1 to n (except Start: 0 incoming; End: 0 outgoing) — this consistency check is out of the MVP. There can be only one transition per ordered pair of blocks.
 - **Classification** : 2. Narrative map structure
 
 ## RG029
@@ -143,7 +143,7 @@
 - **Classification** : 2. Narrative map structure
 
 ## RG031
-- **Description** : A Condition block can only receive incoming transitions from Pivot blocks, and only emit outgoing transitions to Scene or End blocks (matrix RG028). The structured condition was **removed from the model** session 12 (TSK39 3.2): a Condition block only carries label, note and content. Chaining Condition blocks (Condition → Condition) is not allowed: AND is not expressible; two Condition blocks from the same Pivot equal an OR (RG030).
+- **Description** : A Condition block can only receive incoming transitions from Pivot blocks, and only emit outgoing transitions to Scene or End blocks (matrix RG028). The structured condition was **removed from the model** : a Condition block only carries label, note and content. Chaining Condition blocks (Condition → Condition) is not allowed: AND is not expressible; two Condition blocks from the same Pivot equal an OR (RG030).
 - **Classification** : 2. Narrative map structure
 
 ## RG032
@@ -158,8 +158,8 @@
 - **Description** : Deleting a journey reassigns to the default journey the attachments of the blocks that belonged only to it (no orphan block).
 - **Classification** : 2. Narrative map structure
 
-## RG035 — **removed (TSK54)**
-- **Description**: This rule no longer has an object with the state-based relationship mechanism (TSK54). The number is kept for traceability.
+## RG035 — **removed**
+- **Description**: This rule no longer has an object with the state-based relationship mechanism . The number is kept for traceability.
 - **Classification** : 2. Narrative map structure
 
 ## RG037
@@ -167,11 +167,11 @@
 - **Classification** : 3. Journey logic and membership
 
 ## RG038
-- **Description** : journey duplication (FN025) was removed session 12 (TSK39 1.9), so this rule no longer has an object (number kept for traceability).
+- **Description** : journey duplication (FN025) was removed, so this rule no longer has an object (number kept for traceability).
 - **Classification** : 3. Journey logic and membership
 
 ## RG039
-- **Description** : There is always a default journey, and only one; if the default journey is deleted, the oldest remaining journey becomes the default; if the active journey is deleted, the default journey becomes the active one. **Revised session 14 (TSK53)**: the active journey (`active_journey_id`) is a **session state**, not persisted (always `null` in the project file); re-checking "All journeys" in "Display > Journey" resets the active journey to the default one, without marking the map as modified.
+- **Description** : There is always a default journey, and only one; if the default journey is deleted, the oldest remaining journey becomes the default; if the active journey is deleted, the default journey becomes the active one. **Revised**: the active journey (`active_journey_id`) is a**session state**, not persisted (always `null` in the project file); re-checking "All journeys" in "Display > Journey" resets the active journey to the default one, without marking the map as modified.
 - **Classification** : 3. Journey logic and membership
 
 ## RG040
@@ -187,7 +187,7 @@
 - **Classification** : 3. Journey logic and membership
 
 ## RG043
-- **Description** : journey duplication (FN025) was removed session 12 (TSK39 1.9), so this rule no longer has an object (number kept for traceability).
+- **Description** : journey duplication (FN025) was removed, so this rule no longer has an object (number kept for traceability).
 - **Classification** : 3. Journey logic and membership
 
 ## RG044
@@ -201,15 +201,15 @@
 - **Classification** : 4. Visualization and interaction
 
 ## RG046
-- **Description** : Blocks automatically snap to the grid at creation and **on release** of a move (free position while dragging — TSC evolution session 05, TSK24: live snapping caused saccades).
+- **Description** : Blocks automatically snap to the grid at creation and**on release** of a move (free position while dragging — TSC evolution, : live snapping caused saccades).
 - **Classification** : 4. Visualization and interaction
 
 ## RG047
-- **Description** : Changing the zoom level, the scroll bar positions or the state of a filter (journey or agent) is not a modification of the map or the project, and is not persisted between sessions **Revised session 14 (TSK53)**: same for the active journey (`active_journey_id`, not persisted, reset to the default journey when the "All journeys" filter is re-checked).
+- **Description** : Changing the zoom level, the scroll bar positions or the state of a filter (journey or agent) is not a modification of the map or the project, and is not persisted between sessions **Revised**: same for the active journey (`active_journey_id`, not persisted, reset to the default journey when the "All journeys" filter is re-checked).
 - **Classification** : 4. Visualization and interaction
 
 ## RG048
-- **Description** : The journey filter displays either all journeys or a single one, in the views bearing on the narrative map ("Journeys", "Relationships" views, "Preview" preview) — it does not apply to the "Agents" view (project-level agents, view decoupled from block participations); it is disabled by default when a project is opened; with the filter active, only the blocks of the journey, the transitions whose two blocks belong to it and the participations whose block belongs to it, the **relationship states whose anchor block belongs to it** and the **transitions between states whose two states' anchor blocks belong to it** remain fully visible — the other elements are dimmed (opacity level set in the configuration) and non-interactive.
+- **Description** : The journey filter displays either all journeys or a single one, in the views bearing on the narrative map ("Journeys", "Relationships" views, "Preview" preview) — it does not apply to the "Agents" view (project-level agents, view decoupled from block participations); it is disabled by default when a project is opened; with the filter active, only the blocks of the journey, the transitions whose two blocks belong to it and the participations whose block belongs to it, the **relationship states whose anchor block belongs to it** and the**transitions between states whose two states' anchor blocks belong to it** remain fully visible — the other elements are dimmed (opacity level set in the configuration) and non-interactive.
 - **Classification** : 4. Visualization and interaction
 
 ## RG049
@@ -237,7 +237,7 @@
 - **Classification** : 4. Visualization and interaction
 
 ## RG055
-- **Description** : When a context menu opens, the element under the cursor is selected first; the context menu stays aligned with the application menu (same actions and handlers) according to the active view and the current selection. On the empty grid of the Journeys view, the creation entries carry context-menu-specific labels ("New Block", "New Transition") - adopted session 04 (TSK16).
+- **Description** : When a context menu opens, the element under the cursor is selected first; the context menu stays aligned with the application menu (same actions and handlers) according to the active view and the current selection. On the empty grid of the Journeys view, the creation entries carry context-menu-specific labels ("New Block", "New Transition") - adopted .
 - **Classification** : 4. Visualization and interaction
 
 ## RG056
@@ -279,7 +279,7 @@
 - **Classification** : 4. Visualization and interaction
 
 ## RG065
-- **Description** : In the "Agents" view, the workspace has the same dark background as the "Journeys" view but is dressed with dots instead of a grid (spacing, radius and color set in the configuration; purely decorative); agent cards are freely movable in 2D during a move, within the scene limits (no axis lock, no snap while dragging — TSC feedback session 04: continuous snapping made the moves awkward); **on release**, the card is positioned on the nearest cell of an **invisible cell grid** (cell size set in the configuration `agents_view_cell_width`/`agents_view_cell_height`, anchored on the scene origin); if that cell is occupied by another card, the card is placed on the nearest free cell; positions are also cell-anchored at creation and on load (TSC evolution session 05, TSK21); on agent **creation**, the card is placed on the first free cell right of the bounding box of the existing cards (default cell if none) (TSK22); on a **move**, the release cell must lie within the bounding box of the other cards expanded by one cell on each side — the group bounding box can only grow by one cell per move — otherwise the card is pulled back to the nearest free cell in that region (single card: no constraint, free placement) (TSK23).
+- **Description** : In the "Agents" view, the workspace has the same dark background as the "Journeys" view but is dressed with dots instead of a grid (spacing, radius and color set in the configuration; purely decorative); agent cards are freely movable in 2D during a move, within the scene limits (no axis lock, no snap while dragging — TSC feedback : continuous snapping made the moves awkward); **on release**, the card is positioned on the nearest cell of an**invisible cell grid** (cell size set in the configuration `agents_view_cell_width`/`agents_view_cell_height`, anchored on the scene origin); if that cell is occupied by another card, the card is placed on the nearest free cell; positions are also cell-anchored at creation and on load (TSC evolution,); on agent **creation**, the card is placed on the first free cell right of the bounding box of the existing cards (default cell if none); on a **move**, the release cell must lie within the bounding box of the other cards expanded by one cell on each side — the group bounding box can only grow by one cell per move — otherwise the card is pulled back to the nearest free cell in that region (single card: no constraint, free placement) .
 - **Classification** : 4. Visualization and interaction
 
 ## RG066
@@ -291,41 +291,41 @@
 - **Classification** : 5. Technical architecture and data model
 
 ## RG068
-- **Description** : The Start block belongs to every journey of the narrative map and the author can never change this attachment: when a journey is created, the Start block is automatically attached to it; in the Start block's edit dialog, the journey list is disabled (RG042); deleting a journey never affects it (RG034). Adopted session 06; implementation planned in a dedicated task before TSK20.
+- **Description** : The Start block belongs to every journey of the narrative map and the author can never change this attachment: when a journey is created, the Start block is automatically attached to it; in the Start block's edit dialog, the journey list is disabled (RG042); deleting a journey never affects it (RG034). Adopted; implementation planned in a dedicated task.
 - **Classification** : 3. Journey logic and membership
 
-## RG069 — **removed (TSK54)**
-- **Description**: This rule no longer has an object with the state-based relationship mechanism (TSK54). The number is kept for traceability.
+## RG069 — **removed**
+- **Description**: This rule no longer has an object with the state-based relationship mechanism . The number is kept for traceability.
 - **Classification** : 4. Visualization and interaction
 
-## RG070 — **removed (TSK54)**
-- **Description**: This rule no longer has an object with the state-based relationship mechanism (TSK54). The number is kept for traceability.
+## RG070 — **removed**
+- **Description**: This rule no longer has an object with the state-based relationship mechanism . The number is kept for traceability.
 - **Classification** : 4. Visualization and interaction
 
 ## RG071
-- **Description**: A **relationship state** is typed — the type is read from the list of state types of the configuration file (initial, evolution, pivot, condition, final) — and **anchored to a single narrative block** (anchoring is mandatory). **0 to n agents** of the project participate in a state, with **uniqueness of the (state, agent) pair**: the same agent can appear only once on a given state. A relationship between agents is the **chain of its states** linked by state transitions (RG073).
+- **Description**: A**relationship state** is typed — the type is read from the list of state types of the configuration file (initial, evolution, pivot, condition, final) — and **anchored to a single narrative block** (anchoring is mandatory).**0 to n agents** of the project participate in a state, with**uniqueness of the (state, agent) pair**: the same agent can appear only once on a given state. A relationship between agents is the **chain of its states** linked by state transitions (RG073).
 - **Classification** : 2. Narrative map structure
 
 ## RG072
-- **Description**: The anchoring of a relationship state depends on its type: an **initial** state is anchored to the map's **Start** block (unique, RG068); a **final** state is anchored to the **End** block of the relevant journey; for the other state types (evolution, pivot, condition), the anchoring rule will be specified later. These constraints are enforced on creation and on edit, in the edit dialog.
+- **Description**: The anchoring of a relationship state depends on its type: an**initial** state is anchored to the map's**Start** block (unique, RG068); a**final** state is anchored to the**End** block of the relevant journey; for the other state types (evolution, pivot, condition), the anchoring rule will be specified later. These constraints are enforced on creation and on edit, in the edit dialog.
 - **Classification** : 2. Narrative map structure
 
 ## RG073
-- **Description**: A **transition between relationship states** is directed (source state → target state) and carries a note; there can be only one transition for an ordered pair of states (source, target). Deleting a state cascades to its transitions (RG076).
+- **Description**: A**transition between relationship states** is directed (source state → target state) and carries a note; there can be only one transition for an ordered pair of states (source, target). Deleting a state cascades to its transitions (RG076).
 - **Classification** : 2. Narrative map structure
 
 ## RG074
-- **Description**: The graph of relationship states may **branch at pivot/condition states** (several outgoing transitions allowed), but the **state sequence of a given journey is linear and cycle-free**: creating a transition that would create a cycle in a journey's state sequence is refused. The divergence of evolution between journeys comes from these branches.
+- **Description**: The graph of relationship states may**branch at pivot/condition states** (several outgoing transitions allowed), but the**state sequence of a given journey is linear and cycle-free**: creating a transition that would create a cycle in a journey's state sequence is refused. The divergence of evolution between journeys comes from these branches.
 - **Classification** : 3. Journey logic and membership
 
 ## RG075
-- **Description**: Journey membership is **derived**: a **relationship state** belongs to a journey iff its **anchor block** does; a **transition between states** belongs to a journey iff the **anchor blocks of its two states** do.
+- **Description**: Journey membership is**derived**: a**relationship state** belongs to a journey iff its**anchor block** does; a**transition between states** belongs to a journey iff the**anchor blocks of its two states** do.
 - **Classification** : 3. Journey logic and membership
 
 ## RG076
-- **Description**: Deletion cascades (complement to RG023): deleting an **agent** deletes its participations and its participations in relationship states; deleting a **block** deletes its transitions, its participations, the **relationship states anchored to it** and its journey nodes; deleting a **relationship state** deletes its **state transitions** and its agent participations; deleting a **transition between blocks** deletes the journey nodes referencing it. The application allows the resulting incoherent maps.
+- **Description**: Deletion cascades (complement to RG023): deleting an**agent** deletes its participations and its participations in relationship states; deleting a **block** deletes its transitions, its participations, the**relationship states anchored to it** and its journey nodes; deleting a**relationship state** deletes its**state transitions** and its agent participations; deleting a**transition between blocks** deletes the journey nodes referencing it. The application allows the resulting incoherent maps.
 - **Classification** : 2. Narrative map structure
 
 ## RG077
-- **Description**: The **agent filter is dual depending on the view**: in the "Journeys" view, it acts on **participations** (blocks the agent participates in); in the "Relationships" view and the "Preview" preview, it acts directly on the **agents associated with relationship states** (only the states the agent participates in and the transitions between kept states remain fully visible).
+- **Description**: The**agent filter is dual depending on the view**: in the "Journeys" view, it acts on**participations** (blocks the agent participates in); in the "Relationships" view and the "Preview" preview, it acts directly on the **agents associated with relationship states** (only the states the agent participates in and the transitions between kept states remain fully visible).
 - **Classification** : 4. Visualization and interaction
