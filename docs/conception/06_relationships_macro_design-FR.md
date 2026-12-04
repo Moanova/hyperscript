@@ -279,3 +279,19 @@ La décision « strictement linéaire, sans cycles » peut se lire deux façons 
 - **(B) Linéaire par parcours** (comme les blocs, RG028/RG041/RG044) : le graphe des états peut comporter des embranchements aux états pivot/condition, mais la **séquence d'états d'un parcours donné est linéaire et sans cycle** ; la divergence entre parcours vient des embranchements (un état pivot a plusieurs sorties, chaque parcours en suit une). C'est cohérent avec « évolutions différentes selon les parcours » et avec la réutilisation du mécanisme Journey_node.
 
 **Recommandation** : retenir **(B)**, cohérent avec la vision initiale et le mécanisme des blocs. À confirmer par TSC.
+
+---
+
+## Ajustements v1.1 du modèle (séance 14, décisions TSC)
+
+- **Vocabulaire `state_types` acté** : {`initial`, `evolution`, `pivot`, `condition`, `final`} (correspondance blocs : initial↔Start, final↔End, evolution↔Scene, pivot/condition communs).
+- **`StateAgent` supprimé** : l'unicité du tuple (state_id, agent_id) allait de soi (clé de l'entité de relation), et surtout **les badges des états portent sur les blocs d'ancrage, pas sur les agents** — visuellement, la carte d'état affiche des badges de **blocs narratifs** (comme les badges de participation des blocs de la vue Journeys, transposés). Conséquence : les agents concernés par une relation se lisent via les blocs d'ancrage et leurs participations ; le modèle v1 n'a plus d'entité agent↔état.
+- **Linéarité : lecture (B) actée** — linéaire **par parcours** : le graphe des états peut brancher sur les états pivot/condition, la séquence d'états d'un parcours est linéaire et sans cycle (cohérent avec RG028/RG041/RG044 et `Journey_node` généralisé).
+
+### Modèle v1.1 (résumé)
+
+- `RelationshipState` { id, lb, typ ∈ `state_types`, anchor_block_id, note, content, dates } — remplace `Relationship` (supprimée, migration ignorée) ;
+- `StateTransition` { id, from_state_id, to_state_id, note, dates } — embranchements possibles aux pivot/condition, séquence linéaire sans cycle par parcours ;
+- `Journey_node` généralisé (`entity_type`: block|state, `entity_id`) — attache + rang des états aux parcours ;
+- ancrage initial→Start / final→End du parcours = **règles de gestion** (use cases), pas des contraintes du modèle ;
+- badges d'affichage sur les cartes d'état = **blocs d'ancrage**.

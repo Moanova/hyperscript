@@ -279,3 +279,19 @@ The decision "strictly linear, no cycles" can be read two ways:
 - **(B) Linear per journey** (like blocks, RG028/RG041/RG044): the state graph may branch at pivot/condition states, but the **state sequence of a given journey is linear and cycle-free**; divergence between journeys comes from the branches (a pivot state has several outputs, each journey follows one). This is consistent with "different evolutions per journey" and with reusing the Journey_node mechanism.
 
 **Recommendation**: keep **(B)**, consistent with the initial vision and the block mechanism. To be confirmed by TSC.
+
+---
+
+## Model v1.1 adjustments (session 14, TSC decisions)
+
+- **`state_types` vocabulary agreed**: {`initial`, `evolution`, `pivot`, `condition`, `final`} (block mapping: initial↔Start, final↔End, evolution↔Scene, pivot/condition shared).
+- **`StateAgent` removed**: the (state_id, agent_id) tuple uniqueness was self-evident (relation-entity key), and above all **state badges carry the anchor blocks, not the agents** — visually, a state card shows **narrative block** badges (like the participation badges on Journeys blocks, transposed). Consequence: the agents involved in a relationship are read through the anchor blocks and their participations; model v1 has no agent↔state entity.
+- **Linearity: reading (B) agreed** — linear **per journey**: the state graph may branch at pivot/condition states, a journey's state sequence is linear and cycle-free (consistent with RG028/RG041/RG044 and the generalized `Journey_node`).
+
+### Model v1.1 (summary)
+
+- `RelationshipState` { id, lb, typ ∈ `state_types`, anchor_block_id, note, content, dates } — replaces `Relationship` (removed, migration ignored) ;
+- `StateTransition` { id, from_state_id, to_state_id, note, dates } — branching allowed at pivot/condition, linear cycle-free sequence per journey ;
+- `Journey_node` generalized (`entity_type`: block|state, `entity_id`) — state attachment + rank per journey ;
+- initial→Start / final→End anchoring = **business rules** (use cases), not model constraints ;
+- badges displayed on state cards = **anchor blocks**.
