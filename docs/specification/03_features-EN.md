@@ -320,13 +320,13 @@
     - Zoom is to be defined during the design phase.
 
 ## FN029: Filter the display by journey
-- **Description**: Display either all blocks and transitions of the map, or only those of the active journey — in the views bearing on the narrative map ("Journeys", "Relationships" views, "Preview" preview), not in the "Agents" view.
+- **Description**: Display either all blocks, transitions and relationship states of the map, or only those of the active journey — in the views bearing on the narrative map ("Journeys", "Relationships" views, "Preview" preview), not in the "Agents" view.
 - **References**: SU006.
 - **Expected behavior**:
     - The filter switches between "show all" and "active journey".
     - Entry point: checkable "All journeys" item at the top of "Display › Journey" (checked = filter disabled); checking a journey activates that journey and the filter.
     - **The filter is disabled by default when a project is opened** and its state is not persisted between sessions.
-    - **The filter applies to the views bearing on the narrative map** ("Journeys" view, "Relationships" view, "Preview" preview — **not to the "Agents" view**, agents being project-level): only the blocks of the active journey, the transitions whose two blocks belong to it, and the participations and relationships whose anchor block belongs to it remain fully visible; other elements are dimmed (reduced opacity) and non-interactive while the filter is active.
+    - **The filter applies to the views bearing on the narrative map** ("Journeys" view, "Relationships" view, "Preview" preview — **not to the "Agents" view**, agents being project-level): only the blocks of the active journey, the transitions whose two blocks belong to it, the participations whose block belongs to it, the **relationship states whose anchor block belongs to it** and the **transitions between states whose two states' anchor blocks belong to it** remain fully visible; other elements are dimmed (reduced opacity) and non-interactive while the filter is active.
     - Switching from one journey to another instantly updates the display of the views concerned.
     - Filtering does not mark the map as modified.
 

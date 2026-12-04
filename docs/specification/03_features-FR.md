@@ -321,13 +321,13 @@
     - Le zoom est à définir en phase de conception.
 
 ## FN029 : Filtrer l'affichage par parcours
-- **Description** : Afficher soit tous les blocs et transitions de la carte, soit seulement ceux du parcours actif — dans les vues portant sur la carte narrative (vues « Journeys », « Relationships », aperçu « Preview »), pas dans la vue « Agents ».
+- **Description** : Afficher soit tous les blocs, transitions et états de relation de la carte, soit seulement ceux du parcours actif — dans les vues portant sur la carte narrative (vues « Journeys », « Relationships », aperçu « Preview »), pas dans la vue « Agents ».
 - **Références** : SU006.
 - **Comportement attendu** :
     - Le filtre permet de basculer entre « tout afficher » et « parcours actif ».
     - Point d'entrée : case cochable « All journeys » en tête de « Display › Journey » (cochée = filtre désactivé) ; cocher un parcours active ce parcours et le filtre.
     - **Le filtre est désactivé par défaut à l'ouverture d'un projet** et son état n'est pas persisté entre les sessions.
-    - **Le filtre s'applique aux vues portant sur la carte narrative** (vue « Journeys », vue « Relationships », aperçu « Preview » — **pas à la vue « Agents »**, les agents étant de niveau projet) : ne restent pleinement visibles que les blocs du parcours actif, les transitions dont les deux blocs y appartiennent, et les participations et relations dont le bloc d'ancrage y appartient ; les autres éléments sont estompés (opacité réduite) et non interactifs tant que le filtre est activé.
+    - **Le filtre s'applique aux vues portant sur la carte narrative** (vue « Journeys », vue « Relationships », aperçu « Preview » — **pas à la vue « Agents »**, les agents étant de niveau projet) : ne restent pleinement visibles que les blocs du parcours actif, les transitions dont les deux blocs y appartiennent, les participations dont le bloc y appartient, les **états de relation dont le bloc d'ancrage y appartient** et les **transitions entre états dont les blocs d'ancrage des deux états y appartiennent** ; les autres éléments sont estompés (opacité réduite) et non interactifs tant que le filtre est activé.
     - La bascule d'un parcours à l'autre met à jour instantanément l'affichage des vues concernées.
     - Le filtrage ne marque pas la carte comme modifiée.
 
