@@ -70,6 +70,14 @@ La suppression d'un bloc supprime sa relation d'ancrage quel que soit son état 
 
 **Précision (séance 14)** : parcours actif ≠ parcours par défaut. Par défaut = flag `journey.default`, un et un seul par carte (RG039/FN038 « Set as Default... »). Actif = `NarrativeMap.active_journey_id` (FN026, coché dans « Display › Journey »), avec repli sur le par défaut quand aucun n'est activé (`data_model.py:258,300-301` : « None = default journey »). Le filtre « All journeys » (FN029) ne fait que désactiver le filtrage d'affichage (`_set_journey_filter_active(False)`, purement visuel RG047) : il ne touche pas à `active_journey_id`, donc un parcours actif existe bien même filtre off.
 
+**Inventaire des usages de `active_journey_id` (séance 14)** — l'actif ne sert pas qu'aux rangs :
+1. **Rattachement des nouveaux blocs** (RG040/FN014, `journey_service.py:50-60` `attach_new_block`) : filtre actif → bloc rattaché au parcours **actif** ; filtre off → au parcours **par défaut**. Rôle métier réel.
+2. **Périmètre du filtre d'affichage** quand il est on (FN029/RG048 : `visible_block_ids(nm, active.id)` — `main_window.py:810`, `journeys_workspace.py:219`, `filters_side_panel.py:175,215`, `relationships_workspace.py:579`).
+3. **Preview filtré** (`main_window.py:888`) et case cochée du menu (`main_window.py:1038`).
+4. Repli à la création/suppression (RG039 : `create_project_usecase.py:41`, `delete_journey_usecase.py:71-72`).
+
+**Constat TSC** : quand le filtre est off, l'actif n'a aucun effet visible (RG040 retombe sur le par défaut) — d'où le désalignement ressenti. Conséquence pour la question (e) : la dérivation de l'état courant devrait suivre la même logique que RG040 — filtre on → parcours actif, filtre off → parcours par défaut (ou rang minimal multi-parcours).
+
 ## Impacts (si acté)
 
 `data_model.py` (champ `kind` + migration `07_data_model` FR/EN), use cases CRUD relation (validation : un initial par parcours, 0..n finaux par parcours), `pair_state_at_block` (dérivation par parcours actif + masquage après `final`), `relationships_workspace.py` + `filters_side_panel.py` (affichage cellule/liste), `preview_service.py` + export HTML (historique par rang du parcours actif), specs RG035/RG069/RG070 + FN034/FN036 + conception, tests unitaires + offscreen.
