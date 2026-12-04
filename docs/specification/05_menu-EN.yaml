@@ -26,13 +26,13 @@ menu:
         - type: separator
         - name: Export Project...
           references: "FN013, SU007"
-          note: "Active session 12 (TSK42): exports the project as a standalone HTML document written directly in the chosen folder (index.html + one page per journey + agents.html + style.css) - revised session 14 (TSK39 5.3: no more sub-folder named after the project); \"Export Map...\" and \"Import Map...\" stay greyed out (post-MVP)"
+          note: "Exports the project as a standalone HTML document written directly in the chosen folder (index.html + one page per journey + agents.html + style.css); \"Export Map...\" and \"Import Map...\" stay greyed out (post-MVP)"
         - name: Export Map...
           references: "FN013, SU007"
-          note: "Stays greyed out until further notice (TSK42 session 12) - the reading export is done via \"Export Project...\"; map exchange between projects (JSON) is post-MVP"
+          note: "Stays greyed out until further notice - the reading export is done via \"Export Project...\"; map exchange between projects (JSON) is post-MVP"
         - name: Import Map...
           references: "SU002"
-          note: "Stays greyed out until further notice (TSK42 session 12) - post-MVP (map exchange between projects)"
+          note: "Stays greyed out until further notice - post-MVP (map exchange between projects)"
         - type: separator
         - name: Recent Projects
           dynamic: true
@@ -68,7 +68,7 @@ menu:
       items:
         - name: Journey
           dynamic: true
-          description: "Checkable list: an 'All journeys' entry on top (checked = filter disabled, default when a project is opened) plus one entry per journey of the narrative map (the default journey's entry carries the '(default)' suffix, session 14 TSK39 5.1); checking a journey activates it and the journey filter"
+          description: "Checkable list: an 'All journeys' entry on top (checked = filter disabled, default when a project is opened) plus one entry per journey of the narrative map (the default journey's entry carries the '(default)' suffix); checking a journey activates it and the journey filter"
           references: "FN026, FN029, SU006"
           note: "The filter applies to the views bearing on the narrative map (Journeys, Relationships, Preview), not to the Agents view; not persisted between sessions"
         - name: Agent
@@ -93,13 +93,13 @@ menu:
         - name: View
           items:
             - name: Agents
-              note: "Active session 12 (TSK39 1.1): switches to the view (tab + page); display order swapped session 09 (TSK28: Agents before Journeys in the tab bar)"
+              note: "Switches to the view (tab + page); display order: Agents before Journeys in the tab bar"
             - name: Journeys
-              note: "Active session 12 (TSK39 1.1): switches to the view; main view (unchanged, TSK28)"
+              note: "Switches to the view; main view"
             - name: Relationships
-              note: "Active session 12 (TSK39 1.1): switches to the view (FN036, SU012)"
+              note: "Switches to the view (FN036, SU012)"
             - name: Preview
-              note: "Active session 12 (TSK39 1.1): switches to the view; part of the minimal MVP (TSK37 session 11: renamed from \"Export\")"
+              note: "Switches to the view; part of the minimal MVP (renamed from \"Export\")"
         - name: Agents
           items:
             - name: New...
@@ -113,7 +113,7 @@ menu:
               references: "FN031, SU008"
             - name: Add Participation
               references: "FN030, SU008"
-              note: "Creates/edits participations (agent present in a block). Label normalized to 'Add Participation' session 12 (TSK39 1.3): same label for this entry and for the equivalent block context-menu entry in the Journeys view; greyed out unless the Journeys view is active with a block selected (TSK39 1.3)"
+              note: "Creates/edits participations (agent present in a block). Same label for this entry and for the equivalent block context-menu entry in the Journeys view; greyed out unless the Journeys view is active with a block selected"
         - name: Blocks
           items:
             - name: New
@@ -130,22 +130,22 @@ menu:
               references: "FN016, SU003"
             - name: Delete...
               references: "FN018, SU003"
-        - name: Transitions
-          items:
-            - name: New
-              references: "FN020, SU004"
-            - name: Edit...
-              references: "FN021, SU004"
-            - name: Delete...
-              references: "FN022, SU004"
+            - name: Transitions
+              items:
+                - name: New
+                  references: "FN020, SU004"
+                - name: Edit...
+                  references: "FN021, SU004"
+                - name: Delete...
+                  references: "FN022, SU004"
         - name: Journeys
           items:
             - name: New
               references: "FN023, SU005"
-              note: "Opens an edition dialog (label, note) session 12 (TSK39 1.8); 'Copy' (FN025) removed session 12 (TSK39 1.9)"
+              note: "Opens an edition dialog (label, note); 'Copy' (FN025) removed"
             - name: Edit...
               references: "FN024, SU005"
-              note: "First opens a journey selection window, then the edit dialog (session 14, TSK39 5.2)"
+              note: "First opens a journey selection window, then the edit dialog"
             - name: Set as Default...
               references: "FN038, SU005"
             - name: Delete...
@@ -154,10 +154,20 @@ menu:
           items:
             - name: New...
               references: "FN034, SU011"
+              note: "Creates a relationship state"
             - name: Edit...
               references: "FN034, SU011"
             - name: Delete...
               references: "FN034, SU011"
+            - name: Transitions
+              items:
+                - name: New
+                  references: "FN040, SU013"
+                  note: "Creates a transition between two relationship states"
+                - name: Edit...
+                  references: "FN040, SU013"
+                - name: Delete...
+                  references: "FN040, SU013"
 
     - name: About
       items:
@@ -167,7 +177,7 @@ menu:
           references: "FN004"
 
   context_menu:
-    description: "The context menu must remain dynamically aligned with the application menu (same actions and handlers), according to the active view and the selected graphical objects. On the empty grid of the Journeys view, the creation entries carry context-menu-specific labels: 'New Block' (submenu Scene / Pivot / Condition / Ending, as in Project > Blocks > New) and 'New Transition' (as in Project > Transitions > New) - adopted session 04 (TSK16); in the 'Relationships' view, a matrix cell's context menu reuses `Project › Relationships` (New.../Edit.../Delete...) and adds 'View in Journeys view' (FN032: actually switches to 'Journeys' with the focus on the relationship's anchor block; greyed out on an empty cell - TSK39 session 12, 2.1/2.2) - adopted session 06 (TSK27)."
+    description: "The context menu must remain dynamically aligned with the application menu (same actions and handlers), according to the active view and the selected graphical objects. On the empty grid of the Journeys view, the creation entries carry context-menu-specific labels: 'New Block' (submenu Scene / Pivot / Condition / Ending, as in Project > Blocks > New) and 'New Transition' (as in Project > Blocks > Transitions > New); in the 'Relationships' view, a state card's context menu reuses `Project › Relationships` (New.../Edit.../Delete...) and adds 'View in Journeys view' (FN032: actually switches to 'Journeys' with the focus on the state's anchor block)."
 
   legend:
     description: |

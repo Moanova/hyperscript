@@ -26,13 +26,13 @@ menu:
         - type: separator
         - name: Exporter le projet...
           references: "FN013, SU007"
-          note: "Active séance 12 (TSK42) : exporte le projet en document HTML autonome écrit directement dans le dossier choisi (index.html + une page par parcours + agents.html + style.css) — revu séance 14 (TSK39 5.3 : plus de sous-dossier nommé d'après le projet) ; « Exporter la carte... » et « Importer une carte... » restent grisées (post-MVP)"
+          note: "Exporte le projet en document HTML autonome écrit directement dans le dossier choisi (index.html + une page par parcours + agents.html + style.css) ; « Exporter la carte... » et « Importer une carte... » restent grisées (post-MVP)"
         - name: Exporter la carte...
           references: "FN013, SU007"
-          note: "Reste grisée jusqu'à nouvel ordre (TSK42 séance 12) - l'export de lecture se fait via « Exporter le projet... » ; l'échange de carte entre projets (JSON) est post-MVP"
+          note: "Reste grisée jusqu'à nouvel ordre — l'export de lecture se fait via « Exporter le projet... » ; l'échange de carte entre projets (JSON) est post-MVP"
         - name: Importer une carte...
           references: "SU002"
-          note: "Reste grisée jusqu'à nouvel ordre (TSK42 séance 12) - post-MVP (échange de carte entre projets)"
+          note: "Reste grisée jusqu'à nouvel ordre — post-MVP (échange de carte entre projets)"
         - type: separator
         - name: Projets récents
           dynamic: true
@@ -48,27 +48,27 @@ menu:
       items:
         - name: Annuler
           shortcut: "Ctrl+Z"
-          note: "Grisé en MVP"
+          note: "Grisée en MVP"
         - name: Rétablir
           shortcut: "Ctrl+Y"
-          note: "Grisé en MVP"
+          note: "Grisée en MVP"
         - type: separator
         - name: Couper
           shortcut: "Ctrl+X"
-          note: "Grisé en MVP"
+          note: "Grisée en MVP"
         - name: Copier
           shortcut: "Ctrl+C"
-          note: "Grisé en MVP"
+          note: "Grisée en MVP"
         - name: Coller
           shortcut: "Ctrl+V"
-          note: "Grisé en MVP"
+          note: "Grisée en MVP"
       note: "Toutes les entrées sont grisées en MVP."
 
     - name: Affichage
       items:
         - name: Parcours
           dynamic: true
-          description: "Liste cochable : une entrée « Tous les parcours » en tête (cochée = filtre désactivé, état par défaut à l'ouverture d'un projet) plus une entrée par parcours de la carte (l'entrée du parcours par défaut porte le suffixe « (default) », séance 14 TSK39 5.1) ; cocher un parcours l'active et active le filtre de parcours"
+          description: "Liste cochable : une entrée « Tous les parcours » en tête (cochée = filtre désactivé, état par défaut à l'ouverture d'un projet) plus une entrée par parcours de la carte (l'entrée du parcours par défaut porte le suffixe « (default) ») ; cocher un parcours l'active et active le filtre de parcours"
           references: "FN026, FN029, SU006"
           note: "Le filtre s'applique aux vues portant sur la carte narrative (Parcours, Relations, aperçu Preview), pas à la vue « Agents » ; non persisté entre les sessions"
         - name: Agent
@@ -80,26 +80,26 @@ menu:
           items:
             - name: Avant
               shortcut: "Ctrl+="
-              note: "Grisé en MVP"
+              note: "Grisée en MVP"
             - name: Arrière
               shortcut: "Ctrl+-"
-              note: "Grisé en MVP"
+              note: "Grisée en MVP"
             - name: Réinitialiser
               shortcut: "Ctrl+0"
-              note: "Grisé en MVP"
+              note: "Grisée en MVP"
 
     - name: Projet
       items:
         - name: Vue
           items:
             - name: Agents
-              note: "Active séance 12 (TSK39 1.1) : bascule vers la vue (onglet + page) ; ordre d'affichage inversé séance 09 (TSK28 : Agents avant Parcours dans la barre d'onglets)"
+              note: "Bascule vers la vue (onglet + page) ; ordre d'affichage : Agents avant Parcours dans la barre d'onglets"
             - name: Parcours
-              note: "Active séance 12 (TSK39 1.1) : bascule vers la vue ; vue principale (inchangé, TSK28)"
+              note: "Bascule vers la vue ; vue principale"
             - name: Relations
-              note: "Active séance 12 (TSK39 1.1) : bascule vers la vue (FN036, SU012)"
+              note: "Bascule vers la vue (FN036, SU012)"
             - name: Preview
-              note: "Active séance 12 (TSK39 1.1) : bascule vers la vue ; fait partie du MVP minimal (TSK37 séance 11 : renommée depuis « Export »)"
+              note: "Bascule vers la vue ; fait partie du MVP minimal (renommée depuis « Export »)"
         - name: Agents
           items:
             - name: Nouveau...
@@ -113,7 +113,7 @@ menu:
               references: "FN031, SU008"
             - name: Ajouter une participation...
               references: "FN030, SU008"
-              note: "Crée/modifie les participations (agent présent dans un bloc). Libellé normalisé « Add Participation » séance 12 (TSK39 1.3) : même libellé pour cette entrée et pour l'entrée équivalente du menu contextuel du bloc dans la vue « Journeys » ; grisée hors vue « Journeys » active + bloc sélectionné (TSK39 1.3)"
+              note: "Crée/modifie les participations (agent présent dans un bloc). Même libellé pour cette entrée et pour l'entrée équivalente du menu contextuel du bloc dans la vue « Journeys » ; grisée hors vue « Journeys » active + bloc sélectionné"
         - name: Blocs
           items:
             - name: Nouveau
@@ -130,22 +130,22 @@ menu:
               references: "FN016, SU003"
             - name: Supprimer...
               references: "FN018, SU003"
-        - name: Transitions
-          items:
-            - name: Nouvelle
-              references: "FN020, SU004"
-            - name: Éditer...
-              references: "FN021, SU004"
-            - name: Supprimer...
-              references: "FN022, SU004"
+            - name: Transitions
+              items:
+                - name: Nouvelle
+                  references: "FN020, SU004"
+                - name: Éditer...
+                  references: "FN021, SU004"
+                - name: Supprimer...
+                  references: "FN022, SU004"
         - name: Parcours
           items:
             - name: Nouveau
               references: "FN023, SU005"
-              note: "Ouvre un dialogue d'édition (libellé, note) séance 12 (TSK39 1.8) ; « Copier » (FN025) supprimé séance 12 (TSK39 1.9)"
+              note: "Ouvre un dialogue d'édition (libellé, note) ; « Copier » (FN025) supprimé"
             - name: Éditer...
               references: "FN024, SU005"
-              note: "Ouvre d'abord une fenêtre de sélection du parcours, puis le dialogue d'édition (séance 14, TSK39 5.2)"
+              note: "Ouvre d'abord une fenêtre de sélection du parcours, puis le dialogue d'édition"
             - name: Définir par défaut...
               references: "FN038, SU005"
             - name: Supprimer...
@@ -154,10 +154,20 @@ menu:
           items:
             - name: Nouvelle...
               references: "FN034, SU011"
+              note: "Crée un état de relation"
             - name: Éditer...
               references: "FN034, SU011"
             - name: Supprimer...
               references: "FN034, SU011"
+            - name: Transitions
+              items:
+                - name: Nouvelle
+                  references: "FN040, SU013"
+                  note: "Crée une transition entre deux états de relation"
+                - name: Éditer...
+                  references: "FN040, SU013"
+                - name: Supprimer...
+                  references: "FN040, SU013"
 
     - name: À propos
       items:
@@ -167,7 +177,7 @@ menu:
           references: "FN004"
 
   context_menu:
-    description: "Le menu contextuel doit rester aligné dynamiquement sur le menu applicatif (mêmes actions et gestionnaires), selon la vue active et les objets graphiques sélectionnés. Sur la grille vide de la vue « Parcours », les entrées de création portent des libellés propres au menu contextuel : « New Block » (sous-menu Scène / Pivot / Condition / Fin, comme Projet > Blocs > Nouveau) et « New Transition » (comme Projet > Transitions > Nouvelle) — acté séance 04 (TSK16) ; dans la vue « Relationships », le menu contextuel d'une cellule de la matrice reprend `Project › Relationships` (New.../Edit.../Delete...) et ajoute « View in Journeys view » (FN032 : bascule effective vers « Journeys » avec le focus sur le bloc d'ancrage de la relation ; grisée sur une case vide — TSK39 séance 12, 2.1/2.2) — acté séance 06 (TSK27)."
+    description: "Le menu contextuel doit rester aligné dynamiquement sur le menu applicatif (mêmes actions et gestionnaires), selon la vue active et les objets graphiques sélectionnés. Sur la grille vide de la vue « Parcours », les entrées de création portent des libellés propres au menu contextuel : « New Block » (sous-menu Scène / Pivot / Condition / Fin, comme Projet > Blocs > Nouveau) et « New Transition » (comme Projet > Blocs > Transitions > Nouvelle) ; dans la vue « Relationships », le menu contextuel d'une carte d'état reprend `Projet › Relations` (Nouvelle.../Éditer.../Supprimer...) et ajoute « Voir dans la vue Journeys » (FN032 : bascule effective vers « Journeys » avec le focus sur le bloc d'ancrage de l'état)."
 
   legend:
     description: |
