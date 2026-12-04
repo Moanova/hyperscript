@@ -1,6 +1,6 @@
 # TSK40 — Correction TSC séance 12 : règle 2.4 inversée + renommages du panneau latéral
 
-- **Statut** : Review (26-11-2026) ; dépend de #TSK39 (Review 26-11-2026).
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** ; dépend de #TSK39 (Review 26-11-2026).
 - **Origine** : correction TSC en séance 12 — la règle 2.4 de TSK39 était inversée, plus une petite évolution des libellés du panneau latéral.
 
 ## Demande TSC (26-11-2026, séance 12)
@@ -33,3 +33,4 @@
 
 - 2026-11-26 : créée en To do puis passée en Doing (feu vert TSC : « implémenter directement et pousser »).
 - 2026-11-26 : **implémentée et passée en Review** — `filters_side_panel.py` (3 libellés `QLabel` + branches inversées de `rebuild_block_list`, commentaires TSK40) ; test 2.4 de `tests/test_tsk39/test_tsk39_offscreen.py` remané à la nouvelle règle ; nouveaux tests `tests/test_tsk40/` (+2 offscreen : libellés des sections sur les 3 panneaux, règle 2.4 inversée) ; specs `04_interface` §4/§6 FR/EN (libellés + règle inversée) ; note de révision ajoutée dans la fiche TSK39. **Vérifications** : py_compile OK ; pyflakes sans nouveau warning vs base ; **192 tests passed + 3 failed pré-existants** (`test_block_drag_offscreen.py`, reproductibles sur arbre propre `00de5b4`). Commit+push sur `dev` effectués sur demande explicite TSC.
+- 2026-12-04 : **validée TSC et passée en Done** (kanban).

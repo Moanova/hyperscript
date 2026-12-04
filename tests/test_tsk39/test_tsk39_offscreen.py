@@ -512,3 +512,50 @@ def test_3_3_new_block_position_inside_visible_area(qapp, monkeypatch):
         assert (x, y) != (sp.x() + w + 80, sp.y())  # not the Start-anchored fallback
     finally:
         close_main_window(mw)
+
+
+# ---------------------------------------------------------------------
+# 5.1/5.2 retours séance 14 (TSK39)
+# ---------------------------------------------------------------------
+def test_5_1_journey_menu_marks_the_default_journey(qapp, monkeypatch):
+    mw = make_main_window()
+    try:
+        monkeypatch.setattr(mw_module, "JourneyDialog", FakeJourneyDialog)
+        mw._new_journey()  # 2 journeys: "Journey 1" (default) + "Journey 2"
+        nm = mw._current_narrative_map()
+        mw.set_default_journey_usecase.execute(nm.journey[1])  # 2nd is now default
+        mw._rebuild_journey_menu()
+        texts = [a.text() for a in mw.journey_menu.actions() if a.text()]
+        assert texts[0] == "All journeys"
+        assert texts[1] == "Journey 1"           # no marker on the former default
+        assert texts[2] == "Journey 2 (default)"  # TSK39 5.1
+    finally:
+        close_main_window(mw)
+
+
+def test_5_2_edit_journey_selection_dialog_then_edit_dialog(qapp, monkeypatch):
+    mw = make_main_window()
+    try:
+        monkeypatch.setattr(mw_module, "JourneyDialog", FakeJourneyDialog)
+        mw._new_journey()  # 2 journeys
+        nm = mw._current_narrative_map()
+
+        class FakeSelectionDialog:
+            def __init__(self, journeys, parent=None, title=""):
+                self._journeys = list(journeys)
+
+            def exec(self):
+                return QDialog.DialogCode.Accepted
+
+            def get_selected_journey(self):
+                return self._journeys[1]  # the second journey is chosen
+
+        monkeypatch.setattr(mw_module, "JourneySelectionDialog", FakeSelectionDialog)
+        mw._edit_journey()
+        # TSK39 5.2: the chosen journey was edited, not the active one
+        assert nm.journey[1].lb == "Journey 2" and nm.journey[1].note == "n2"
+        assert nm.journey[0].lb == "Journey 1" and nm.journey[0].note != "n2"
+        texts = [a.text() for a in mw.journey_menu.actions() if a.text()]
+        assert texts[1] == "Journey 1 (default)"  # menu rebuilt, default marked
+    finally:
+        close_main_window(mw)

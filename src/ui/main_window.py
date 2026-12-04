@@ -481,9 +481,10 @@ class MainWindow(QMainWindow):
 
     def _export_project(self):
         """TSK42 (SU007/FN013): export the project as a standalone HTML reading
-        document - a folder named after the project (index.html + one page per
-        journey + agents.html + style.css) created in the folder chosen by the
-        user. Read-only: nothing is marked modified (RG058)."""
+        document (index.html + one page per journey + agents.html + style.css)
+        written directly in the folder chosen by the user (TSK39 5.3, session
+        14: no more sub-folder named after the project). Read-only: nothing is
+        marked modified (RG058)."""
         if not self.project_opened:
             return
         parent_dir = QFileDialog.getExistingDirectory(
@@ -492,11 +493,13 @@ class MainWindow(QMainWindow):
             return  # cancelled by the user
         _set_user_state("last_export_dir", parent_dir)
         target = self.export_project_usecase.target_folder(parent_dir)
-        if target and os.path.isdir(target):
+        # TSK39 5.3 (session 14): the chosen folder is the export target itself;
+        # ask before overwriting only if it already contains a previous export
+        if target and os.path.isfile(os.path.join(target, "index.html")):
             reply = QMessageBox.question(
                 self,
                 "Confirmation",
-                f"'{target}' already exists. Overwrite its files?",
+                f"'{target}' already contains an export. Overwrite its files?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if reply != QMessageBox.StandardButton.Yes:
                 return
@@ -1034,7 +1037,9 @@ class MainWindow(QMainWindow):
         if nm is not None:
             active = nm.get_active_journey()
             for journey in nm.journey:
-                action = self.journey_menu.addAction(journey.lb)
+                # TSK39 5.1 (session 14): mark the default journey
+                label = f"{journey.lb} (default)" if journey.default else journey.lb
+                action = self.journey_menu.addAction(label)
                 action.setCheckable(True)
                 action.setChecked(self.journey_filter_active and active is journey)
                 action.triggered.connect(lambda _checked=False, j=journey: self._activate_journey(j))
@@ -1419,16 +1424,23 @@ class MainWindow(QMainWindow):
         self._update_menu_state()
 
     def _edit_journey(self):
-        """FN024: edit the active journey (label, note)."""
+        """FN024: edit a journey (label, note) chosen via a selection dialog
+        (TSK39 5.2, session 14: the journey is no longer implicitly the active
+        one - a selection window is shown first, like the other entries)."""
         nm = self._current_narrative_map()
-        active = nm.get_active_journey() if nm else None
-        if active is None:
+        if nm is None or not nm.journey:
             return
-        dialog = JourneyDialog(active, parent=self)
+        selection = JourneySelectionDialog(nm.journey, parent=self, title="Edit Journey")
+        if selection.exec() != QDialog.DialogCode.Accepted:
+            return
+        journey = selection.get_selected_journey()
+        if journey is None:
+            return
+        dialog = JourneyDialog(journey, parent=self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         values = dialog.get_values()
-        self.update_journey_usecase.execute(active, lb=values['lb'], note=values['note'])
+        self.update_journey_usecase.execute(journey, lb=values['lb'], note=values['note'])
         self._rebuild_journey_menu()
         self._resync_filter_panels()
         self._update_menu_state()

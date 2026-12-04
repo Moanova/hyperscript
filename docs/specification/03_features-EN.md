@@ -132,7 +132,7 @@
 - **References**: SU002 (map exchange, post-MVP), SU007 ; menu "Files › Export Project..." (TSK42, session 12) ; "Files › Export Map..." stays greyed out.
 - **Expected behavior**:
     - The export is launched from the "Files" menu (no toolbar in the MVP).
-    - The export generates a folder named after the project, inside the parent folder chosen by the user, containing `index.html` (links to every journey page and to the agents page) and all the pages needed for hypertext navigation: one page per journey (`journey-<id>.html`), an agents page (`agents.html`), and a shared stylesheet (`style.css`, referenced relatively) (TSK42, session 12).
+    - The export writes the files directly in the folder chosen by the user: `index.html` (links to every journey page and to the agents page) and all the pages needed for hypertext navigation: one page per journey (`journey-<id>.html`), an agents page (`agents.html`), and a shared stylesheet (`style.css`, referenced relatively) (TSK42, session 12; revised session 14 TSK39 5.3: no more sub-folder named after the project).
     - The document is standalone: no server, no Internet connection, no external dependency; it displays correctly in Chrome, Firefox and Edge.
     - The home page offers the choice of the reading mode; only the "by journey" mode is available in the MVP.
     - In "by journey" mode: an intermediate page lists the map's journeys; choosing a journey displays the complete linear sequence of its blocks.
@@ -259,7 +259,7 @@
 - **Description**: Edit the label and note of a journey.
 - **References**: SU005.
 - **Expected behavior**:
-    - Editing is done via an edit dialog.
+    - Editing is done via an edit dialog, preceded by a journey selection window (session 14, TSK39 5.2).
     - Any modification marks the map, and therefore the project, as modified.
 
 ## FN025: Duplicate a journey - **removed session 12 (TSK39 1.9)**
@@ -269,7 +269,7 @@
 - **Description**: Activate a journey as the active journey.
 - **References**: SU005 ; journey list in "Display › Journey".
 - **Expected behavior**:
-    - Activation is done from the journey list.
+    - Activation is done from the journey list; in "Display > Journey", the default journey's entry carries the "(default)" suffix (session 14, TSK39 5.1).
     - Activation makes the journey the active one: the display filter applies to it (FN029) and new blocks are attached to it (FN014).
     - Activation marks the map, and therefore the project, as modified.
 

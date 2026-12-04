@@ -1,6 +1,6 @@
 # TSK43 — Revue de code / dette technique
 
-- **Statut** : Doing (26-11-2026).
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** (close).
 - **Origine** : demande TSC séance 12 — le périmètre MVP étant opérationnel, analyser les éventuelles refactorisations nécessaires et la dette technique de `src/`.
 
 ## Axes d'analyse
@@ -85,3 +85,4 @@ Ordre proposé : 1 → 2/3/4 (petits blocs indépendants) → 5/6/7 → 8 → 9.
 
 - 2026-11-26 : créée en To do puis passée en Doing (demande TSC séance 12) ; analyse lancée (read-only — aucun changement de code prévu dans cette tâche).
 - 2026-11-26 : **analyse terminée** — résultats ci-dessus (pyflakes, greps, scripts AST sur `src/`, 83 fichiers / 11 903 lignes) : code mort confirmé (28 defs + 2 constantes + 5 imports), duplication confirmée (dialogues ×4/×3, `AgentCardItem` vs `BaseNode`, workspaces), 4 écarts de principes (écriture modèle `base_node.py:611`, `set_modified` UI, fuites d'encapsulation, ~26 nombres magiques dans les dialogues), nommages conformes (0 identifiant non-ASCII, commentaires/docstrings anglais), docstrings manquants (194/557 méthodes, 9/87 classes). Plan de refactorisation proposé en 9 points, sans modification de code. Aucun commit/push (non demandé).
+- 2026-12-04 : **validée TSC et close — passée en Done** (kanban) : analyse livrée, plan de refactorisation exécuté via TSK44–TSK51 (Done 04-12-2026) et TSK52 (To do, post-MVP).

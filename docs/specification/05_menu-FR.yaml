@@ -26,7 +26,7 @@ menu:
         - type: separator
         - name: Exporter le projet...
           references: "FN013, SU007"
-          note: "Active séance 12 (TSK42) : exporte le projet en document HTML autonome (dossier nommé d'après le projet : index.html + une page par parcours + agents.html + style.css) ; « Exporter la carte... » et « Importer une carte... » restent grisées (post-MVP)"
+          note: "Active séance 12 (TSK42) : exporte le projet en document HTML autonome écrit directement dans le dossier choisi (index.html + une page par parcours + agents.html + style.css) — revu séance 14 (TSK39 5.3 : plus de sous-dossier nommé d'après le projet) ; « Exporter la carte... » et « Importer une carte... » restent grisées (post-MVP)"
         - name: Exporter la carte...
           references: "FN013, SU007"
           note: "Reste grisée jusqu'à nouvel ordre (TSK42 séance 12) - l'export de lecture se fait via « Exporter le projet... » ; l'échange de carte entre projets (JSON) est post-MVP"
@@ -68,7 +68,7 @@ menu:
       items:
         - name: Parcours
           dynamic: true
-          description: "Liste cochable : une entrée « Tous les parcours » en tête (cochée = filtre désactivé, état par défaut à l'ouverture d'un projet) plus une entrée par parcours de la carte ; cocher un parcours l'active et active le filtre de parcours"
+          description: "Liste cochable : une entrée « Tous les parcours » en tête (cochée = filtre désactivé, état par défaut à l'ouverture d'un projet) plus une entrée par parcours de la carte (l'entrée du parcours par défaut porte le suffixe « (default) », séance 14 TSK39 5.1) ; cocher un parcours l'active et active le filtre de parcours"
           references: "FN026, FN029, SU006"
           note: "Le filtre s'applique aux vues portant sur la carte narrative (Parcours, Relations, aperçu Preview), pas à la vue « Agents » ; non persisté entre les sessions"
         - name: Agent
@@ -145,6 +145,7 @@ menu:
               note: "Ouvre un dialogue d'édition (libellé, note) séance 12 (TSK39 1.8) ; « Copier » (FN025) supprimé séance 12 (TSK39 1.9)"
             - name: Éditer...
               references: "FN024, SU005"
+              note: "Ouvre d'abord une fenêtre de sélection du parcours, puis le dialogue d'édition (séance 14, TSK39 5.2)"
             - name: Définir par défaut...
               references: "FN038, SU005"
             - name: Supprimer...

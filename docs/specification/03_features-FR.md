@@ -133,7 +133,7 @@
 - **Références** : SU002 (échange de carte, post-MVP), SU007 ; menu « Files › Export Project... » (TSK42, séance 12) ; « Files › Export Map... » reste grisée.
 - **Comportement attendu** :
     - L'export est lancé depuis le menu « Files » (pas de barre d'outils en MVP).
-    - L'export génère un dossier nommé d'après le projet, dans le dossier parent choisi par l'utilisateur, contenant `index.html` (liens vers chaque page de parcours et vers la page des agents) et toutes les pages nécessaires à la navigation hypertexte : une page par parcours (`journey-<id>.html`), une page des agents (`agents.html`), une feuille de style partagée (`style.css`, référencée en relatif) (TSK42, séance 12).
+    - L'export écrit directement dans le dossier choisi par l'utilisateur : `index.html` (liens vers chaque page de parcours et vers la page des agents) et toutes les pages nécessaires à la navigation hypertexte : une page par parcours (`journey-<id>.html`), une page des agents (`agents.html`), une feuille de style partagée (`style.css`, référencée en relatif) (TSK42, séance 12 ; revu séance 14 TSK39 5.3 : plus de sous-dossier nommé d'après le projet).
     - Le document est autonome : aucun serveur, aucune connexion Internet, aucune dépendance externe ; il s'affiche correctement dans Chrome, Firefox et Edge.
     - La page d'accueil propose le choix du mode de lecture ; seul le mode « par parcours » est disponible en MVP.
     - En mode « par parcours » : une page intermédiaire liste les parcours de la carte ; le choix d'un parcours affiche la séquence linéaire complète de ses blocs.
@@ -260,7 +260,7 @@
 - **Description** : Modifier le libellé et la note d'un parcours.
 - **Références** : SU005.
 - **Comportement attendu** :
-    - La modification s'effectue via un dialogue d'édition.
+    - La modification s'effectue via un dialogue d'édition, précédé d'une fenêtre de sélection du parcours à éditer (séance 14, TSK39 5.2).
     - Toute modification marque la carte, et donc le projet, comme modifié.
 
 ## FN025 : Dupliquer un parcours — **supprimée séance 12 (TSK39 1.9)**
@@ -270,7 +270,7 @@
 - **Description** : Activer un parcours comme parcours actif.
 - **Références** : SU005 ; liste des parcours dans « Display › Journey ».
 - **Comportement attendu** :
-    - L'activation s'effectue depuis la liste des parcours.
+    - L'activation s'effectue depuis la liste des parcours ; dans « Display › Journey », l'entrée du parcours par défaut porte le suffixe « (default) » (séance 14, TSK39 5.1).
     - L'activation rend le parcours actif : le filtre d'affichage s'y applique (FN029) et les nouveaux blocs y sont rattachés (FN014).
     - L'activation marque la carte, et donc le projet, comme modifié.
 

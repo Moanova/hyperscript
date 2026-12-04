@@ -1,6 +1,6 @@
 # TSK41 — Libellés de la vue « Preview » : « Participations: » / « Relationships: »
 
-- **Statut** : Review (26-11-2026) ; indépendante (poursuite de #TSK39/#TSK40, Review).
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** ; indépendante (poursuite de #TSK39/#TSK40, Review).
 - **Origine** : ultime modification mineure demandée par TSC en séance 12.
 
 ## Demande TSC (26-11-2026, séance 12)
@@ -30,3 +30,4 @@ Hors périmètre : la ligne « Agents: … » de l'infobulle du badge (`Particip
 
 - 2026-11-26 : créée en To do puis passée en Doing (demande TSC séance 12).
 - 2026-11-26 : **implémentée et passée en Review** — `_block_html` : `<p><em>Participations: …</em></p>` (au lieu de « Agents: ») et `<p>Relationships: {label}</p>` pour chaque relation ancrée (lien de note conservé dans le label) ; docstring module mention TSK41 ; test `test_participating_agents_rendered_under_block_content` mis à jour (« Participations: Alice, Bob », « Relationships: Alice — Bob : friend », ordre content → participations → relations) ; specs FR/EN (`03_features` FN033, `04_interface` §7, conception `05_preview`) à jour. **Vérifications** : py_compile OK ; pyflakes clean ; suite complète **192 tests passed + 3 failed pré-existants** (`test_block_drag_offscreen.py`, reproductibles arbre propre `a05771a`). **Commit+push sur `dev` effectués sur demande explicite TSC** (demande du 26-11-2026 : « Ok, tu peux faire le commit et pousser la modification sur le dépôt »).
+- 2026-12-04 : **validée TSC et passée en Done** (kanban).

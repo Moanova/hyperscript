@@ -13,8 +13,9 @@ Covered: export folder structure (index.html + agents.html + journey-<id>.html
 + style.css), hypertext links between pages, per-block rendering (label
 (type), content, "Participations:", "Relationships:", inline transitions),
 RG044 reading order, unreachable branches marked, notes as title attributes,
-sanitized folder name, read-only guarantee (never marks modified, file_path
-unchanged), error on invalid parent folder.
+files written directly in the chosen folder (TSK39 5.3, session 14),
+read-only guarantee (never marks modified, file_path unchanged), error on
+invalid parent folder.
 """
 
 import os
@@ -28,7 +29,6 @@ from usecases.project_management import CreateProjectUseCase
 from usecases.agent_management.create_agent_usecase import CreateAgentUseCase
 from usecases.relationship_management.create_relationship_usecase import CreateRelationshipUseCase
 from usecases.file_management import ExportProjectUseCase
-from usecases.file_management.export_project_usecase import sanitize_folder_name
 
 
 def _service_with_content():
@@ -60,7 +60,8 @@ def test_export_creates_folder_structure_with_links_and_content(tmp_path):
     j = nm.journey[0]
     uc = ExportProjectUseCase(service)
     folder = uc.execute(str(tmp_path))
-    assert folder == os.path.join(str(tmp_path), "New project")  # project lb
+    # TSK39 5.3 (session 14): files written directly in the chosen folder
+    assert folder == str(tmp_path)
     assert os.path.isdir(folder)
     for name in ("index.html", "agents.html", "style.css", f"journey-{j.id}.html"):
         assert os.path.isfile(os.path.join(folder, name)), name
@@ -115,12 +116,11 @@ def test_export_without_project_returns_none(tmp_path):
     assert ExportProjectUseCase(service).target_folder(str(tmp_path)) is None
 
 
-def test_target_folder_sanitizes_project_label(tmp_path):
+def test_target_folder_is_the_chosen_folder(tmp_path):
     service, project, nm = _service_with_content()
-    project.lb = 'a/b\\c:d*e?f"g<h>i|j'
     uc = ExportProjectUseCase(service)
-    target = uc.target_folder(str(tmp_path))
-    assert target == os.path.join(str(tmp_path), "a_b_c_d_e_f_g_h_i_j")
-    assert sanitize_folder_name("") == "export"
+    # TSK39 5.3 (session 14): the export target is the chosen folder itself
+    assert uc.target_folder(str(tmp_path)) == str(tmp_path)
     folder = uc.execute(str(tmp_path))
-    assert folder == target and os.path.isdir(folder)
+    assert folder == str(tmp_path)
+    assert os.path.isfile(os.path.join(folder, "index.html"))

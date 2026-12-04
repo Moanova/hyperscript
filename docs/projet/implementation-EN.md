@@ -147,7 +147,7 @@
 | FN | Title | Status | UI entry point (menu) | Use case / service | Model | App test (T-xxx) | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FN012 | Rename the narrative map | not-started | — | — | — | — | — |
-| FN013 | Export the narrative map as a standalone reading document (folder named after the project: index.html + pages + agents.html + style.css) | implemented | Files › Export Project... (TSK42 session 12) ; "Export Map..." stays greyed out | usecases/file_management/export_project_usecase.py ; core/services/preview_service.py (build_export_*_html, EXPORT_CSS) ; ui/main_window.py (_export_project) | — | tests/test_project/test_export_project_usecase.py ; tests/test_tsk42/ | TSK42 |
+| FN013 | Export the narrative map as a standalone reading document (files written directly in the chosen folder: index.html + pages + agents.html + style.css; TSK39 5.3 session 14) | implemented | Files › Export Project... (TSK42 session 12) ; "Export Map..." stays greyed out | usecases/file_management/export_project_usecase.py ; core/services/preview_service.py (build_export_*_html, EXPORT_CSS) ; ui/main_window.py (_export_project) | — | tests/test_project/test_export_project_usecase.py ; tests/test_tsk42/ | TSK42 |
 
 ### Narrative blocks
 
@@ -247,7 +247,7 @@
 | Edit › Copy | Copy | Ctrl+C | greyed-MVP | — |
 | Edit › Paste | Paste | Ctrl+V | greyed-MVP | — |
 | Display | Display |  | partial | — |
-| Display › Journey | Journey |  | implemented | main_window._rebuild_journey_menu (dynamic, checkable, FN026/FN029) |
+| Display › Journey | Journey |  | implemented | main_window._rebuild_journey_menu (dynamic, checkable, FN026/FN029; marks "(default)" on the default journey, TSK39 5.1 session 14) |
 | Display › Agent | Agent |  | implemented | main_window._rebuild_agent_menu (dynamic, checkable, "All agents" + one per agent, FN039/RG063) |
 | Display › Zoom | Zoom |  | not-started | — |
 | Display › Zoom › In | In | Ctrl+= | greyed-MVP | — |
@@ -280,7 +280,7 @@
 | Project › Transitions › Delete... | Delete... |  | implemented | menu_actions['transitions_delete'] (FN022) |
 | Project › Journeys | Journeys |  | implemented | menu_actions['journeys_*'] |
 | Project › Journeys › New | New |  | implemented | menu_actions['journeys_new'] (FN023) |
-| Project › Journeys › Edit... | Edit... |  | implemented | menu_actions['journeys_edit'] (JourneyDialog, FN024) |
+| Project › Journeys › Edit... | Edit... |  | implemented | menu_actions['journeys_edit'] (JourneySelectionDialog then JourneyDialog, FN024 - TSK39 5.2 session 14) |
 | Project › Journeys › Copy | Copy |  | **removed** (TSK39 session 12, 1.9) | — |
 | Project › Journeys › Set as Default... | Set as Default... |  | implemented | menu_actions['journeys_set_default'] (FN038) |
 | Project › Journeys › Delete... | Delete... |  | implemented | menu_actions['journeys_delete'] (FN027) |
@@ -302,7 +302,7 @@
 | SU004 | Manage a Transition Between Blocks | FN020, FN021, FN022 | implemented |
 | SU005 | Manage a Journey | FN019, FN023, FN024, FN026, FN027, FN038 | implemented |
 | SU006 | Visualize the Narrative Map (view "Journeys") | FN017, FN028, FN029 | partial |
-| SU007 | Export the Narrative Map | FN013, FN033 | implemented | HTML export via "Files › Export Project..." (TSK42 session 12) ; JSON exchange between projects post-MVP |
+| SU007 | Export the Narrative Map | FN013, FN033 | implemented | HTML export via "Files › Export Project..." (TSK42 session 12; written directly in the chosen folder, TSK39 5.3 session 14) ; JSON exchange between projects post-MVP |
 | SU008 | Manage agent-block Participations | FN030, FN031 | implemented |
 | SU009 | Manage the agents view — re-designed session 04 (anchor dots + agent cards, TSK19b) | FN031, FN032 | implemented |
 | SU010 | View the reading preview ("Preview" view) | FN033 | implemented |

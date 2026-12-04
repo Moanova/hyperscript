@@ -1,6 +1,6 @@
 # TSK44 — Nettoyage du code mort (plan TSK43, point 1)
 
-- **Statut** : Review (26-11-2026) ; implémentée et pushée sur `dev` sur feu vert TSC séance 12.
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** ; implémentée et pushée sur `dev` sur feu vert TSC séance 12.
 - **Origine** : demande TSC séance 12 — plan de refactorisation TSK43, point 1 (fiche `TSK43_code_review_technical_debt.md`).
 - **Dépendances** : aucune (première tâche du plan).
 
@@ -23,3 +23,4 @@
 - 2026-11-26 : créée en To do (plan TSK43 point 1, demande TSC séance 12).
 - 2026-11-26 : **passée en Doing** (feu vert TSC séance 12) — implémentation lancée ; push sur `dev` dans la foulée.
 - 2026-11-26 : **implémentée et passée en Review** — 28 définitions supprimées, 4 constantes (`theme.py` `FOCUS_COLOR`/`NODE_FONT_SIZE_PX`, alias `_PANEL_WIDTH`/`_SEPARATOR_HEIGHT` de `relationships_workspace.py`), 5 imports inutilisés, `self.ports` (base_node.py) supprimé avec `add_port`/`get_port` ; tests ajustés : `test_project_layout_file_excluded_from_map_layouts` supprimé (testait uniquement `create_empty_layout`/`list_project_layouts`/`delete_stale_layouts`), `test_relationships_workspace_offscreen.py` importe désormais les constantes réelles `PANEL_WIDTH_PX`/`SEPARATOR_HEIGHT_PX` depuis `ui.widgets.filters_side_panel`. Vérifications : py_compile OK, **pyflakes 0 warning sur `src/`**, **200 tests passed + 3 pré-existants hors scope** (`test_block_drag_offscreen.py`, reproductibles sur arbre propre `1506281`). Note : pyflakes signale 7 warnings pré-existants dans `tests/` (hors périmètre TSK44). Commit+push `dev` effectués (feu vert TSC).
+- 2026-12-04 : **validée TSC et passée en Done** (kanban).

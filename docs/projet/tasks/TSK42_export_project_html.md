@@ -1,6 +1,6 @@
 # TSK42 — Export HTML du projet « Files › Export Project... »
 
-- **Statut** : Review (26-11-2026) ; dépend de #TSK38 (Done 26-11-2026).
+- **Statut** : **Validée TSC et passée en Done 04-12-2026** ; dépend de #TSK38 (Done 26-11-2026).
 - **Origine** : demande TSC séance 12 — activer l'export de lecture HTML (SU007/FN013, post-MVP) via une **nouvelle entrée « Files › Export Project... »** ; « Export Map... » et « Import Map... » restent grisées jusqu'à nouvel ordre ; l'échange JSON de cartes/agents entre projets est post-MVP.
 
 ## Décisions actées (séance 12, TSC)
@@ -38,3 +38,4 @@
 - 2026-11-26 : créée en To do (demande TSC séance 12) ; redéfinie (export HTML navigateur ; échange JSON carte/agents entre projets post-MVP) ; conception finalisée (option dossier SU007 modifiée, destination = dossier parent choisi) — voir SESSIONS.md séance 12.
 - 2026-11-26 : entrée d'export redéfinie (« Files › Export Project... » ; « Export Map... »/« Import Map... » restent grisées) ; **passée en Doing**, plan ci-dessus.
 - 2026-11-26 : **implémentée (feu vert TSC) et passée en Review** — `main_window.py` (entrée `export_project` « Export Project... » avant « Export Map... » grisée, `PROJECT_DEPENDENT`, `MVP_GREYED` inchangé ; use case enregistré ; `_get_default_export_dir` (`user_state.last_export_dir`) ; `_export_project` : `getExistingDirectory`, confirmation d'écrasement si le dossier existe, `info_bar`/`QMessageBox.critical`) ; `usecases/file_management/export_project_usecase.py` (nouveau, Qt-free, `target_folder` + `execute`, nom de dossier sanifié, lecture seule) ; `preview_service.py` (`EXPORT_CSS` thème sombre, `_export_page` shell HTML5, `build_export_index_html`/`build_export_journey_html`/`build_export_agents_html`, `notes_as_title` pour les notes en attribut `title`) ; tests +9 (`tests/test_project/test_export_project_usecase.py` 5 unitaires + `tests/test_tsk42/` 4 offscreen : états du menu, écriture du dossier, annulation, confirmation d'écrasement) ; specs FR/EN (`05_menu`, SU007, FN013 + notes FN033, RG007, matrices implementation). **Vérifications** : py_compile OK ; pyflakes sans nouveau warning vs base ; YAML valides ; **201 tests passed + 3 failed pré-existants** (`test_block_drag_offscreen.py`, reproductibles arbre propre `a9592f4`). Commit+push sur `dev` effectués sur demande explicite TSC.
+- 2026-12-04 : **validée TSC et passée en Done** (kanban).

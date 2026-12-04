@@ -10,9 +10,10 @@ the project as a standalone HTML reading document (SU007/FN013 revised).
 
 Menu states: export_project enabled only with a project open; export_map and
 import_map stay greyed (MVP_GREYED) until further notice. _export_project:
-folder chosen by the user (mocked QFileDialog), export folder created with
-index.html + agents.html + journey-<id>.html + style.css, overwrite
-confirmation when the folder exists, read-only (nothing marked modified).
+folder chosen by the user (mocked QFileDialog), export files (index.html +
+agents.html + journey-<id>.html + style.css) written directly in that folder
+(TSK39 5.3, session 14), overwrite confirmation when it already contains an
+export, read-only (nothing marked modified).
 """
 
 import os
@@ -115,14 +116,14 @@ def test_export_project_writes_folder(qapp, monkeypatch, tmp_path):
         FakeMessageBox.answer = FakeMessageBox.StandardButton.Yes
         FakeMessageBox.questions = []
         mw._export_project()
-        folder = os.path.join(str(tmp_path), "New project")  # project lb
+        folder = str(tmp_path)  # TSK39 5.3: files written directly in the chosen folder
         assert os.path.isdir(folder)
         names = set(os.listdir(folder))
         assert {"index.html", "agents.html", "style.css"} <= names
         assert any(n.startswith("journey-") and n.endswith(".html") for n in names)
         with open(os.path.join(folder, "index.html"), encoding="utf-8") as f:
             assert f.read().startswith("<!DOCTYPE html>")
-        assert FakeMessageBox.questions == []  # folder did not exist: no confirmation
+        assert FakeMessageBox.questions == []  # no index.html yet: no confirmation
         assert not mw.project_service.is_modified  # read-only export (RG058)
     finally:
         close_main_window(mw)
@@ -139,14 +140,13 @@ def test_export_project_cancelled_dialog_writes_nothing(qapp, monkeypatch, tmp_p
         close_main_window(mw)
 
 
-def test_export_project_existing_folder_asks_confirmation(qapp, monkeypatch, tmp_path):
+def test_export_project_existing_export_asks_confirmation(qapp, monkeypatch, tmp_path):
     mw = make_main_window()
     try:
         monkeypatch.setattr(mw_module, "QFileDialog", FakeFileDialog)
         monkeypatch.setattr(mw_module, "QMessageBox", FakeMessageBox)
         FakeFileDialog.next_dir = str(tmp_path)
-        folder = os.path.join(str(tmp_path), "New project")
-        os.makedirs(folder)
+        folder = str(tmp_path)  # TSK39 5.3: the chosen folder is the export target
         with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
             f.write("OLD")
         # No -> no overwrite

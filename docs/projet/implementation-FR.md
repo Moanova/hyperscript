@@ -147,7 +147,7 @@
 | FN | Titre | Statut | Point d'entrée UI (menu) | Use case / service | Modèle | Test appli (T-xxx) | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FN012 | Renommer la carte narrative | not-started | — | — | — | — | — |
-| FN013 | Exporter la carte narrative en document de lecture (HTML autonome : dossier nommé d'après le projet avec index.html + pages + agents.html + style.css) | implemented | Files › Export Project... (TSK42 séance 12) ; « Export Map... » reste grisée | usecases/file_management/export_project_usecase.py ; core/services/preview_service.py (build_export_*_html, EXPORT_CSS) ; ui/main_window.py (_export_project) | — | tests/test_project/test_export_project_usecase.py ; tests/test_tsk42/ | TSK42 |
+| FN013 | Exporter la carte narrative en document de lecture (HTML autonome : fichiers écrits directement dans le dossier choisi — index.html + pages + agents.html + style.css ; TSK39 5.3 séance 14) | implemented | Files › Export Project... (TSK42 séance 12) ; « Export Map... » reste grisée | usecases/file_management/export_project_usecase.py ; core/services/preview_service.py (build_export_*_html, EXPORT_CSS) ; ui/main_window.py (_export_project) | — | tests/test_project/test_export_project_usecase.py ; tests/test_tsk42/ | TSK42 |
 
 ### Blocs narratifs
 
@@ -247,7 +247,7 @@
 | Édition › Copier | Copier | Ctrl+C | greyed-MVP | — |
 | Édition › Coller | Coller | Ctrl+V | greyed-MVP | — |
 | Affichage | Affichage |  | partial | — |
-| Affichage › Parcours | Parcours |  | implemented | main_window._rebuild_journey_menu (dynamique, cochable, FN026/FN029) |
+| Affichage › Parcours | Parcours |  | implemented | main_window._rebuild_journey_menu (dynamique, cochable, FN026/FN029 ; marque « (default) » le parcours par défaut, TSK39 5.1 séance 14) |
 | Affichage › Agent | Agent |  | implemented | main_window._rebuild_agent_menu (dynamique, cochable, « Tous les agents » + un par agent, FN039/RG063) |
 | Affichage › Zoom | Zoom |  | not-started | — |
 | Affichage › Zoom › Avant | Avant | Ctrl+= | greyed-MVP | — |
@@ -280,7 +280,7 @@
 | Projet › Transitions › Supprimer... | Supprimer... |  | implemented | menu_actions['transitions_delete'] (FN022) |
 | Projet › Parcours | Parcours |  | implemented | menu_actions['journeys_*'] |
 | Projet › Parcours › Nouveau | Nouveau |  | implemented | menu_actions['journeys_new'] (FN023) |
-| Projet › Parcours › Éditer... | Éditer... |  | implemented | menu_actions['journeys_edit'] (JourneyDialog, FN024) |
+| Projet › Parcours › Éditer... | Éditer... |  | implemented | menu_actions['journeys_edit'] (JourneySelectionDialog puis JourneyDialog, FN024 — TSK39 5.2 séance 14) |
 | Projet › Parcours › Copier | Copier |  | **removed** (TSK39 séance 12, 1.9) | — |
 | Projet › Parcours › Définir par défaut... | Définir par défaut... |  | implemented | menu_actions['journeys_set_default'] (FN038) |
 | Projet › Parcours › Supprimer... | Supprimer... |  | implemented | menu_actions['journeys_delete'] (FN027) |
@@ -302,7 +302,7 @@
 | SU004 | Gérer une transition entre blocs | FN020, FN021, FN022 | implemented |
 | SU005 | Gérer un parcours | FN019, FN023, FN024, FN026, FN027, FN038 | implemented |
 | SU006 | Visualiser la carte narrative (vue « Parcours ») | FN017, FN028, FN029 | partial |
-| SU007 | Exporter la carte narrative | FN013, FN033 | implemented | export HTML via « Files › Export Project... » (TSK42 séance 12) ; échange JSON entre projets post-MVP |
+| SU007 | Exporter la carte narrative | FN013, FN033 | implemented | export HTML via « Files › Export Project... » (TSK42 séance 12 ; écrit directement dans le dossier choisi, TSK39 5.3 séance 14) ; échange JSON entre projets post-MVP |
 | SU008 | Gérer les participations agent-bloc | FN030, FN031 | implemented |
 | SU009 | Gérer la vue agents — re-conçue séance 04 (points d'ancrage + cartes agent, TSK19b) | FN031, FN032 | implemented |
 | SU010 | Visualiser l'aperçu de lecture (vue « Preview ») | FN033 | implemented |

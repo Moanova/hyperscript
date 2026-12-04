@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 27-11-2026 — restructuration du kanban (tableau en id+nom uniquement, résumés en section « Description des tâches », historique centralisé dans les fiches `tasks/`) — état : **To do 1 · Doing 1 · Review 12 · Done 39** (53 tâches).
+- **Dernière modification** : 04-12-2026 — validation TSC : TSK40–TSK42, TSK44–TSK51 et TSK43 passées en Done ; TSK39 maintenue en Review et réactivée pour les retours de la séance 14 (3 anomalies + 1 point de conception) — état : **To do 1 · Doing 0 · Review 1 · Done 51** (53 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -29,6 +29,7 @@
 - **18–20-11-2026** : agents, participations, relations agent-agent, filtres, panneau latéral, matrice « Relationships » triangle supérieur (TSK17–TSK34 → Done).
 - **23-11-2026** : panneau latéral redimensionnable/repliable + ajustements vue « Relationships » (TSK35–TSK36 → Done).
 - **26-11-2026** : vue « Preview » (TSK37–TSK38 → Done) ; retours de test séance 12 + export HTML « Export Project... » (TSK39–TSK42 → Review) ; revue de code / dette technique (TSK43 → Doing), refactorisations (TSK44–TSK51 → Review) ; TSK52 post-MVP → To do.
+- **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51 et TSK43 (close) → Done ; TSK39 maintenue en Review, réactivée pour les retours séance 14 (3 anomalies + 1 conception).
 
 ---
 
@@ -40,22 +41,9 @@
 
 ### Doing
 
-- [ ] TSK43 — Revue de code / dette technique (séance 12, demande TSC)
-
 ### Review
 
 - [ ] TSK39 — Retours de test TSC (séance 12, 26-11-2026, 24 points)
-- [ ] TSK40 — Correction TSC séance 12
-- [ ] TSK41 — Libellés de la vue « Preview » (séance 12)
-- [ ] TSK42 — Export HTML du projet « Files › Export Project... » (SU007/FN013, séance 12)
-- [ ] TSK44 — Nettoyage du code mort (plan TSK43 pt 1)
-- [ ] TSK45 — Factorisation des dialogues (plan TSK43 pt 2)
-- [ ] TSK46 — `AgentCardItem` hérite de `BaseNode` (plan TSK43 pt 3)
-- [ ] TSK47 — Classe de base des workspaces graphiques (plan TSK43 pt 4)
-- [ ] TSK48 — Constantes visuelles centralisées dans `ui/utils/theme.py` (plan TSK43 pt 5)
-- [ ] TSK49 — Tailles des dialogues/boutons en `config.json` (plan TSK43 pt 6)
-- [ ] TSK50 — Corrections d'encapsulation (plan TSK43 pt 7)
-- [ ] TSK51 — Complétion des docstrings en anglais (plan TSK43 pt 8)
 
 ### Done
 
@@ -98,6 +86,18 @@
 - [x] TSK36 — Vue « Relationships » (retours TSC séance 11)
 - [x] TSK37 — Conception de la vue « Preview » (ex-« Export », SU010/FN033)
 - [x] TSK38 — Implémentation de la vue « Preview » (SU010/FN033, conception actée TSK37)
+- [x] TSK40 — Correction TSC séance 12
+- [x] TSK41 — Libellés de la vue « Preview » (séance 12)
+- [x] TSK42 — Export HTML du projet « Files › Export Project... » (SU007/FN013, séance 12)
+- [x] TSK43 — Revue de code / dette technique (séance 12, demande TSC)
+- [x] TSK44 — Nettoyage du code mort (plan TSK43 pt 1)
+- [x] TSK45 — Factorisation des dialogues (plan TSK43 pt 2)
+- [x] TSK46 — `AgentCardItem` hérite de `BaseNode` (plan TSK43 pt 3)
+- [x] TSK47 — Classe de base des workspaces graphiques (plan TSK43 pt 4)
+- [x] TSK48 — Constantes visuelles centralisées dans `ui/utils/theme.py` (plan TSK43 pt 5)
+- [x] TSK49 — Tailles des dialogues/boutons en `config.json` (plan TSK43 pt 6)
+- [x] TSK50 — Corrections d'encapsulation (plan TSK43 pt 7)
+- [x] TSK51 — Complétion des docstrings en anglais (plan TSK43 pt 8)
 
 ---
 
