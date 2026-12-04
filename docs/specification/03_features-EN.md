@@ -136,7 +136,7 @@
     - The document is standalone: no server, no Internet connection, no external dependency; it displays correctly in Chrome, Firefox and Edge.
     - The home page offers the choice of the reading mode; only the "by journey" mode is available in the MVP.
     - In "by journey" mode: an intermediate page lists the map's journeys; choosing a journey displays the complete linear sequence of its blocks.
-    - Each block is rendered by its label (paragraph title) and its content (body text); if the content is empty, only the label is displayed. Transitions are rendered inline; **the participating agents under the content, line prefixed "Participations:"**; **agent relationships listed under their anchor block, each line prefixed "Relationships:"** (TSK39 4.1/4.2, labels TSK41) — the relationship's **state** is displayed in parentheses after the type: `typ (kind)` (TSK53, session 14).
+    - Each block is rendered by its label (paragraph title) and its content (body text); if the content is empty, only the label is displayed. Transitions are rendered inline; **the participating agents under the content, line prefixed "Participations:"**; **relationship states anchored to this block listed under the block, each line prefixed "Relationships:"** (TSK39 4.1/4.2, labels TSK41): state type, label, participating agents, content (note as a tooltip on hover) — rendering of the **states anchored to the block**, with no dedicated relationship-history section (TSK54, session 14).
     - The reading order is the journey's reading sequence (computed from the Start block), independently of the graphical positions.
     - Each reading page offers a link back to the index.
     - The export marks neither the map nor the project as modified.
