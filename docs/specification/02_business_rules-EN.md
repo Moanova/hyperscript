@@ -85,11 +85,11 @@
 - **Classification** : 2. Narrative map structure
 
 ## RG019
-- **Description** : Each block, transition, participation, relationship, journey and block-to-journey attachment has an integer identifier unique within its narrative map.
+- **Description** : Each block, transition, state transition, participation, relationship state, journey and block-to-journey attachment has an integer identifier unique within its narrative map.
 - **Classification** : 2. Narrative map structure
 
 ## RG020
-- **Description** : The labels of blocks, transitions, participations, relationships, journeys and agents are not subject to uniqueness.
+- **Description** : The labels of blocks, transitions, state transitions, participations, relationship states, journeys and agents are not subject to uniqueness.
 - **Classification** : 2. Narrative map structure
 
 ## RG021
@@ -97,11 +97,11 @@
 - **Classification** : 2. Narrative map structure
 
 ## RG022
-- **Description** : Deleting a narrative map is irreversible and deletes all its content (blocks, transitions, participations, relationships, journeys, attachments). [Post-MVP: a single map per project.]
+- **Description** : Deleting a narrative map is irreversible and deletes all its content (blocks, transitions, state transitions, participations, relationship states, journeys, attachments). [Post-MVP: a single map per project.]
 - **Classification** : 2. Narrative map structure
 
 ## RG023
-- **Description** : Deleting a block cascades to its transitions, participations, anchored relationships and journey attachments; an information message is displayed if the block was referenced by other elements.
+- **Description** : Deleting a block cascades to its transitions, participations, **anchored relationship states** (RG076) and journey attachments; an information message is displayed if the block was referenced by other elements.
 - **Classification** : 2. Narrative map structure
 
 ## RG024
@@ -151,7 +151,7 @@
 - **Classification** : 2. Narrative map structure
 
 ## RG033
-- **Description** : Deleting an agent cascades to all its participations and all its relationships, with an information message if the agent was referenced.
+- **Description** : Deleting an agent cascades to all its participations and all its participations in relationship states (RG076), with an information message if the agent was referenced.
 - **Classification** : 2. Narrative map structure
 
 ## RG034
@@ -179,7 +179,7 @@
 - **Classification** : 3. Journey logic and membership
 
 ## RG041
-- **Description** : Journey membership is derived and never stored: a transition belongs to a journey if and only if both its blocks do; a participation or a relationship belongs to it if and only if its anchor block does.
+- **Description** : Journey membership is derived and never stored: a transition belongs to a journey if and only if both its blocks do; a participation belongs to it if and only if its block does; for relationship states and state transitions, see RG075.
 - **Classification** : 3. Journey logic and membership
 
 ## RG042
@@ -209,7 +209,7 @@
 - **Classification** : 4. Visualization and interaction
 
 ## RG048
-- **Description** : The journey filter displays either all journeys or a single one, in the views bearing on the narrative map ("Journeys", "Relationships" views, "Preview" preview) — it does not apply to the "Agents" view (project-level agents, view decoupled from block participations); it is disabled by default when a project is opened; with the filter active, only the blocks of the journey, the transitions whose two blocks belong to it and the participations/relationships whose anchor block belongs to it remain fully visible — the other elements are dimmed (opacity level set in the configuration) and non-interactive.
+- **Description** : The journey filter displays either all journeys or a single one, in the views bearing on the narrative map ("Journeys", "Relationships" views, "Preview" preview) — it does not apply to the "Agents" view (project-level agents, view decoupled from block participations); it is disabled by default when a project is opened; with the filter active, only the blocks of the journey, the transitions whose two blocks belong to it and the participations whose block belongs to it, the **relationship states whose anchor block belongs to it** and the **transitions between states whose two states' anchor blocks belong to it** remain fully visible — the other elements are dimmed (opacity level set in the configuration) and non-interactive.
 - **Classification** : 4. Visualization and interaction
 
 ## RG049
@@ -271,7 +271,7 @@
 - **Classification** : 3. Journey logic and membership
 
 ## RG063
-- **Description** : The agent filter displays, in the views bearing on the narrative map, either all elements or only the blocks the agent participates in, the transitions whose two blocks are thus visible, and the participations/relationships whose anchor block is visible; the other elements are dimmed (same opacity level as the journey filter, set in the configuration) and non-interactive. The agent filter is disabled by default when a project is opened, is not persisted between sessions, marks neither the map nor the project as modified, and does not apply to the "Agents" view.
+- **Description** : The agent filter displays, in the views bearing on the narrative map, either all elements or only the elements related to the agent — **dual semantics depending on the view (RG077)**; the other elements are dimmed (same opacity level as the journey filter, set in the configuration) and non-interactive. The agent filter is disabled by default when a project is opened, is not persisted between sessions, marks neither the map nor the project as modified, and does not apply to the "Agents" view.
 - **Classification** : 4. Visualization and interaction
 
 ## RG064
@@ -283,7 +283,7 @@
 - **Classification** : 4. Visualization and interaction
 
 ## RG066
-- **Description** : Each agent of the project is represented in the "Agents" view by a card larger than a block (dimensions set in the configuration), with no ports, displaying label and type; single selection; note in a tooltip on hover; context menu aligned with the application menu (edit, copy, delete, associate with a block). No participation-count badge is shown on the card: participations and relationships are handled in other views.
+- **Description** : Each agent of the project is represented in the "Agents" view by a card larger than a block (dimensions set in the configuration), with no ports, displaying label and type; single selection; note in a tooltip on hover; context menu aligned with the application menu (edit, copy, delete, associate with a block). No participation-count badge is shown on the card: participations and relationship states are handled in other views.
 - **Classification** : 4. Visualization and interaction
 
 ## RG067

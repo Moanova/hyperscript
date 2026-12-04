@@ -85,11 +85,11 @@
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG019
-- **Description** : Chaque bloc, transition, participation, relation, parcours et rattachement d'un bloc à un parcours possède un identifiant entier unique au sein de sa carte narrative.
+- **Description** : Chaque bloc, transition, transition d'état, participation, état de relation, parcours et rattachement d'un bloc à un parcours possède un identifiant entier unique au sein de sa carte narrative.
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG020
-- **Description** : Les libellés des blocs, transitions, participations, relations, parcours et agents ne sont pas contraints à l'unicité.
+- **Description** : Les libellés des blocs, transitions, transitions d'état, participations, états de relation, parcours et agents ne sont pas contraints à l'unicité.
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG021
@@ -97,11 +97,11 @@
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG022
-- **Description** : La suppression d'une carte narrative est irréversible et entraîne la suppression de tout son contenu (blocs, transitions, participations, relations, parcours, rattachements). [Hors MVP : une seule carte par projet.]
+- **Description** : La suppression d'une carte narrative est irréversible et entraîne la suppression de tout son contenu (blocs, transitions, transitions d'état, participations, états de relation, parcours, rattachements). [Hors MVP : une seule carte par projet.]
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG023
-- **Description** : La suppression d'un bloc entraîne la suppression en cascade de ses transitions, de ses participations, de ses relations ancrées et de ses rattachements aux parcours ; un message d'information est affiché si le bloc était référencé par d'autres éléments.
+- **Description** : La suppression d'un bloc entraîne la suppression en cascade de ses transitions, de ses participations, de ses **états de relation ancrés** (RG076) et de ses rattachements aux parcours ; un message d'information est affiché si le bloc était référencé par d'autres éléments.
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG024
@@ -151,7 +151,7 @@
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG033
-- **Description** : La suppression d'un agent entraîne la suppression en cascade de toutes ses participations et de toutes ses relations, avec un message d'information si l'agent était référencé.
+- **Description** : La suppression d'un agent entraîne la suppression en cascade de toutes ses participations et de toutes ses participations aux états de relation (RG076), avec un message d'information si l'agent était référencé.
 - **Classification** : 2. Structure de la carte narrative
 
 ## RG034
@@ -179,7 +179,7 @@
 - **Classification** : 3. Logique des parcours et appartenance
 
 ## RG041
-- **Description** : L'appartenance à un parcours est dérivée et jamais stockée : une transition appartient à un parcours si et seulement si ses deux blocs y appartiennent ; une participation ou une relation y appartient si et seulement si son bloc d'ancrage y appartient.
+- **Description** : L'appartenance à un parcours est dérivée et jamais stockée : une transition appartient à un parcours si et seulement si ses deux blocs y appartiennent ; une participation y appartient si et seulement si son bloc y appartient ; pour les états de relation et les transitions d'état, voir RG075.
 - **Classification** : 3. Logique des parcours et appartenance
 
 ## RG042
@@ -209,7 +209,7 @@
 - **Classification** : 4. Visualisation et interaction
 
 ## RG048
-- **Description** : Le filtre de parcours affiche soit tous les parcours, soit un seul, dans les vues portant sur la carte narrative (vues « Journeys », « Relationships », aperçu « Preview ») — il ne s'applique pas à la vue « Agents » (agents de niveau projet, vue décorrélée des participations aux blocs) ; il est désactivé par défaut à l'ouverture d'un projet ; sous filtre actif, seuls les blocs du parcours, les transitions dont les deux blocs y appartiennent et les participations/relations dont le bloc d'ancrage y appartient restent pleinement visibles — les autres éléments sont estompés (degré d'opacité défini en configuration) et non interactifs.
+- **Description** : Le filtre de parcours affiche soit tous les parcours, soit un seul, dans les vues portant sur la carte narrative (vues « Journeys », « Relationships », aperçu « Preview ») — il ne s'applique pas à la vue « Agents » (agents de niveau projet, vue décorrélée des participations aux blocs) ; il est désactivé par défaut à l'ouverture d'un projet ; sous filtre actif, seuls les blocs du parcours, les transitions dont les deux blocs y appartiennent et les participations dont le bloc y appartient, les **états de relation dont le bloc d'ancrage y appartient** et les **transitions entre états dont les blocs d'ancrage des deux états y appartiennent** restent pleinement visibles — les autres éléments sont estompés (degré d'opacité défini en configuration) et non interactifs.
 - **Classification** : 4. Visualisation et interaction
 
 ## RG049
@@ -271,7 +271,7 @@
 - **Classification** : 3. Logique des parcours et appartenance
 
 ## RG063
-- **Description** : Le filtre agent affiche, dans les vues portant sur la carte narrative, soit tous les éléments, soit seulement les blocs auxquels l'agent participe, les transitions dont les deux blocs sont ainsi visibles, et les participations/relations dont le bloc d'ancrage est visible ; les autres éléments sont estompés (même degré d'opacité que le filtre de parcours, défini en configuration) et non interactifs. Le filtre agent est désactivé par défaut à l'ouverture d'un projet, n'est pas persisté entre les sessions, ne marque ni la carte ni le projet comme modifiés, et ne s'applique pas à la vue « Agents ».
+- **Description** : Le filtre agent affiche, dans les vues portant sur la carte narrative, soit tous les éléments, soit seulement les éléments liés à l'agent — **sémantique dual selon la vue (RG077)** ; les autres éléments sont estompés (même degré d'opacité que le filtre de parcours, défini en configuration) et non interactifs. Le filtre agent est désactivé par défaut à l'ouverture d'un projet, n'est pas persisté entre les sessions, ne marque ni la carte ni le projet comme modifiés, et ne s'applique pas à la vue « Agents ».
 - **Classification** : 4. Visualisation et interaction
 
 ## RG064
@@ -283,7 +283,7 @@
 - **Classification** : 4. Visualisation et interaction
 
 ## RG066
-- **Description** : Chaque agent du projet est représenté dans la vue « Agents » par une carte de dimensions supérieures à celles d'un bloc (définies en configuration), sans ports, affichant le libellé et le type ; sélection unique ; note en infobulle au survol ; menu contextuel aligné sur le menu applicatif (édition, copie, suppression, association à un bloc). Aucun badge de comptage des participations n'est affiché sur la carte : les participations et relations sont traitées dans d'autres vues.
+- **Description** : Chaque agent du projet est représenté dans la vue « Agents » par une carte de dimensions supérieures à celles d'un bloc (définies en configuration), sans ports, affichant le libellé et le type ; sélection unique ; note en infobulle au survol ; menu contextuel aligné sur le menu applicatif (édition, copie, suppression, association à un bloc). Aucun badge de comptage des participations n'est affiché sur la carte : les participations et les états de relation sont traités dans d'autres vues.
 - **Classification** : 4. Visualisation et interaction
 
 ## RG067
