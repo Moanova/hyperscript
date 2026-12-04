@@ -80,6 +80,8 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 
 - 2026-12-04 : **RG074 ajoutée** (TSC) dans `02_business_rules-FR/EN.md` — embranchements autorisés aux états pivot/condition au niveau du graphe, mais séquence d'états d'un parcours **linéaire et sans cycle** (création d'un cycle refusée) ; divergence entre parcours via les embranchements. Classifications EN alignées sur les intitulés existants du document.
 
-Prochaines règles à rédiger : RG075 (appartenance dérivée du bloc d'ancrage), RG076 (cascades), RG077 (filtre agent dual) ; RG035/RG069/RG070 à marquer supprimées (numéros conservés).
+- 2026-12-04 : **RG075 ajoutée** (TSC) dans `02_business_rules-FR/EN.md` — appartenance aux parcours **dérivée** : état de relation appartient à un parcours ssi son bloc d'ancrage y appartient ; transition entre états ssi les blocs d'ancrage des deux états y appartiennent.
+
+Prochaines règles à rédiger : RG076 (cascades de suppression), RG077 (filtre agent dual) ; RG035/RG069/RG070 à marquer supprimées (numéros conservés).
 
 Reste côté spécifications : les **nouvelles règles de gestion RG** dans `02_business_rules`.

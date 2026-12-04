@@ -319,3 +319,7 @@
 ## RG074
 - **Description** : Le graphe des états de relation peut comporter des **embranchements aux états pivot/condition** (plusieurs transitions sortantes possibles), mais la **séquence d'états d'un parcours donné est linéaire et sans cycle** : la création d'une transition qui créerait un cycle dans la séquence d'états d'un parcours est refusée. La divergence d'évolution entre parcours provient de ces embranchements.
 - **Classification** : 3. Logique des parcours et appartenance
+
+## RG075
+- **Description** : L'appartenance aux parcours est **dérivée** : un **état de relation** appartient à un parcours si et seulement si son **bloc d'ancrage** y appartient ; une **transition entre états** appartient à un parcours si et seulement si les **blocs d'ancrage de ses deux états** y appartiennent.
+- **Classification** : 3. Logique des parcours et appartenance

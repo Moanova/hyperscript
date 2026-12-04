@@ -319,3 +319,7 @@
 ## RG074
 - **Description**: The graph of relationship states may **branch at pivot/condition states** (several outgoing transitions allowed), but the **state sequence of a given journey is linear and cycle-free**: creating a transition that would create a cycle in a journey's state sequence is refused. The divergence of evolution between journeys comes from these branches.
 - **Classification** : 3. Journey logic and membership
+
+## RG075
+- **Description**: Journey membership is **derived**: a **relationship state** belongs to a journey iff its **anchor block** does; a **transition between states** belongs to a journey iff the **anchor blocks of its two states** do.
+- **Classification** : 3. Journey logic and membership
