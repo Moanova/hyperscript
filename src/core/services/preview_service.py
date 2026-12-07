@@ -16,20 +16,19 @@ QTextBrowser). Decisions (docs/conception/05_preview-FR/EN.md, TSK37):
   to g), c) map label, d) journey list (links to e), e) per journey the blocks
   from Start in reading-sequence order (RG044) with label/type, content, the
   participating agents prefixed "Participations:" (TSK39 4.1, label TSK41),
-  transitions inline, and the relationships prefixed "Relationships:"
-  anchored on each block (agent labels 1 and 2, type, content, note - TSK39
-  4.2: under the agents list, label TSK41) - the "state of relationships" is rendered
-  under each anchor block, with no separate final section; f) orphan blocks
+  transitions inline, and the relationship states anchored on each block
+  prefixed "Relationships:" (state type, label, participating agents, content,
+  note as tooltip/anchor - FN033 revised); f) orphan blocks
   (no incoming nor outgoing transition) of the current journey; g) all project
   agents "label (type)" (TSK39 4.4), content, note;
 - branches of the journey not connected to the Start block are rendered after
   the main flow, grouped by chain and marked (RG044 already appends unreachable
   attached blocks after the reachable ones; nothing is omitted);
 - journey=None -> all journeys; journey=J -> J only (active journey filter);
-  agent_id -> the agent filter (RG063: blocks the agent participates in,
-  transitions with both endpoints visible, relationships whose anchor block is
-  visible; intersection with the journey filter RG064); elements outside the
-  filters are omitted from the rendering;
+  agent_id -> the agent filter (RG063 in the map views: blocks the agent
+  participates in, transitions with both endpoints visible; RG077 in the
+  preview: relationship states the agent participates in; intersection with
+  the journey filter RG064); elements outside the filters are omitted;
 - links are inert anchors (passive scroll only in the workspace); notes are
   resolved through build_note_index (anchors "#note-<kind>-<id>");
 - the preview never marks the map nor the project as modified (read-only).
@@ -106,9 +105,9 @@ class PreviewService:
         for t in narrative_map.transition:
             if t.note:
                 index[f"#note-transition-{t.id}"] = t.note
-        for r in narrative_map.relationship:
-            if r.note:
-                index[f"#note-relationship-{r.id}"] = r.note
+        for s in narrative_map.relationship_state:
+            if s.note:
+                index[f"#note-relationship-state-{s.id}"] = s.note
         for a in project.agent:
             if a.note:
                 index[f"#note-agent-{a.id}"] = a.note
@@ -260,20 +259,23 @@ class PreviewService:
                     else:
                         label = f'<a href="#note-transition-{t.id}">{label}</a>'
                 parts.append(f"<p>{label}</p>")
-        # relationships anchored on this block (state of relationships, section e)
-        # TSK41 (session 12): each relationship line is prefixed "Relationships:"
-        for r in RelationshipService.get_block_relationships(nm, block_id):
-            a1 = agent_by_id.get(r.agent_1_id)
-            a2 = agent_by_id.get(r.agent_2_id)
-            pair = f"{_esc(a1.lb if a1 else '?')} — {_esc(a2.lb if a2 else '?')}"
-            label = f"{pair} : {_esc(r.typ)} ({_esc(r.kind)})"  # TSK53: state in parentheses
-            if r.note:
+        # relationship states anchored on this block (section e, FN033 revised):
+        # each state line is prefixed "Relationships:" - state type, label and
+        # the participating agents (via StateAgent)
+        for s in RelationshipService.get_block_states(nm, block_id):
+            participants = sorted(
+                agent_by_id[a].lb
+                for a in RelationshipService.get_state_agent_ids(nm, s.id)
+                if a in agent_by_id)
+            pair = ", ".join(_esc(lb) for lb in participants)
+            label = f"{_esc(s.typ)} : {_esc(s.lb)}" + (f" ({pair})" if pair else "")
+            if s.note:
                 if notes_as_title:
-                    label = f'<span title="{_esc(r.note)}">{label}</span>'
+                    label = f'<span title="{_esc(s.note)}">{label}</span>'
                 else:
-                    label = f'<a href="#note-relationship-{r.id}">{label}</a>'
+                    label = f'<a href="#note-relationship-state-{s.id}">{label}</a>'
             parts.append(f"<p>Relationships: {label}</p>")
-            parts.append(_body(r.content))
+            parts.append(_body(s.content))
         return "\n".join(parts)
 
     # ------------------------------------------------------------------
@@ -349,8 +351,9 @@ class PreviewService:
     def build_export_journey_html(project: 'Project', narrative_map: 'NarrativeMap',
                                   journey: 'Journey') -> str:
         """One page per journey: linear sequence from the Start block (RG044),
-        each block with label/type, content, "Participations:", "Relationships:"
-        and inline transitions; unreachable branches marked after the flow;
+        each block with label/type, content, "Participations:", the anchored
+        relationship states as "Relationships:" and inline transitions;
+        unreachable branches marked after the flow;
         back link to the index (TSK42, SU007 revised)."""
         blocks_by_id = {b.id: b for b in narrative_map.block}
         agents = sorted(project.agent, key=lambda a: (a.lb, a.id))

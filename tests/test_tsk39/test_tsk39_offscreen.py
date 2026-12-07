@@ -12,10 +12,6 @@ Menu général : 1.1 bascule Project > View ; 1.2/1.4/1.10 bascule vers la vue
 cible après New/Copy ; 1.3/1.5/1.6/1.7 états d'activation selon la vue
 "Journeys" active et la sélection ; 1.3 libellé « Add Participation » ;
 1.8 dialogues New/Delete de parcours ; 1.9 journeys_copy supprimé.
-Vue Relationships : 2.1 « View in Journeys view » grisé sur cellule vide ;
-2.2 bascule effective ; 2.3 plus de carte fantôme après suppression d'agent ;
-2.4 libellé du panneau selon le filtre parcours ; 1.11 parcours dans le
-dialogue de sélection de relation.
 Vue Journeys : 3.1 liste Agents du dialogue + application des participations ;
 3.2 plus de champs condition ; 3.3 position du nouveau bloc dans la zone
 visible.
@@ -27,19 +23,17 @@ pytest.importorskip("PySide6")
 
 try:
     from PySide6.QtWidgets import QApplication, QDialog, QMenu
-    from PySide6.QtCore import Qt, QPoint
+    from PySide6.QtCore import Qt
 except Exception as e:  # libGL missing, no display, ...
     pytest.skip(f"Qt not usable in this environment: {e}", allow_module_level=True)
 
 import ui.main_window as mw_module
 from ui.main_window import MainWindow
 from ui.dialogs.block_dialog import BlockDialog
-from ui.dialogs.relationship_selection_dialog import RelationshipSelectionDialog
 from core.services.participation_service import ParticipationService
 from core.services.journey_service import JourneyService
 from usecases.view_management import CreateBlockUseCase
 from usecases.agent_management import CreateAgentUseCase
-from usecases.relationship_management import CreateRelationshipUseCase
 
 
 @pytest.fixture(scope="module")
@@ -87,22 +81,6 @@ class FakeAgentDialog:
 
     def get_values(self):
         return {"lb": "NewGuy", "typ": "Character", "note": "", "content": ""}
-
-
-class FakeRelationshipDialog:
-    def __init__(self, agents, narrative_map, parent=None, entity=None,
-                 default_agent_1_id=None, default_agent_2_id=None, default_block_id=None):
-        self._agents = list(agents)
-        self._a1 = default_agent_1_id if default_agent_1_id is not None else self._agents[0].id
-        self._a2 = default_agent_2_id if default_agent_2_id is not None else self._agents[1].id
-        self._block = default_block_id if default_block_id is not None else narrative_map.block[0].id
-
-    def exec(self):
-        return QDialog.DialogCode.Accepted
-
-    def get_values(self):
-        return {"agent_1_id": self._a1, "agent_2_id": self._a2,
-                "typ": "friend", "block_id": self._block, "note": "", "content": ""}
 
 
 class FakeMessageBox:
@@ -163,22 +141,6 @@ def test_1_4_new_block_switches_to_journeys_view(qapp):
         assert mw.pages.currentWidget() is mw.view_pages["Journeys"]
         nm = mw._current_narrative_map()
         assert sum(1 for b in nm.block if b.typ == "Scene") == 1
-    finally:
-        close_main_window(mw)
-
-
-def test_1_10_new_relationship_switches_to_relationships_view(qapp, monkeypatch):
-    mw = make_main_window()
-    try:
-        service = mw.project_service
-        CreateAgentUseCase(service).execute(lb="Alpha")
-        CreateAgentUseCase(service).execute(lb="Zoo")
-        mw.relationships_workspace.refresh()
-        monkeypatch.setattr(mw_module, "RelationshipDialog", FakeRelationshipDialog)
-        mw._switch_view("Agents")
-        mw._new_relationship()
-        assert mw.tab_bar.currentTab() == "Relationships"
-        assert len(mw._current_narrative_map().relationship) == 1
     finally:
         close_main_window(mw)
 
@@ -272,143 +234,16 @@ def test_1_8_delete_journey_selection_dialog_and_confirmation(qapp, monkeypatch)
 
 
 # ---------------------------------------------------------------------
-# 2.1/2.2 menu contextuel « View in Journeys view » + bascule effective
-# ---------------------------------------------------------------------
-def _capture_context_menu(monkeypatch, mw, row, col):
-    """Run the cell context menu without blocking: QMenu is replaced by a
-    subclass whose exec() only records the menu (PySide6 does not allow
-    patching exec on the QMenu class itself)."""
-    captured = {}
-
-    class FakeMenu(QMenu):
-        def exec(self, pos=None):
-            captured['menu'] = self
-            return None
-
-    monkeypatch.setattr(mw_module, "QMenu", FakeMenu)
-    mw._show_relationships_context_menu(row, col, QPoint(0, 0))
-    menu = captured['menu']
-    return {a.text(): a for a in menu.actions()}
-
-
-def test_2_1_view_in_journeys_greyed_on_empty_cell(qapp, monkeypatch):
-    mw = make_main_window()
-    try:
-        service = mw.project_service
-        alpha = CreateAgentUseCase(service).execute(lb="Alpha")
-        zoo = CreateAgentUseCase(service).execute(lb="Zoo")
-        ws = mw.relationships_workspace
-        ws.refresh()
-        actions = _capture_context_menu(monkeypatch, mw, 0, 1)  # empty cell (no relationship)
-        assert "View in Journeys view" in actions
-        assert not actions["View in Journeys view"].isEnabled()  # 2.1
-        # a relationship anchored at the Start block for the pair -> cell filled
-        monkeypatch.setattr(mw_module, "RelationshipDialog", FakeRelationshipDialog)
-        mw._new_relationship_prefilled(alpha.id, zoo.id)
-        actions = _capture_context_menu(monkeypatch, mw, 0, 1)
-        assert actions["View in Journeys view"].isEnabled()
-    finally:
-        close_main_window(mw)
-
-
-def test_2_2_view_in_journeys_actually_switches_the_page(qapp, monkeypatch):
-    mw = make_main_window()
-    try:
-        service = mw.project_service
-        alpha = CreateAgentUseCase(service).execute(lb="Alpha")
-        zoo = CreateAgentUseCase(service).execute(lb="Zoo")
-        ws = mw.relationships_workspace
-        ws.refresh()
-        monkeypatch.setattr(mw_module, "RelationshipDialog", FakeRelationshipDialog)
-        mw._new_relationship_prefilled(alpha.id, zoo.id)
-        mw._switch_view("Relationships")
-        assert mw.pages.currentWidget() is mw.view_pages["Relationships"]
-        mw._view_relationship_anchor_in_journeys(0, 1)
-        # 2.2: the tab AND the stacked page switched (setCurrentTab emits currentChanged)
-        assert mw.tab_bar.currentTab() == "Journeys"
-        assert mw.pages.currentWidget() is mw.view_pages["Journeys"]
-    finally:
-        close_main_window(mw)
-
-
-# ---------------------------------------------------------------------
 # 2.3 suppression d'un agent -> plus de carte fantôme dans la matrice
 # ---------------------------------------------------------------------
-def test_2_3_deleted_agent_card_removed_from_matrix(qapp, monkeypatch):
-    mw = make_main_window()
-    try:
-        service = mw.project_service
-        alpha = CreateAgentUseCase(service).execute(lb="Alpha")
-        zoo = CreateAgentUseCase(service).execute(lb="Zoo")
-        ws = mw.relationships_workspace
-        ws.refresh()
-        assert alpha.id in ws._row_cards and alpha.id in ws._col_cards
-        assert zoo.id in ws._row_cards
-        monkeypatch.setattr(mw_module, "QMessageBox", FakeMessageBox)
-        mw._delete_agent(agent=alpha)  # triggers refresh() via _update_menu_state
-        assert alpha.id not in ws._order
-        assert alpha.id not in ws._row_cards and alpha.id not in ws._col_cards
-        from ui.nodes.matrix_agent_card import MatrixAgentCard
-        remaining = [i for i in ws.scene.items() if isinstance(i, MatrixAgentCard)]
-        assert all(c.entity.id in ws._order for c in remaining)
-        assert all(c.entity.id != alpha.id for c in remaining)
-        # release sur une carte fantôme : plus de ValueError (garde _on_card_released)
-        ghost = MatrixAgentCard(alpha, 'row')
-        ws._on_card_released(ghost, QPoint(0, 0))  # ne doit pas lever
-    finally:
-        close_main_window(mw)
-
-
 # ---------------------------------------------------------------------
 # 2.4 libellé du panneau latéral selon le filtre parcours
 # (règle inversée par TSC séance 12 -> TSK40 : « All journeys » = parcours
 # entre parenthèses, parcours filtré = type)
 # ---------------------------------------------------------------------
-def test_2_4_block_list_label_journeys_on_all_journeys_type_when_filtered(qapp):
-    mw = make_main_window()
-    try:
-        ws = mw.relationships_workspace
-        nm = mw._current_narrative_map()
-        start = next(b for b in nm.block if b.typ == "Start")
-        ws.refresh()
-        # filtre inactif (« All journeys ») -> parcours entre parenthèses (TSK40)
-        labels = [ws.block_list.item(i).text() for i in range(ws.block_list.count())]
-        j = nm.get_active_journey()
-        assert f"{start.lb} ({j.lb})" in labels
-        # filtre sur le parcours actif -> type entre parenthèses à la place des parcours
-        mw._set_journey_filter_active(True)
-        labels = [ws.block_list.item(i).text() for i in range(ws.block_list.count())]
-        assert f"{start.lb} ({start.typ})" in labels
-        mw._set_journey_filter_active(False)
-        labels = [ws.block_list.item(i).text() for i in range(ws.block_list.count())]
-        assert f"{start.lb} ({j.lb})" in labels
-    finally:
-        close_main_window(mw)
-
-
 # ---------------------------------------------------------------------
 # 1.11 dialogue de sélection de relation : parcours au lieu du type
 # ---------------------------------------------------------------------
-def test_1_11_relationship_selection_dialog_shows_journeys_not_type(qapp):
-    mw = make_main_window()
-    try:
-        service = mw.project_service
-        nm = mw._current_narrative_map()
-        project = service.current_project
-        alpha = CreateAgentUseCase(service).execute(lb="Alpha")
-        zoo = CreateAgentUseCase(service).execute(lb="Zoo")
-        start = next(b for b in nm.block if b.typ == "Start")
-        rel = CreateRelationshipUseCase(service).execute(alpha.id, zoo.id, "friend", start.id)
-        assert rel is not None
-        dialog = RelationshipSelectionDialog(nm.relationship, project, nm)
-        text = dialog.list_widget.item(0).text()
-        j = nm.journey[0]
-        assert text == f"Alpha <-> Zoo @ {start.lb} ({j.lb})"  # parcours, pas le type
-        assert "friend" not in text
-    finally:
-        close_main_window(mw)
-
-
 # ---------------------------------------------------------------------
 # 3.1 liste Agents du dialogue de bloc + application ; 3.2 plus de condition
 # ---------------------------------------------------------------------

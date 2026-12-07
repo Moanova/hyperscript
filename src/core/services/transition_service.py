@@ -12,8 +12,9 @@ Business rules of transitions between narrative blocks (TSK08).
 RG028: chaining is constrained by the block-type matrix below; cycles are
 allowed (e.g. Scene -> Pivot -> Condition -> the same Scene); there can be
 only one transition per ordered pair of blocks.
-RG023: deleting a block cascades to its transitions, participations, anchored
-relationships and journey attachments.
+RG023/RG076: deleting a block cascades to its transitions, participations,
+anchored relationship states (with their state transitions and StateAgent
+links) and journey attachments.
 RG041: journey membership is derived from the blocks - attachments are stored
 on blocks only, never on transitions.
 """
@@ -21,6 +22,7 @@ on blocks only, never on transitions.
 from typing import Dict, List, Optional
 
 from core.models.data_model import Block, NarrativeMap, Transition
+from core.services.relationship_service import RelationshipService
 
 # RG028: allowed chaining matrix (source block type -> allowed target types)
 ALLOWED_TARGET_TYPES: Dict[str, set] = {
@@ -110,9 +112,11 @@ class TransitionService:
 
     @staticmethod
     def delete_block_cascade(narrative_map: NarrativeMap, block_id: int) -> Optional[Dict[str, list]]:
-        """RG023: delete a block and cascade to its transitions, participations,
-        anchored relationships and journey attachments. Returns the removed
-        elements (for the information message, FN018), or None if no such block."""
+        """RG023/RG076: delete a block and cascade to its transitions,
+        participations, anchored relationship states (with their state
+        transitions and StateAgent links) and journey attachments. Returns the
+        removed elements (for the information message, FN018), or None if no
+        such block."""
         block = TransitionService.get_block(narrative_map, block_id)
         if block is None:
             return None
@@ -121,13 +125,12 @@ class TransitionService:
             'transition': (TransitionService.transitions_from(narrative_map, block_id)
                            + TransitionService.transitions_to(narrative_map, block_id)),
             'participation': [p for p in narrative_map.participation if p.block_id == block_id],
-            'relationship': [r for r in narrative_map.relationship if r.block_id == block_id],
             'journey_node': [jn for jn in narrative_map.journey_node if jn.block_id == block_id],
         }
+        removed.update(RelationshipService.remove_block_states_cascade(narrative_map, block_id))
         narrative_map.transition[:] = [t for t in narrative_map.transition
                                        if t.from_block_id != block_id and t.to_block_id != block_id]
         narrative_map.participation[:] = [p for p in narrative_map.participation if p.block_id != block_id]
-        narrative_map.relationship[:] = [r for r in narrative_map.relationship if r.block_id != block_id]
         narrative_map.journey_node[:] = [jn for jn in narrative_map.journey_node if jn.block_id != block_id]
         narrative_map.block.remove(block)
         return removed

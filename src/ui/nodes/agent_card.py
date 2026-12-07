@@ -13,7 +13,7 @@ BaseNode subclass - paint/shape/hover/drag/observers are inherited).
 Visual representation of a project Agent (RG057), re-designed session 04:
 a card larger than a narrative block (agents_view_card_width x
 agents_view_card_height, config.json), WITHOUT ports and WITHOUT a
-participation-count badge (participations/relationships are handled in
+participation-count badge (participations/relationship states are handled in
 other views). The card shows the agent label and type; the note is shown
 in an immediate hover tooltip (RG054).
 

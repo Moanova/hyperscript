@@ -6,11 +6,10 @@
 # Design       : TSC
 # Build        : Mistral Vibe
 # ---------------------------------------------------------------------
-"""Offscreen tests TSK33 (session 10): the "Journeys" view hosts the same
-filters side panel as "Relationships" (Journey + Agent combos, mirrors of the
-Display menu - choosing a journey activates it, TSK30 4.1) but WITHOUT the
-block list; both panels stay in sync on filter changes and on journey/agent
-CRUD.
+"""Offscreen tests TSK33 (session 10, revised TSK54 rework): the "Journeys"
+and "Preview" views host the same filters side panel (Journey + Agent combos,
+mirrors of the Display menu - choosing a journey activates it, TSK30 4.1);
+both panels stay in sync on filter changes and on journey/agent CRUD.
 """
 
 import pytest
@@ -82,29 +81,24 @@ def combo_datas(combo):
     return [combo.itemData(i) for i in range(combo.count())]
 
 
-def test_journeys_page_hosts_filters_panel_without_block_list(qapp):
-    """TSK33: the "Journeys" page has a SidePanelSplitter with a
-    FiltersSidePanel (show_block_list=False -> no block list, the area below
-    the filters stays empty); "Relationships" keeps its block list."""
+def test_map_pages_host_filters_panel(qapp):
+    """TSK33 (revised TSK54 rework): the "Journeys" and "Preview" pages each
+    have a SidePanelSplitter with a FiltersSidePanel."""
     mw = make_main_window()
     try:
         assert isinstance(mw.journeys_splitter, SidePanelSplitter)
         assert isinstance(mw.journeys_panel, FiltersSidePanel)
-        assert mw.journeys_panel.show_block_list is False
-        assert mw.journeys_panel.block_list is None
         assert mw.journeys_workspace.parentWidget() is mw.journeys_splitter
         assert mw.journeys_panel.parentWidget() is mw.journeys_splitter
-        # the "Relationships" panel keeps its block list
-        rel_panel = mw.relationships_workspace.panel
-        assert isinstance(rel_panel, FiltersSidePanel)
-        assert rel_panel.show_block_list is True
-        assert rel_panel.block_list is not None
+        assert isinstance(mw.preview_splitter, SidePanelSplitter)
+        assert isinstance(mw.preview_panel, FiltersSidePanel)
+        assert mw.preview_panel.parentWidget() is mw.preview_splitter
     finally:
         close_main_window(mw)
 
 
 def test_panel_slot_keeps_its_width_on_resize(qapp):
-    """TSK33 + TSK35: both map views get the side panel at side_panel_width_px
+    """TSK33 + TSK35: the map views get the side panel at side_panel_width_px
     (set via set_panel_width at init); on resize the slot keeps its width (the
     view absorbs the extra space) - no exposed splitter strip on the right."""
     mw = make_main_window()
@@ -121,12 +115,12 @@ def test_panel_slot_keeps_its_width_on_resize(qapp):
         panel = mw.journeys_panel
         assert panel.width() == PANEL_WIDTH_PX
         assert panel.x() + panel.width() == sp.width()
-        mw._on_tab_changed("Relationships")
+        mw._on_tab_changed("Preview")
         qapp.processEvents()
-        rel_sp = mw.relationships_workspace.splitter
-        rel_sp.set_panel_width(PANEL_WIDTH_PX)
+        pv_sp = mw.preview_splitter
+        pv_sp.set_panel_width(PANEL_WIDTH_PX)
         qapp.processEvents()
-        assert rel_sp.sizes()[-1] == PANEL_WIDTH_PX
+        assert pv_sp.sizes()[-1] == PANEL_WIDTH_PX
         mw.hide()
     finally:
         close_main_window(mw)
@@ -146,7 +140,7 @@ def test_journeys_panel_journey_combo_activates_journey_and_syncs_panels(qapp, m
         assert nm.get_active_journey() is j2
         assert mw.journey_filter_active is True
         assert mw.journeys_panel.journey_combo.currentData() == j2.id
-        assert mw.relationships_workspace.journey_combo.currentData() == j2.id
+        assert mw.preview_panel.journey_combo.currentData() == j2.id
         mw.journeys_panel.journey_combo.setCurrentIndex(0)  # back to "All journeys"
         assert mw.journey_filter_active is False
         assert nm.get_active_journey() is j2  # the active journey is unchanged
@@ -165,15 +159,15 @@ def test_display_menu_filter_updates_both_panels(qapp, monkeypatch):
         j2 = nm.journey[-1]
         mw._activate_journey(j2)  # Display > Journey path
         assert mw.journeys_panel.journey_combo.currentData() == j2.id
-        assert mw.relationships_workspace.journey_combo.currentData() == j2.id
+        assert mw.preview_panel.journey_combo.currentData() == j2.id
         agent = mw.create_agent_usecase.execute(lb="Zoo")
         mw._set_agent_filter(agent.id)  # Display > Agent path
         assert mw.journeys_workspace.agent_filter_agent_id == agent.id
         assert mw.journeys_panel.agent_combo.currentData() == agent.id
-        assert mw.relationships_workspace.agent_combo.currentData() == agent.id
+        assert mw.preview_panel.agent_combo.currentData() == agent.id
         mw._set_agent_filter(None)
         assert mw.journeys_panel.agent_combo.currentData() is None
-        assert mw.relationships_workspace.agent_combo.currentData() is None
+        assert mw.preview_panel.agent_combo.currentData() is None
     finally:
         close_main_window(mw)
 
@@ -187,7 +181,7 @@ def test_journey_crud_resyncs_both_panels(qapp, monkeypatch):
         mw._new_journey()
         assert mw.journeys_panel.journey_combo.count() == n0 + 1
         assert combo_datas(mw.journeys_panel.journey_combo) == \
-            combo_datas(mw.relationships_workspace.journey_combo)
+            combo_datas(mw.preview_panel.journey_combo)
     finally:
         close_main_window(mw)
 
@@ -223,13 +217,13 @@ def test_agent_crud_resyncs_both_panels(qapp, monkeypatch):
         project = mw.project_service.current_project
         new_agent = next(a for a in project.agent if a.lb == "NewGuy")
         assert mw.journeys_panel.agent_combo.count() == n0 + 1
-        assert mw.relationships_workspace.agent_combo.count() == n0 + 1
+        assert mw.preview_panel.agent_combo.count() == n0 + 1
         assert new_agent.id in combo_datas(mw.journeys_panel.agent_combo)
         assert combo_datas(mw.journeys_panel.agent_combo) == \
-            combo_datas(mw.relationships_workspace.agent_combo)
+            combo_datas(mw.preview_panel.agent_combo)
         mw._delete_agent(agent=new_agent)  # FN031/RG033, confirmation mocked
         assert mw.journeys_panel.agent_combo.count() == n0
-        assert mw.relationships_workspace.agent_combo.count() == n0
+        assert mw.preview_panel.agent_combo.count() == n0
     finally:
         close_main_window(mw)
 
@@ -273,7 +267,7 @@ def test_panel_resizable_width_synced_between_views_not_persisted(qapp):
         mw._on_tab_changed("Journeys")
         qapp.processEvents()
         sp_j = mw.journeys_splitter
-        sp_r = mw.relationships_workspace.splitter
+        sp_p = mw.preview_splitter
         received = []
         sp_j.panel_width_changed.connect(lambda w: received.append(w))
         sp_j.set_panel_width(320)
@@ -282,13 +276,13 @@ def test_panel_resizable_width_synced_between_views_not_persisted(qapp):
         assert 320 in received
         # NOT persisted at app level anymore (session 11)
         assert get_user_state("side_panel_width_px") is None
-        # synced to the "Relationships" view splitter (hidden: size clamped to
+        # synced to the "Preview" view splitter (hidden: size clamped to
         # the splitter width, but the expanded width is synced...)
-        assert sp_r._expanded_width == 320
+        assert sp_p._expanded_width == 320
         # ...and applied when that view becomes visible
-        mw._on_tab_changed("Relationships")
+        mw._on_tab_changed("Preview")
         qapp.processEvents()
-        assert sp_r.sizes()[-1] == 320
+        assert sp_p.sizes()[-1] == 320
         # minimum width respected
         mw._on_tab_changed("Journeys")
         qapp.processEvents()
@@ -314,7 +308,7 @@ def test_panel_width_standard_on_project_open_ignoring_stale_user_state(qapp):
         qapp.processEvents()
         assert mw.journeys_splitter.sizes()[-1] == PANEL_WIDTH_PX
         assert mw.journeys_panel.width() == PANEL_WIDTH_PX
-        assert mw.relationships_workspace.splitter._expanded_width == PANEL_WIDTH_PX
+        assert mw.preview_splitter._expanded_width == PANEL_WIDTH_PX
         mw.hide()
     finally:
         close_main_window(mw)

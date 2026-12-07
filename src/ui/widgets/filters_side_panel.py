@@ -8,11 +8,9 @@
 # ---------------------------------------------------------------------
 """Filters side panel shared by the map views (TSK33, session 10).
 
-The "Relationships" view hosts FiltersSidePanel(show_block_list=True): the
-"Journey Filter" + "Agent Filter" zones (TSK40, session 12), a separator,
-then the "Block Sequence" list used to follow the relationships (RG069).
-The "Journeys" view hosts the SAME panel with show_block_list=False: the two
-filter zones only, the area below the filters stays empty.
+The map views ("Journeys", "Relationships", "Preview") all host the SAME
+panel: the "Journey Filter" + "Agent Filter" zones only (TSK40, session 12
+labels); the area below the filters stays empty.
 
 The panel NEVER writes the business model (RG058): the combos emit
 journey_filter_requested / agent_filter_requested and the MainWindow applies
@@ -23,30 +21,22 @@ set_journey_filter_active / set_agent_filter, so the combos always mirror
 the Display menu and the other view's panel.
 """
 import logging
-from typing import List, Optional
+from typing import Optional
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QSplitter, QSplitterHandle, QComboBox, QListWidget,
-    QListWidgetItem, QFrame, QLabel,
+    QWidget, QVBoxLayout, QSplitter, QSplitterHandle, QComboBox, QLabel,
 )
 from PySide6.QtCore import Qt, Signal, QPointF
 from PySide6.QtGui import QPainter, QPen, QColor
 
 from core.models.data_model import NarrativeMap, Project
-from core.services.journey_filter_service import JourneyFilterService
-from core.services.journey_service import JourneyService
-from core.services.agent_filter_service import AgentFilterService
-from core.services.relationship_service import RelationshipService
 from config.config_loader import get as _get_config
 from ui.utils import theme
 
-# TSK33: shared width of the side panels (fallback on the historical
-# relationships_view_panel_width_px key)
-PANEL_WIDTH_PX = int(_get_config("side_panel_width_px",
-                                 _get_config("relationships_view_panel_width_px", 260)))
+# shared width of the side panels
+PANEL_WIDTH_PX = int(_get_config("side_panel_width_px", 260))
 # TSK35: minimum width of the resizable side panel
 PANEL_MIN_WIDTH_PX = int(_get_config("side_panel_min_width_px", 180))
-SEPARATOR_HEIGHT_PX = int(_get_config("relationships_view_separator_height_px", 2))
 _ALL_JOURNEYS_LABEL = _get_config("journey_list_all_label", "All journeys")
 _ALL_AGENTS_LABEL = _get_config("agent_list_all_label", "All agents")
 
@@ -55,34 +45,26 @@ logger = logging.getLogger(__name__)
 
 class FiltersSidePanel(QWidget):
     """Side panel of a map view: "Journey Filter" + "Agent Filter" combos
-    (TSK40 session 12 labels; mirrors of the Display menu), then - only when
-    show_block_list=True ("Relationships" view) - a separator and the
-    "Block Sequence" list (RG069)."""
+    (TSK40 session 12 labels; mirrors of the Display menu)."""
 
     journey_filter_requested = Signal(object)   # journey id or None (All journeys); mirror of Display > Journey (TSK30 4.1)
     agent_filter_requested = Signal(object)     # agent id or None
-    anchor_block_selected = Signal(int)         # block id (block list, "Relationships" view only)
 
     def __init__(self, project: Optional[Project] = None,
-                 narrative_map: Optional[NarrativeMap] = None,
-                 show_block_list: bool = True, parent=None):
+                 narrative_map: Optional[NarrativeMap] = None, parent=None):
         super().__init__(parent)
         self._project = project
         self._narrative_map = narrative_map
-        self.show_block_list = show_block_list
         self.journey_filter_active = False        # pushed by MainWindow (RG047: off by default)
         self.agent_filter_agent_id: Optional[int] = None
-        self._block_ids: List[int] = []
-        self._anchor_block_id: Optional[int] = None
         self._updating_combos = False
-        self._updating_blocks = False
         self._build_ui()
 
     def _build_ui(self):
         # TSK35: resizable panel - minimum width only; the width itself is
         # driven by the splitter (SidePanelSplitter) and persisted at app level
         self.setMinimumWidth(PANEL_MIN_WIDTH_PX)
-        # TSK31 (3.2): dark-themed panel content (labels, combos, list, scrollbars)
+        # TSK31 (3.2): dark-themed panel content (labels, combos)
         self.setStyleSheet(theme.SIDE_PANEL_STYLESHEET)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("Journey Filter"))  # TSK40 (session 12): renamed
@@ -93,59 +75,19 @@ class FiltersSidePanel(QWidget):
         self.agent_combo = QComboBox()
         self.agent_combo.currentIndexChanged.connect(self._on_agent_combo)
         layout.addWidget(self.agent_combo)
-        self.block_list: Optional[QListWidget] = None
-        if self.show_block_list:
-            # TSK30 (3.8) + TSK31 (3.1): separator between the filter zone and the block list
-            separator = QFrame()
-            separator.setFixedHeight(SEPARATOR_HEIGHT_PX)
-            separator.setStyleSheet(f"background-color: {theme.GRID_MAJOR_COLOR}; border: none;")
-            layout.addWidget(separator)
-            layout.addWidget(QLabel("Block Sequence"))  # TSK40 (session 12): renamed
-            self.block_list = QListWidget()
-            self.block_list.currentRowChanged.connect(self._on_block_selected)
-            # TSK31 (3.2): the block list scrollbar is always visible, styled like
-            # the "Journeys" view scrollbars - and only in the list zone
-            self.block_list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
-            self.block_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-            layout.addWidget(self.block_list, stretch=1)
-        else:
-            # TSK33: map views without the relationship block list ("Journeys"):
-            # the area below the filters stays empty
-            layout.addStretch(1)
+        layout.addStretch(1)
 
     # ------------------------------------------------------------------
     # Data / refresh
     # ------------------------------------------------------------------
     def set_data(self, project: Project, narrative_map: NarrativeMap):
-        """Set the project/map data, then rebuild the filter combos and the block list."""
+        """Set the project/map data."""
         self._project = project
         self._narrative_map = narrative_map
 
     def refresh(self):
-        """Rebuild the combos and the block list from the model; keeps the
-        current filters and anchor block."""
+        """Rebuild the combos from the model; keeps the current filters."""
         self.rebuild_filter_combos()
-        self.rebuild_block_list()
-
-    @property
-    def block_ids(self) -> List[int]:
-        """Return the ids of the blocks currently listed in the block sequence (property)."""
-        return self._block_ids
-
-    def get_anchor_block_id(self) -> Optional[int]:
-        """Return the anchor block id selected in the block list, or None (property-style accessor)."""
-        return self._anchor_block_id
-
-    def set_anchor_block(self, block_id: int):
-        """Select the given block in the list (programmatic; no signal)."""
-        if block_id in self._block_ids:
-            self._anchor_block_id = block_id
-            self._sync_block_list_selection()
-
-    def set_anchor_block_silent(self, block_id: Optional[int]):
-        """Set the anchor block without emitting signals (workspace sync; public since TSK50)."""
-        self._anchor_block_id = block_id
-        self._sync_block_list_selection()
 
     # ------------------------------------------------------------------
     # Filters (pushed by MainWindow; the panel zones only request changes)
@@ -154,13 +96,11 @@ class FiltersSidePanel(QWidget):
         """Set the journey filter state (RG047)."""
         self.journey_filter_active = active
         self.rebuild_filter_combos()
-        self.rebuild_block_list()
 
     def set_agent_filter(self, agent_id: Optional[int]):
         """Set the agent filter: an agent id, or None for "All agents"."""
         self.agent_filter_agent_id = agent_id
         self.rebuild_filter_combos()
-        self.rebuild_block_list()
 
     def rebuild_filter_combos(self):
         """Rebuild the journey/agent filter combos from the current project and map."""
@@ -197,63 +137,6 @@ class FiltersSidePanel(QWidget):
         if self._updating_combos:
             return
         self.agent_filter_requested.emit(self.agent_combo.itemData(index))
-
-    # ------------------------------------------------------------------
-    # Block list (RG069: min rank across all journeys, ties by id, restricted
-    # to the blocks visible under the active filters - RG064)
-    # ------------------------------------------------------------------
-    def rebuild_block_list(self):
-        """Rebuild the block sequence list according to the active filters (TSK40 rule)."""
-        if self.block_list is None:  # TSK33: no block list in the "Journeys" view
-            self._block_ids = []
-            return
-        self._updating_blocks = True
-        try:
-            nm = self._narrative_map
-            visible = set(RelationshipService.ordered_anchor_block_ids(nm))
-            if self.journey_filter_active:
-                active = nm.get_active_journey()
-                visible &= JourneyFilterService.visible_block_ids(nm, active.id if active else None)
-            if self.agent_filter_agent_id is not None:
-                visible &= AgentFilterService.visible_block_ids(nm, self.agent_filter_agent_id)
-            blocks = {b.id: b for b in nm.block}
-            self._block_ids = [bid for bid in RelationshipService.ordered_anchor_block_ids(nm)
-                               if bid in visible]
-            self.block_list.clear()
-            journeys = {j.id: j for j in nm.journey}
-            for bid in self._block_ids:
-                b = blocks[bid]
-                if self.journey_filter_active:
-                    # TSK40 (session 12, revised 2.4 - was TSK39): a specific
-                    # journey filtered -> the block TYPE in parentheses
-                    label = f"{b.lb} ({b.typ})"
-                else:
-                    # "All journeys": the journey(s) the block is attached to in
-                    # parentheses, instead of the block type (TSK40, session 12)
-                    journey_ids = JourneyService.attachment_journey_ids(nm, bid)
-                    label = f"{b.lb} ({', '.join(journeys[jid].lb for jid in journey_ids if jid in journeys)})"
-                item = QListWidgetItem(label)
-                item.setData(Qt.UserRole, bid)
-                self.block_list.addItem(item)
-        finally:
-            self._updating_blocks = False
-        self._sync_block_list_selection()
-
-    def _sync_block_list_selection(self):
-        if self.block_list is None:
-            return
-        if self._anchor_block_id in self._block_ids:
-            row = self._block_ids.index(self._anchor_block_id)
-            self.block_list.blockSignals(True)
-            self.block_list.setCurrentRow(row)
-            self.block_list.blockSignals(False)
-
-    def _on_block_selected(self, row):
-        if self.block_list is None or self._updating_blocks or not (0 <= row < len(self._block_ids)):
-            return
-        bid = self._block_ids[row]
-        self._anchor_block_id = bid
-        self.anchor_block_selected.emit(bid)
 
 
 class SidePanelHandle(QSplitterHandle):

@@ -15,7 +15,7 @@ from core.services.project_service import ProjectService
 class DuplicateAgentUseCase:
     """FN031: duplicate an agent - new project-unique ID, distinct label
     ("{lb} (copy)" by default), editable attributes inherited. The
-    participations and relationships of the source are NOT copied (same
+    participations and StateAgent links of the source are NOT copied (same
     principle as block duplication). Adapted from planoscript's
     duplicate_agent_usecase."""
 

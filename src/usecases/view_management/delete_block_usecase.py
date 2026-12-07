@@ -15,7 +15,7 @@ from core.services.journey_sequence_service import JourneySequenceService
 
 class DeleteBlockUseCase:
     """FN018: delete a block. The deletion cascades to its transitions,
-    participations, anchored relationships and journey attachments (RG023);
+    participations, anchored relationship states and journey attachments (RG023/RG076);
     the removed elements are returned for the information message. The Start
     block can never be deleted (RG025)."""
 
@@ -23,7 +23,7 @@ class DeleteBlockUseCase:
         self.project_service = project_service
 
     def execute(self, block_id: int) -> Optional[Dict[str, list]]:
-        """Delete the block with its cascade (transitions, participations, relationships); return True."""
+        """Delete the block with its cascade (transitions, participations, relationship states); return True."""
         narrative_map = self.project_service.current_project.narrative_maps[0]  # MVP: single map
         block = TransitionService.get_block(narrative_map, block_id)
         if block is None:

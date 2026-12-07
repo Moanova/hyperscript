@@ -1,24 +1,25 @@
 # ---------------------------------------------------------------------
 # Application  : Hyperscript
 # Script       : test_relationship_usecases.py
-# Version      : 1
-# Date         : 2026-11-19
+# Version      : 2
+# Date         : 2026-12-07
 # Design       : TSC
 # Build        : Mistral Vibe
 # ---------------------------------------------------------------------
-"""Unit tests for the relationship_management use cases (TSK20): FN034
-(create / edit / delete a typed relationship anchored to a block) and RG035
-(unique (block, agent pair), two distinct agents, type from the config list
-FN037, canonical sorted pair TSK25)."""
+"""Unit tests for the relationship_management use cases (TSK54 rework): FN034
+(create / edit / delete a relationship state) - typed from the config list
+(FN037), anchored to exactly one block (RG071), participating agents as
+StateAgent links unique per (state, agent), RG076 cascades on delete."""
 
 import pytest
 
+from core.models.data_model import State_transition
 from core.services.project_service import ProjectService
 from usecases.project_management import CreateProjectUseCase
 from usecases.agent_management import CreateAgentUseCase
 from usecases.view_management import CreateBlockUseCase
 from usecases.relationship_management import (
-    CreateRelationshipUseCase, UpdateRelationshipUseCase, DeleteRelationshipUseCase,
+    CreateRelationshipStateUseCase, UpdateRelationshipStateUseCase, DeleteRelationshipStateUseCase,
 )
 
 
@@ -32,44 +33,29 @@ def make_agents(service, n=2):
     return [CreateAgentUseCase(service).execute(lb=f"Agent {i + 1}") for i in range(n)]
 
 
-def test_fn034_create_relationship():
+def test_fn034_create_state_with_agents():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
     a1, a2 = make_agents(service)
     start = nm.block[0]
-    # pair given in reverse order on purpose: stored canonically sorted (TSK25)
-    rel = CreateRelationshipUseCase(service).execute(a2.id, a1.id, "rival", start.id,
-                                                      note="n", content="c")
-    assert rel is not None
-    assert (rel.agent_1_id, rel.agent_2_id) == (a1.id, a2.id)
-    assert rel.block_id == start.id and rel.typ == "rival"
-    assert rel.note == "n" and rel.content == "c"
-    assert rel in nm.relationship
+    state = CreateRelationshipStateUseCase(service).execute(
+        "begin", "initial", start.id, [a1.id, a2.id], note="n", content="c")
+    assert state is not None
+    assert state.typ == "initial" and state.anchor_block_id == start.id
+    assert state.lb == "begin" and state.note == "n" and state.content == "c"
+    assert state in nm.relationship_state
+    assert sorted(sa.agent_id for sa in nm.state_agent if sa.state_id == state.id) == sorted([a1.id, a2.id])
     assert service.is_modified is True
 
 
-def test_rg035_duplicate_block_pair_refused():
-    service = make_service()
-    nm = service.current_project.narrative_maps[0]
-    a1, a2 = make_agents(service)
-    start = nm.block[0]
-    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
-    rel = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "friend", start.id)
-    assert rel is not None
-    # same (block, pair), another type -> refused (RG035 unique block-pair link)
-    assert CreateRelationshipUseCase(service).execute(a2.id, a1.id, "enemy", start.id) is None
-    # same pair on another block -> allowed
-    rel2 = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "enemy", s1.id)
-    assert rel2 is not None
-    assert len(nm.relationship) == 2
-
-
-def test_rg035_self_pair_refused():
+def test_fn034_create_duplicate_agent_link_ignored():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
     (a1,) = make_agents(service, n=1)
-    with pytest.raises(ValueError):  # no self-relationship (RG035)
-        CreateRelationshipUseCase(service).execute(a1.id, a1.id, "friend", nm.block[0].id)
+    state = CreateRelationshipStateUseCase(service).execute(
+        "s", "evolution", nm.block[0].id, [a1.id, a1.id])
+    # RG071: unique (state, agent) pair - the duplicate id yields a single link
+    assert len([sa for sa in nm.state_agent if sa.state_id == state.id]) == 1
 
 
 def test_fn037_invalid_type_refused():
@@ -77,7 +63,7 @@ def test_fn037_invalid_type_refused():
     nm = service.current_project.narrative_maps[0]
     a1, a2 = make_agents(service)
     with pytest.raises(ValueError):
-        CreateRelationshipUseCase(service).execute(a1.id, a2.id, "unknown", nm.block[0].id)
+        CreateRelationshipStateUseCase(service).execute("s", "friend", nm.block[0].id, [a1.id, a2.id])
 
 
 def test_create_unknown_agent_or_block_refused():
@@ -85,53 +71,51 @@ def test_create_unknown_agent_or_block_refused():
     nm = service.current_project.narrative_maps[0]
     a1, a2 = make_agents(service)
     with pytest.raises(ValueError):
-        CreateRelationshipUseCase(service).execute(999, a2.id, "friend", nm.block[0].id)
+        CreateRelationshipStateUseCase(service).execute("s", "evolution", nm.block[0].id, [999, a2.id])
     with pytest.raises(ValueError):
-        CreateRelationshipUseCase(service).execute(a1.id, a2.id, "friend", 999)
+        CreateRelationshipStateUseCase(service).execute("s", "evolution", 999, [a1.id, a2.id])
 
 
-def test_fn034_update_type_anchor_note_content():
+def test_create_without_project_returns_none():
+    service = ProjectService()
+    assert CreateRelationshipStateUseCase(service).execute("s", "evolution", 1, []) is None
+
+
+def test_fn034_update_state():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
-    a1, a2 = make_agents(service)
+    a1, a2, a3 = make_agents(service, n=3)
     start = nm.block[0]
     s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
-    rel = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "friend", start.id)
-    result = UpdateRelationshipUseCase(service).execute(
-        rel, typ="ally", block_id=s1.id, note="", content="new content")
-    assert result is rel
-    assert rel.typ == "ally" and rel.block_id == s1.id
-    assert rel.note is None and rel.content == "new content"  # "" clears the note
-    assert rel.modification_date_time is not None
+    state = CreateRelationshipStateUseCase(service).execute(
+        "old", "evolution", start.id, [a1.id])
+    result = UpdateRelationshipStateUseCase(service).execute(
+        state, lb="new", typ="pivot", anchor_block_id=s1.id, agent_ids=[a2.id, a3.id],
+        note="", content="new content")
+    assert result is state
+    assert state.lb == "new" and state.typ == "pivot" and state.anchor_block_id == s1.id
+    assert state.note is None and state.content == "new content"  # "" clears the note
+    assert state.modification_date_time is not None
+    assert sorted(sa.agent_id for sa in nm.state_agent if sa.state_id == state.id) == sorted([a2.id, a3.id])
     assert service.is_modified is True
     with pytest.raises(ValueError):  # invalid type (FN037)
-        UpdateRelationshipUseCase(service).execute(rel, typ="unknown")
+        UpdateRelationshipStateUseCase(service).execute(state, typ="unknown")
+    with pytest.raises(ValueError):  # unknown anchor block
+        UpdateRelationshipStateUseCase(service).execute(state, anchor_block_id=999)
 
 
-def test_rg035_update_anchor_collision_refused():
+def test_fn034_delete_state_cascades():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
-    a1, a2 = make_agents(service)
+    a1 = make_agents(service, n=1)[0]
     start = nm.block[0]
-    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
-    rel1 = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "friend", start.id)
-    rel2 = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "enemy", s1.id)
-    # moving rel2 to start collides with rel1 (same block+pair) -> refused, unchanged
-    assert UpdateRelationshipUseCase(service).execute(rel2, block_id=start.id) is None
-    assert rel2.block_id == s1.id
-    # moving rel1 to s1 also refused; moving to an unused block is fine
-    assert UpdateRelationshipUseCase(service).execute(rel1, block_id=s1.id) is None
-    s2 = CreateBlockUseCase(service).execute("Scene", lb="S2")
-    assert UpdateRelationshipUseCase(service).execute(rel1, block_id=s2.id) is rel1
-    assert rel1.block_id == s2.id
-
-
-def test_fn034_delete_relationship():
-    service = make_service()
-    nm = service.current_project.narrative_maps[0]
-    a1, a2 = make_agents(service)
-    rel = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "friend", nm.block[0].id)
-    assert DeleteRelationshipUseCase(service).execute(rel.id) is True
-    assert nm.relationship == []
+    st1 = CreateRelationshipStateUseCase(service).execute("s1", "initial", start.id, [a1.id])
+    st2 = CreateRelationshipStateUseCase(service).execute("s2", "final", start.id, [a1.id])
+    nm.state_transition.append(State_transition(
+        id=nm.get_next_id('state_transition'), from_state_id=st1.id, to_state_id=st2.id))
+    assert DeleteRelationshipStateUseCase(service).execute(st1.id) is True
+    assert nm.relationship_state == [st2]      # RG076: only st1 removed
+    assert nm.state_transition == []           # its transition cascaded
+    assert [sa.state_id for sa in nm.state_agent] == [st2.id]  # its links cascaded
     assert service.is_modified is True
-    assert DeleteRelationshipUseCase(service).execute(rel.id) is False  # already gone
+    assert DeleteRelationshipStateUseCase(service).execute(st1.id) is False  # already gone

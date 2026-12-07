@@ -13,10 +13,11 @@ RG048/FN029: the journey filter shows either all journeys or a single one,
 in the narrative-map views only (not in the Agents view). With the filter
 active, only the blocks of the active journey,
 the transitions whose two blocks belong to it, and the participations /
-relationships whose anchor block belongs to it stay fully visible; the other
-elements are dimmed (opacity from config.json) and non-interactive.
-RG041: membership is derived - a transition belongs to a journey iff both its
-endpoints do; a participation or relationship iff its anchor block does.
+relationship states whose anchor block belongs to it stay fully visible;
+the other elements are dimmed (opacity from config.json) and non-interactive.
+RG041/RG075: membership is derived - a transition belongs to a journey iff
+both its endpoints do; a participation or relationship state iff its anchor
+block does; a state transition iff the anchor blocks of both its states do.
 The filter is disabled by default when a project is opened, is not persisted
 between sessions and does not mark the map as modified (RG047).
 """
@@ -56,7 +57,16 @@ class JourneyFilterService:
         return {p.id for p in narrative_map.participation if p.block_id in vis}
 
     @staticmethod
-    def visible_relationship_ids(narrative_map: NarrativeMap, journey_id: Optional[int] = None) -> Set[int]:
-        """RG041: a relationship is visible iff its anchor block is."""
+    def visible_relationship_state_ids(narrative_map: NarrativeMap, journey_id: Optional[int] = None) -> Set[int]:
+        """RG075: a relationship state is visible iff its anchor block is."""
         vis = JourneyFilterService.visible_block_ids(narrative_map, journey_id)
-        return {r.id for r in narrative_map.relationship if r.block_id in vis}
+        return {s.id for s in narrative_map.relationship_state if s.anchor_block_id in vis}
+
+    @staticmethod
+    def visible_state_transition_ids(narrative_map: NarrativeMap, journey_id: Optional[int] = None) -> Set[int]:
+        """RG075: a state transition is visible iff the anchor blocks of both
+        its states are."""
+        vis = JourneyFilterService.visible_block_ids(narrative_map, journey_id)
+        anchor = {s.id: s.anchor_block_id for s in narrative_map.relationship_state}
+        return {t.id for t in narrative_map.state_transition
+                if anchor.get(t.from_state_id) in vis and anchor.get(t.to_state_id) in vis}

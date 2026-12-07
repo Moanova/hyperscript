@@ -5,13 +5,10 @@
 # Design       : TSC
 # Build        : Mistral Vibe
 # ---------------------------------------------------------------------
-"""Offscreen tests for TSK40 (session 12 TSC corrections).
-
-Side panel: section labels renamed - "Journey" -> "Journey Filter",
-"Agent" -> "Agent Filter", "Blocks" -> "Block Sequence" (Relationships view;
-filter zones only in Journeys/Preview). Block list label rule 2.4 inverted:
-"All journeys" -> lb (journeys...), a specific journey filtered -> lb (typ).
-"""
+"""Offscreen tests for TSK40 (session 12 TSC corrections, revised TSK54
+rework): side panel section labels renamed - "Journey" -> "Journey Filter",
+"Agent" -> "Agent Filter" (the "Block Sequence" list of the old matrix view
+is gone with the TSK54 rework)."""
 
 import pytest
 
@@ -60,20 +57,13 @@ def _label_texts(panel):
 def test_tsk40_panel_section_labels_renamed(qapp):
     mw = make_main_window()
     try:
-        # vue "Relationships" : les 3 zones avec les nouveaux libellés
-        rel_texts = _label_texts(mw.relationships_workspace.panel)
-        assert "Journey Filter" in rel_texts
-        assert "Agent Filter" in rel_texts
-        assert "Block Sequence" in rel_texts
-        assert "Journey" not in rel_texts
-        assert "Agent" not in rel_texts
-        assert "Blocks" not in rel_texts
-        # vues "Journeys" et "Preview" : zones filtres renommées, pas de liste
         for panel in (mw.journeys_panel, mw.preview_panel):
             texts = _label_texts(panel)
             assert "Journey Filter" in texts
             assert "Agent Filter" in texts
-            assert "Block Sequence" not in texts
+            assert "Journey" not in texts
+            assert "Agent" not in texts
+            assert "Block Sequence" not in texts  # block list removed (TSK54 rework)
     finally:
         close_main_window(mw)
 
@@ -81,25 +71,3 @@ def test_tsk40_panel_section_labels_renamed(qapp):
 # ---------------------------------------------------------------------
 # TSK40: règle 2.4 inversée - parcours sur "All journeys", type si filtré
 # ---------------------------------------------------------------------
-def test_tsk40_2_4_label_journeys_on_all_journeys_type_when_filtered(qapp):
-    mw = make_main_window()
-    try:
-        ws = mw.relationships_workspace
-        nm = mw._current_narrative_map()
-        start = next(b for b in nm.block if b.typ == "Start")
-        j = nm.get_active_journey()
-        ws.refresh()
-        # "All journeys" (filtre inactif) -> parcours entre parenthèses
-        labels = [ws.block_list.item(i).text() for i in range(ws.block_list.count())]
-        assert f"{start.lb} ({j.lb})" in labels
-        assert f"{start.lb} ({start.typ})" not in labels
-        # parcours précis filtré -> type entre parenthèses à la place
-        mw._set_journey_filter_active(True)
-        labels = [ws.block_list.item(i).text() for i in range(ws.block_list.count())]
-        assert f"{start.lb} ({start.typ})" in labels
-        assert f"{start.lb} ({j.lb})" not in labels
-        mw._set_journey_filter_active(False)
-        labels = [ws.block_list.item(i).text() for i in range(ws.block_list.count())]
-        assert f"{start.lb} ({j.lb})" in labels
-    finally:
-        close_main_window(mw)

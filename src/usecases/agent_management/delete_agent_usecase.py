@@ -14,7 +14,7 @@ from core.services.project_service import ProjectService
 
 class DeleteAgentUseCase:
     """FN031/RG033: delete an agent of the project. The deletion cascades to
-    all its participations and all its relationships (RG033); the removal
+    all its participations and all its StateAgent links (RG033/RG076); the removal
     counts are returned for the information message. The confirmation dialog
     is a UI responsibility: this use case executes without confirming.
     Adapted from planoscript's delete_agent_usecase."""

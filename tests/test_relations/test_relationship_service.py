@@ -1,26 +1,23 @@
 # ---------------------------------------------------------------------
 # Application  : Hyperscript
 # Script       : test_relationship_service.py
-# Version      : 1
-# Date         : 2026-11-19
+# Version      : 2
+# Date         : 2026-12-07
 # Design       : TSC
 # Build        : Mistral Vibe
 # ---------------------------------------------------------------------
-"""Unit tests for RelationshipService (TSK20): RG035 (binary, two distinct
-agents, non-directed, typed from the configuration list FN037, anchored to one
-block, unique (block, pair)), TSK25 canonical sorted pair, and the RG069
-anchor-block ordering (minimum rank across all journeys, ties by id)."""
+"""Unit tests for RelationshipService (TSK54 rework): FN037 state types from
+the configuration list, RG071 state anchored to a block, StateAgent links
+(unique (state, agent)), state transitions (RG073) and the RG076 cascades."""
 
 import pytest
 
-from core.models.data_model import Relationship
+from core.models.data_model import (NarrativeMap, Relationship_state, State_transition,
+                                    StateAgent)
 from core.services.project_service import ProjectService
-from core.services.journey_service import JourneyService
-from core.services.journey_sequence_service import JourneySequenceService
 from core.services.relationship_service import RelationshipService
 from usecases.project_management import CreateProjectUseCase
-from usecases.view_management import CreateBlockUseCase, CreateTransitionUseCase
-from usecases.journey_management import CreateJourneyUseCase
+from usecases.view_management import CreateBlockUseCase
 
 
 def make_service():
@@ -29,61 +26,99 @@ def make_service():
     return service
 
 
-def make_rel(narrative_map, block_id, agent_1_id, agent_2_id, typ="friend"):
-    rel = Relationship(id=narrative_map.get_next_id('relationship'), block_id=block_id,
-                       agent_1_id=agent_1_id, agent_2_id=agent_2_id, typ=typ)
-    narrative_map.relationship.append(rel)
-    return rel
+def make_state(narrative_map, anchor_block_id, typ="evolution", lb="S"):
+    state = Relationship_state(id=narrative_map.get_next_id('relationship_state'), lb=lb,
+                               typ=typ, anchor_block_id=anchor_block_id)
+    narrative_map.relationship_state.append(state)
+    return state
 
 
-def test_fn037_types_read_from_config():
-    types = RelationshipService.relationship_types()
-    assert types[0] == "Undefined"  # TSK28: untyped default type first (config.json)
-    assert "friend" in types and "enemy" in types
-    assert RelationshipService.validate_type("Undefined") is True
-    assert RelationshipService.validate_type("friend") is True
-    assert RelationshipService.validate_type("unknown") is False
+def test_fn037_state_types_read_from_config():
+    types = RelationshipService.state_types()
+    assert types == ["initial", "evolution", "pivot", "condition", "final"]  # config.json
+    assert RelationshipService.validate_state_type("initial") is True
+    assert RelationshipService.validate_state_type("final") is True
+    assert RelationshipService.validate_state_type("friend") is False  # old relationship types are gone
+    assert RelationshipService.validate_state_type("unknown") is False
 
 
-def test_rg035_canonical_pair_and_distinct_agents():
-    assert RelationshipService.canonical_pair(5, 2) == (2, 5)
-    assert RelationshipService.canonical_pair(2, 5) == (2, 5)
-    RelationshipService.check_pair(2, 5)  # distinct: no error
-    with pytest.raises(ValueError):  # no self-relationship (RG035)
-        RelationshipService.check_pair(3, 3)
+def test_model_state_type_validated():
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    with pytest.raises(ValueError):  # typ must be one of STATE_TYPES (RG071/FN037)
+        Relationship_state(id=1, lb="x", typ="friend", anchor_block_id=nm.block[0].id)
 
 
-def test_rg035_find_relationship_block_pair():
+def test_block_states_and_transitions():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
     start = nm.block[0]
-    other = CreateBlockUseCase(service).execute("Scene", lb="S1")
-    rel = make_rel(nm, start.id, 7, 3, "ally")
-    assert (rel.agent_1_id, rel.agent_2_id) == (3, 7)  # canonical sorted storage (TSK25)
-    # find works in both pair orders
-    assert RelationshipService.find_relationship(nm, start.id, 3, 7) is rel
-    assert RelationshipService.find_relationship(nm, start.id, 7, 3) is rel
-    # same pair on another block -> None; another pair on the same block -> None
-    assert RelationshipService.find_relationship(nm, other.id, 3, 7) is None
-    assert RelationshipService.find_relationship(nm, start.id, 3, 8) is None
-    # block/pair queries
-    assert RelationshipService.get_block_relationships(nm, start.id) == [rel]
-    assert RelationshipService.get_pair_relationships(nm, 7, 3) == [rel]
-    assert RelationshipService.get_pair_relationships(nm, 3, 8) == []
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    st1 = make_state(nm, start.id, "initial", "begin")
+    st2 = make_state(nm, s1.id, "final", "end")
+    st3 = make_state(nm, s1.id, "evolution", "mid")
+    tr = State_transition(id=nm.get_next_id('state_transition'),
+                          from_state_id=st1.id, to_state_id=st2.id)
+    nm.state_transition.append(tr)
+    assert RelationshipService.get_state(nm, st1.id) is st1
+    assert RelationshipService.get_state(nm, 999) is None
+    assert RelationshipService.get_block_states(nm, start.id) == [st1]
+    assert {s.id for s in RelationshipService.get_block_states(nm, s1.id)} == {st2.id, st3.id}
+    assert RelationshipService.state_transitions_from(nm, st1.id) == [tr]
+    assert RelationshipService.state_transitions_to(nm, st2.id) == [tr]
 
 
-def test_rg069_ordered_anchor_block_ids_min_rank_then_id():
+def test_state_agent_links_and_cascades():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
-    start = nm.block[0]  # Start, rank 0 in the default journey
-    j1 = nm.journey[0]
-    j2 = CreateJourneyUseCase(service).execute(lb="J2")  # RG068: Start auto-attached to J2
-    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")  # attached to j1 by default
-    s2 = CreateBlockUseCase(service).execute("Scene", lb="S2")
-    JourneyService.set_block_attachments(nm, s1.id, [j2.id])   # s1 only in j2
-    JourneyService.set_block_attachments(nm, s2.id, [j1.id, j2.id])
-    CreateTransitionUseCase(service).execute(start.id, s1.id)  # t1 -> j2: start(0) -> s1(1)
-    CreateTransitionUseCase(service).execute(start.id, s2.id)  # t2 -> j1: s2 rank 1 ; j2: s2 rank 2
-    JourneySequenceService.recompute_all(nm)  # RG044
-    # min ranks: start 0; s1 1 (j2); s2 min(1 in j1, 2 in j2) = 1 -> tie -> by id (s1 < s2)
-    assert RelationshipService.ordered_anchor_block_ids(nm) == [start.id, s1.id, s2.id]
+    start = nm.block[0]
+    st1 = make_state(nm, start.id, "initial")
+    st2 = make_state(nm, start.id, "final")
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st1.id, agent_id=1))
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st1.id, agent_id=2))
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st2.id, agent_id=1))
+    nm.state_transition.append(State_transition(id=nm.get_next_id('state_transition'),
+                                                from_state_id=st1.id, to_state_id=st2.id))
+    assert RelationshipService.get_state_agent_ids(nm, st1.id) == [1, 2]
+    assert {s.id for s in RelationshipService.get_agent_states(nm, 1)} == {st1.id, st2.id}
+    assert [s.id for s in RelationshipService.get_agent_states(nm, 2)] == [st1.id]
+    # RG076: deleting st1 cascades to its transition and its StateAgent links only
+    removed = RelationshipService.remove_state_cascade(nm, st1.id)
+    assert [s.id for s in removed['relationship_state']] == [st1.id]
+    assert len(removed['state_transition']) == 1
+    assert len(removed['state_agent']) == 2
+    assert nm.relationship_state == [st2]
+    assert nm.state_transition == []
+    assert [(sa.state_id, sa.agent_id) for sa in nm.state_agent] == [(st2.id, 1)]
+    # RG076/RG033: removing agent 1 removes its remaining link
+    removed_links = RelationshipService.remove_agent_state_links(nm, 1)
+    assert len(removed_links) == 1
+    assert nm.state_agent == []
+    # RG076: deleting the anchor block cascades to all its states (st2 and st3)
+    st3 = make_state(nm, start.id)
+    removed = RelationshipService.remove_block_states_cascade(nm, start.id)
+    assert {s.id for s in removed['relationship_state']} == {st2.id, st3.id}
+    assert nm.relationship_state == []
+
+
+def test_serialization_round_trip_and_legacy_key_ignored():
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    start = nm.block[0]
+    st = make_state(nm, start.id, "pivot", "P")
+    nm.state_agent.append(StateAgent(id=1, state_id=st.id, agent_id=3))
+    nm.state_transition.append(State_transition(id=1, from_state_id=st.id, to_state_id=st.id + 1))
+    data = nm.to_dict()
+    assert 'relationship' not in data  # the legacy key is gone
+    assert len(data['relationship_state']) == 1 and len(data['state_agent']) == 1
+    nm2 = NarrativeMap.from_dict(data)
+    assert nm2.relationship_state[0].typ == "pivot" and nm2.relationship_state[0].anchor_block_id == start.id
+    assert nm2.state_agent[0].agent_id == 3
+    assert nm2.state_transition[0].from_state_id == st.id
+    # legacy file holding a `relationship` list: the key is ignored, no migration
+    legacy = dict(data)
+    legacy['relationship'] = [{"id": 1, "block_id": start.id, "agent_1_id": 1,
+                               "agent_2_id": 2, "typ": "friend", "kind": "initial"}]
+    nm3 = NarrativeMap.from_dict(legacy)
+    assert nm3.relationship_state != [] and nm3.state_agent != []
+    assert not hasattr(nm3, 'relationship')

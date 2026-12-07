@@ -13,13 +13,13 @@ Covers:
   Condition->End allowed, Condition->Condition forbidden), one transition max
   per ordered pair, cycles allowed
 - RG023: deleting a block cascades to transitions, participations,
-  relationships and journey nodes
+  relationship states and journey nodes
 - RG041: deleting a transition removes no journey attachment
 """
 
 import pytest
 
-from core.models.data_model import Block, Participation, Relationship
+from core.models.data_model import Block, Participation, Relationship_state, State_transition, StateAgent
 from core.services.project_service import ProjectService
 from core.services.transition_service import TransitionService, ALLOWED_TARGET_TYPES
 from core.services.journey_service import JourneyService
@@ -135,19 +135,29 @@ def test_rg023_delete_block_cascade():
     t2 = TransitionService.create_transition(nm, s.id, e.id)
     agent_id = 1
     nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s.id, agent_id=agent_id))
-    nm.relationship.append(Relationship(id=nm.get_next_id('relationship'), block_id=s.id,
-                                        agent_1_id=agent_id, agent_2_id=2, typ="friend"))
-    removed = TransitionService.delete_block_cascade(nm, s.id)  # RG023
+    st = Relationship_state(id=nm.get_next_id('relationship_state'), lb="st", typ="evolution",
+                            anchor_block_id=s.id)
+    nm.relationship_state.append(st)
+    st2 = Relationship_state(id=nm.get_next_id('relationship_state'), lb="st2", typ="final",
+                             anchor_block_id=start.id)
+    nm.relationship_state.append(st2)
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st.id, agent_id=agent_id))
+    nm.state_transition.append(State_transition(id=nm.get_next_id('state_transition'),
+                                                from_state_id=st.id, to_state_id=st2.id))
+    removed = TransitionService.delete_block_cascade(nm, s.id)  # RG023/RG076
     assert removed is not None
     assert removed['block'][0].id == s.id
     assert {t.id for t in removed['transition']} == {t1.id, t2.id}
     assert len(removed['participation']) == 1
-    assert len(removed['relationship']) == 1
+    assert len(removed['relationship_state']) == 1      # the state anchored on s cascaded
+    assert len(removed['state_transition']) == 1        # its state transition cascaded
+    assert len(removed['state_agent']) == 1             # its StateAgent link cascaded
     assert len(removed['journey_node']) == 1
     assert all(b.id != s.id for b in nm.block)
     assert all(t.from_block_id != s.id and t.to_block_id != s.id for t in nm.transition)
     assert all(p.block_id != s.id for p in nm.participation)
-    assert all(r.block_id != s.id for r in nm.relationship)
+    assert nm.relationship_state == [st2]  # only the state anchored on s cascaded
+    assert nm.state_transition == [] and nm.state_agent == []
     assert all(jn.block_id != s.id for jn in nm.journey_node)
     assert TransitionService.delete_block_cascade(nm, 999) is None
 

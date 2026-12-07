@@ -27,7 +27,7 @@ from core.services.transition_service import TransitionService
 from core.services.journey_sequence_service import JourneySequenceService
 from usecases.project_management import CreateProjectUseCase
 from usecases.agent_management.create_agent_usecase import CreateAgentUseCase
-from usecases.relationship_management.create_relationship_usecase import CreateRelationshipUseCase
+from usecases.relationship_management.create_relationship_state_usecase import CreateRelationshipStateUseCase
 from usecases.file_management import ExportProjectUseCase
 
 
@@ -45,8 +45,8 @@ def _service_with_content():
     JourneySequenceService.recompute_all(nm)
     nm.participation.append(Participation(
         id=nm.get_next_id('participation'), agent_id=alice.id, block_id=s1.id))
-    CreateRelationshipUseCase(service).execute(alice.id, bob.id, "friend", s1.id,
-                                                note="rel note")
+    CreateRelationshipStateUseCase(service).execute("knows", "evolution", s1.id,
+                                                     [alice.id, bob.id], note="state note")
     return service, project, nm
 
 
@@ -78,9 +78,8 @@ def test_export_creates_folder_structure_with_links_and_content(tmp_path):
     assert "<h3" in journey_page and "S1 (Scene)" in journey_page
     assert "scene text" in journey_page
     assert "Participations: Alice" in journey_page          # TSK39 4.1 / TSK41
-    assert "Relationships: " in journey_page                # TSK39 4.2 / TSK41
-    assert "Alice — Bob : friend" in journey_page
-    assert 'title="rel note"' in journey_page               # note as browser tooltip
+    assert "evolution : knows (Alice, Bob)" in journey_page  # FN033 revised (inside the note tooltip span)
+    assert 'title="state note"' in journey_page             # note as browser tooltip
 
     agents_page = _read(os.path.join(folder, "agents.html"))
     assert "Alice (Character)" in agents_page and "Bob (Artefact)" in agents_page

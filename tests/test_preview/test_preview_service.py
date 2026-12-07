@@ -24,7 +24,7 @@ from core.services.journey_sequence_service import JourneySequenceService
 from core.services.preview_service import PreviewService
 from usecases.project_management import CreateProjectUseCase
 from usecases.agent_management.create_agent_usecase import CreateAgentUseCase
-from usecases.relationship_management.create_relationship_usecase import CreateRelationshipUseCase
+from usecases.relationship_management.create_relationship_state_usecase import CreateRelationshipStateUseCase
 
 
 def make_project():
@@ -114,20 +114,21 @@ def test_condition_block_renders_without_condition_fields():
 
 def test_participating_agents_rendered_under_block_content():
     # TSK39 (4.1): the agents participating in a block are listed under its
-    # content, above the anchored relationships (4.2)
+    # content, above the anchored relationship states (FN033 revised)
     service, project, nm = make_project()
     alice = CreateAgentUseCase(service).execute(lb="Alice", typ="Character")
     bob = CreateAgentUseCase(service).execute(lb="Bob", typ="Artefact")
     s1 = add_block(nm, "Scene", "S1", content="scene text")
     nm.participation.append(Participation(id=nm.get_next_id('participation'), agent_id=alice.id, block_id=s1.id))
     nm.participation.append(Participation(id=nm.get_next_id('participation'), agent_id=bob.id, block_id=s1.id))
-    r = CreateRelationshipUseCase(service).execute(alice.id, bob.id, "friend", s1.id)
-    assert r is not None
+    st = CreateRelationshipStateUseCase(service).execute(
+        "knows", "evolution", s1.id, [alice.id, bob.id])
+    assert st is not None
     html = PreviewService.build_preview_html(project, nm)
     i_content = html.index("scene text")
     i_agents = html.index("Participations: Alice, Bob")  # TSK41: label "Participations:"
-    i_rel = html.index("Relationships: Alice — Bob : friend")  # TSK41: prefix "Relationships:"
-    assert i_content < i_agents < i_rel  # content -> participations -> relations
+    i_rel = html.index("Relationships: ")  # FN033 revised prefix; state line follows
+    assert i_content < i_agents < i_rel  # content -> participations -> relationship states
 
 
 def test_agent_type_in_parentheses_after_label():
@@ -141,7 +142,7 @@ def test_agent_type_in_parentheses_after_label():
     assert '<h3 id="agent-' in html and ">Key (Artefact)</h3>" in html
 
 
-def test_relationships_rendered_under_their_anchor_block():
+def test_relationship_states_rendered_under_their_anchor_block():
     service, project, nm = make_project()
     start = start_block(nm)
     s1 = add_block(nm, "Scene", "S1")
@@ -153,15 +154,15 @@ def test_relationships_rendered_under_their_anchor_block():
     a2 = CreateAgentUseCase(service).execute(lb="Bob")
     nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s1.id, agent_id=a1.id))
     nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s1.id, agent_id=a2.id))
-    r = CreateRelationshipUseCase(service).execute(a1.id, a2.id, "ally", s1.id,
-                                                   note="rel note", content="rel content")
+    st = CreateRelationshipStateUseCase(service).execute(
+        "allied", "evolution", s1.id, [a1.id, a2.id], note="state note", content="state content")
     html = PreviewService.build_preview_html(project, nm)
     i_s1 = html.index(f'id="block-{s1.id}"')
     i_s2 = html.index(f'id="block-{s2.id}"')
     seg = html[i_s1:i_s2]  # the anchor block's section, up to the next block
-    assert "Alice" in seg and "Bob" in seg and "ally" in seg
-    assert f'#note-relationship-{r.id}' in seg
-    assert "rel content" in seg
+    assert "evolution : allied (Alice, Bob)" in seg  # inside the note anchor <a>
+    assert f'#note-relationship-state-{st.id}' in seg
+    assert "state content" in seg
 
 
 def test_orphan_blocks_are_blocks_without_any_transition():

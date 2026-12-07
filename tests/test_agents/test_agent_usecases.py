@@ -16,7 +16,7 @@ test_delete_agent_usecase).
 
 import pytest
 
-from core.models.data_model import Relationship
+from core.models.data_model import Relationship_state, StateAgent
 from core.services.project_service import ProjectService
 from usecases.project_management import CreateProjectUseCase
 from usecases.view_management import CreateBlockUseCase
@@ -105,23 +105,26 @@ def test_fn031_duplicate_agent_not_in_project_refused():
         DuplicateAgentUseCase(service).execute(foreign)
 
 
-def test_rg033_delete_agent_cascades_participations_and_relationships():
+def test_rg033_delete_agent_cascades_participations_and_state_links():
     service = make_service()
     nm = service.current_project.narrative_maps[0]
     agent = CreateAgentUseCase(service).execute(lb="Hero")
     other = CreateAgentUseCase(service).execute(lb="Other")
     block = CreateBlockUseCase(service).execute("Scene", lb="S1")
     AssociateParticipationUseCase(service).execute(agent.id, block.id)
-    nm.relationship.append(Relationship(
-        id=nm.get_next_id('relationship'), block_id=block.id,
-        agent_1_id=agent.id, agent_2_id=other.id, typ="friend"))
+    st = Relationship_state(id=nm.get_next_id('relationship_state'), lb="st", typ="evolution",
+                            anchor_block_id=block.id)
+    nm.relationship_state.append(st)
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st.id, agent_id=agent.id))
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st.id, agent_id=other.id))
 
     result = DeleteAgentUseCase(service).execute(agent.id)
     assert result is not None
-    assert result['removed'] == {'participation': 1, 'relationship': 1}  # RG033
+    assert result['removed'] == {'participation': 1, 'state_agent': 1}  # RG033/RG076
     assert agent not in service.current_project.agent
     assert nm.participation == []
-    assert nm.relationship == []
+    assert nm.relationship_state == [st]  # the state itself survives; only the agent link cascaded
+    assert [sa.agent_id for sa in nm.state_agent] == [other.id]
     assert service.is_modified is True
 
 

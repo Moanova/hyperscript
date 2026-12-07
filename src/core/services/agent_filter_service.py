@@ -9,10 +9,12 @@
 """
 Agent filter visibility (RG063/RG064, TSK19a).
 
-RG063/FN039: the agent filter shows, in the views bearing on the narrative map
-(not the "Agents" view - project-level agents), either all elements or only
-the blocks the agent participates in; a transition is visible iff both its
-endpoints are; a participation/relationship iff its anchor block is (RG041).
+RG063/RG077/FN039: the agent filter is dual depending on the view - in the
+"Journeys" view it shows only the blocks the agent participates in (a
+transition is visible iff both its endpoints are; a participation iff its
+anchor block is, RG041); in the "Relationships"/"Preview" views it acts
+directly on the relationship states the agent participates in (via
+StateAgent), keeping their state transitions (RG077).
 Other elements are dimmed (same opacity as the journey filter, config.json)
 and non-interactive. The filter is disabled by default, not persisted (RG047)
 and does not mark anything as modified.
@@ -56,7 +58,17 @@ class AgentFilterService:
         return {p.id for p in narrative_map.participation if p.block_id in vis}
 
     @staticmethod
-    def visible_relationship_ids(narrative_map: NarrativeMap, agent_id: Optional[int] = None) -> Set[int]:
-        """RG041: a relationship is visible iff its anchor block is."""
-        vis = AgentFilterService.visible_block_ids(narrative_map, agent_id)
-        return {r.id for r in narrative_map.relationship if r.block_id in vis}
+    def visible_relationship_state_ids(narrative_map: NarrativeMap, agent_id: Optional[int] = None) -> Set[int]:
+        """RG077: a relationship state is visible iff the agent participates in
+        it (StateAgent link); all states when the filter is off."""
+        if agent_id is None:
+            return {s.id for s in narrative_map.relationship_state}
+        state_ids = {sa.state_id for sa in narrative_map.state_agent if sa.agent_id == agent_id}
+        return {s.id for s in narrative_map.relationship_state if s.id in state_ids}
+
+    @staticmethod
+    def visible_state_transition_ids(narrative_map: NarrativeMap, agent_id: Optional[int] = None) -> Set[int]:
+        """RG077: a state transition is visible iff both its states are."""
+        vis = AgentFilterService.visible_relationship_state_ids(narrative_map, agent_id)
+        return {t.id for t in narrative_map.state_transition
+                if t.from_state_id in vis and t.to_state_id in vis}

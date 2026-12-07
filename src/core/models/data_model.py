@@ -9,11 +9,13 @@
 """
 Business data model of Hyperscript (docs/specification/07_data_model-*.json).
 
-Project > NarrativeMap > Block / Transition / Participation / Relationship /
-Journey / Journey_node, with Agent at project level. Entities use integer IDs
-(unique per type within their container); Project and NarrativeMap use UUIDs.
-The project file path is application state, not business data (FN005): it is
-kept by ProjectService, never serialized.
+Project > NarrativeMap > Block / Transition / Participation / Journey /
+Journey_node / Relationship_state / State_transition / StateAgent, with Agent
+at project level. A relationship is a chain of relationship states linked by
+state transitions (TSK54); there is no standalone Relationship entity anymore.
+Entities use integer IDs (unique per type within their container); Project and
+NarrativeMap use UUIDs. The project file path is application state, not
+business data (FN005): it is kept by ProjectService, never serialized.
 """
 
 from dataclasses import dataclass, field, asdict
@@ -27,6 +29,7 @@ FORMAT_VERSION = "1.0"
 
 BLOCK_TYPES = ["Start", "Scene", "Pivot", "Condition", "End"]
 AGENT_TYPES = ["Character", "Artefact"]
+STATE_TYPES = ["initial", "evolution", "pivot", "condition", "final"]  # FN037: mirrored in config.json `state_types`
 
 
 def _to_iso(value):
@@ -163,50 +166,85 @@ class Participation:
         return _entity_from_dict(cls, data)
 
 
-RELATIONSHIP_KINDS = ("initial", "evolution", "final")
-
-
-def _block_min_rank(narrative_map: 'NarrativeMap', block_id: int) -> int:
-    """Minimum sequence_order of a block across all journeys (RG069 ordering)."""
-    ranks = [jn.sequence_order for jn in narrative_map.journey_node if jn.block_id == block_id]
-    return min(ranks) if ranks else 0
-
-
 @dataclass
-class Relationship:
-    """Non-directed, typed, binary agent-agent relationship, anchored to a block (RG035).
-
-    The agent pair is unordered (TSK25): the two ids are stored canonically
-    sorted, so (A, B) and (B, A) denote the same pair. The state `kind`
-    (TSK53: initial/evolution/final) is displayed as `typ (kind)`.
-    """
+class Relationship_state:
+    """Relationship state (TSK54): one link of a relationship chain, anchored to
+    exactly one narrative block (anchor_block_id, mandatory - RG071); its
+    membership in journeys is derived from the anchor block, never stored.
+    The state type (RG071/FN037) is read from the configuration list
+    `state_types`. Agents participating in the state are linked via StateAgent."""
 
     id: int
-    block_id: int  # Anchor block (Reference to Block.id)
-    agent_1_id: int  # Reference to Agent.id (canonical: the smaller id)
-    agent_2_id: int  # Reference to Agent.id (canonical: the larger id)
-    typ: str  # Relationship type, read from the configuration list (FN037)
-    kind: str = "evolution"  # TSK53: relationship state (RELATIONSHIP_KINDS)
+    lb: str
+    anchor_block_id: int  # Reference to Block.id (mandatory anchor, RG071)
+    typ: str = "evolution"  # STATE_TYPES, read from the configuration list (FN037)
     note: Optional[str] = None
     content: Optional[str] = None
     creation_date_time: datetime = field(default_factory=datetime.now)
     modification_date_time: Optional[datetime] = None
 
     def __post_init__(self):
-        _check_int_id(self, ["id", "block_id", "agent_1_id", "agent_2_id"])
-        # RG035 (TSK25): unordered pair — canonical sorted storage
-        if self.agent_2_id < self.agent_1_id:
-            self.agent_1_id, self.agent_2_id = self.agent_2_id, self.agent_1_id
-        # TSK53: state kind must be one of RELATIONSHIP_KINDS
-        if self.kind not in RELATIONSHIP_KINDS:
-            raise ValueError(f"invalid relationship kind: {self.kind!r}")
+        _check_int_id(self, ["id", "anchor_block_id"])
+        if self.typ not in STATE_TYPES:
+            raise ValueError(f"Invalid Relationship_state.typ: {self.typ}. Must be one of: {STATE_TYPES}")
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize the entity to a JSON-compatible dict."""
         return _entity_to_dict(self)
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'Relationship':
+    def from_dict(cls, data: Dict[str, Any]) -> 'Relationship_state':
+        """Build the entity from its serialized dict (classmethod)."""
+        return _entity_from_dict(cls, data)
+
+
+@dataclass
+class State_transition:
+    """Directed transition between two relationship states (from -> to, RG073).
+
+    Chains branch at pivot/condition states; the sequence of states of a given
+    journey is strictly linear and acyclic (RG074)."""
+
+    id: int
+    from_state_id: int  # Reference to Relationship_state.id
+    to_state_id: int  # Reference to Relationship_state.id
+    note: Optional[str] = None
+    creation_date_time: datetime = field(default_factory=datetime.now)
+    modification_date_time: Optional[datetime] = None
+
+    def __post_init__(self):
+        _check_int_id(self, ["id", "from_state_id", "to_state_id"])
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize the entity to a JSON-compatible dict."""
+        return _entity_to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'State_transition':
+        """Build the entity from its serialized dict (classmethod)."""
+        return _entity_from_dict(cls, data)
+
+
+@dataclass
+class StateAgent:
+    """State-agent association (TSK54 v1.3): an agent participating in a
+    relationship state; unique per (state_id, agent_id) tuple (RG071)."""
+
+    id: int
+    state_id: int  # Reference to Relationship_state.id
+    agent_id: int  # Reference to Agent.id
+    creation_date_time: datetime = field(default_factory=datetime.now)
+    modification_date_time: Optional[datetime] = None
+
+    def __post_init__(self):
+        _check_int_id(self, ["id", "state_id", "agent_id"])
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize the entity to a JSON-compatible dict."""
+        return _entity_to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'StateAgent':
         """Build the entity from its serialized dict (classmethod)."""
         return _entity_from_dict(cls, data)
 
@@ -263,7 +301,9 @@ class Journey_node:
 
 @dataclass
 class NarrativeMap:
-    """Narrative map: container for blocks, transitions, participations, relationships, journeys and journey nodes."""
+    """Narrative map: container for blocks, transitions, participations,
+    relationship states (+ their transitions and agent links), journeys and
+    journey nodes."""
 
     id: str  # UUID
     lb: str
@@ -274,7 +314,9 @@ class NarrativeMap:
     block: List[Block] = field(default_factory=list)
     transition: List[Transition] = field(default_factory=list)
     participation: List[Participation] = field(default_factory=list)
-    relationship: List[Relationship] = field(default_factory=list)
+    relationship_state: List[Relationship_state] = field(default_factory=list)
+    state_transition: List[State_transition] = field(default_factory=list)
+    state_agent: List[StateAgent] = field(default_factory=list)
     journey: List[Journey] = field(default_factory=list)
     journey_node: List[Journey_node] = field(default_factory=list)
 
@@ -285,43 +327,38 @@ class NarrativeMap:
             'lb': self.lb,
             'creation_date_time': _to_iso(self.creation_date_time),
             'modification_date_time': _to_iso(self.modification_date_time),
-            'active_journey_id': None,  # TSK53: session state, never persisted
+            'active_journey_id': None,  # session state, never persisted
             'block': [b.to_dict() for b in self.block],
             'transition': [t.to_dict() for t in self.transition],
             'participation': [p.to_dict() for p in self.participation],
-            'relationship': [r.to_dict() for r in self.relationship],
+            'relationship_state': [s.to_dict() for s in self.relationship_state],
+            'state_transition': [t.to_dict() for t in self.state_transition],
+            'state_agent': [sa.to_dict() for sa in self.state_agent],
             'journey': [j.to_dict() for j in self.journey],
             'journey_node': [n.to_dict() for n in self.journey_node],
         }
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'NarrativeMap':
-        """Build the narrative map from its serialized dict (classmethod)."""
-        raw_relationships = data.get('relationship', [])
-        nm = cls(
+        """Build the narrative map from its serialized dict (classmethod).
+
+        Legacy files holding a `relationship` list are not migrated (TSK54
+        decision): the key is ignored."""
+        return cls(
             id=data.get('id'),
             lb=data.get('lb'),
             creation_date_time=_from_iso(data.get('creation_date_time')),
             modification_date_time=_from_iso(data.get('modification_date_time')),
-            active_journey_id=None,  # TSK53: session state, never read from the file
+            active_journey_id=None,  # session state, never read from the file
             block=[Block.from_dict(b) for b in data.get('block', [])],
             transition=[Transition.from_dict(t) for t in data.get('transition', [])],
             participation=[Participation.from_dict(p) for p in data.get('participation', [])],
-            relationship=[Relationship.from_dict(r) for r in raw_relationships],
+            relationship_state=[Relationship_state.from_dict(s) for s in data.get('relationship_state', [])],
+            state_transition=[State_transition.from_dict(t) for t in data.get('state_transition', [])],
+            state_agent=[StateAgent.from_dict(sa) for sa in data.get('state_agent', [])],
             journey=[Journey.from_dict(j) for j in data.get('journey', [])],
             journey_node=[Journey_node.from_dict(n) for n in data.get('journey_node', [])],
         )
-        # TSK53 migration: legacy relationships without "kind" -> the first of each
-        # pair (by minimum rank) becomes "initial", the others stay "evolution"
-        by_pair = {}
-        for raw, rel in zip(raw_relationships, nm.relationship):
-            if 'kind' in raw:
-                continue
-            by_pair.setdefault((rel.agent_1_id, rel.agent_2_id), []).append(rel)
-        for rels in by_pair.values():
-            rels.sort(key=lambda r: (_block_min_rank(nm, r.block_id), r.id))
-            rels[0].kind = "initial"
-        return nm
 
     def get_active_journey(self) -> Optional['Journey']:
         """Return the active journey; None active_journey_id means the default journey."""
@@ -340,7 +377,9 @@ class NarrativeMap:
             'block': self.block,
             'transition': self.transition,
             'participation': self.participation,
-            'relationship': self.relationship,
+            'relationship_state': self.relationship_state,
+            'state_transition': self.state_transition,
+            'state_agent': self.state_agent,
             'journey': self.journey,
             'journey_node': self.journey_node,
         }

@@ -11,18 +11,20 @@ Participation helpers (RG032/RG033, TSK17).
 
 A participation links an agent (project level) to a block of a narrative map
 (SU008). RG032: at most one participation per (block, agent) pair.
-RG033: deleting an agent cascades to all its participations and relationships.
+RG033: deleting an agent cascades to all its participations and to its
+StateAgent links (relationship states, RG076).
 RG041: journey membership is derived from the block - participations and
-relationships carry no journey attachment of their own.
+relationship states carry no journey attachment of their own.
 """
 
 from typing import Dict, List, Optional
 
-from core.models.data_model import Agent, Block, NarrativeMap, Participation, Project, Relationship
+from core.models.data_model import Agent, Block, NarrativeMap, Participation, Project, StateAgent
+from core.services.relationship_service import RelationshipService
 
 
 class ParticipationService:
-    """Pure business logic on participations/relationships; no Qt dependency (RG058)."""
+    """Pure business logic on participations; no Qt dependency (RG058)."""
 
     @staticmethod
     def get_agent(project: Project, agent_id: int) -> Optional[Agent]:
@@ -63,20 +65,17 @@ class ParticipationService:
         return result
 
     @staticmethod
-    def get_agent_relationships(project: Project, agent_id: int) -> List[Relationship]:
-        """All the relationships involving an agent (either side), across all maps."""
-        result = []
-        for narrative_map in project.narrative_maps:
-            result.extend(r for r in narrative_map.relationship
-                          if r.agent_1_id == agent_id or r.agent_2_id == agent_id)
-        return result
+    def get_agent_state_links(project: Project, agent_id: int) -> List[StateAgent]:
+        """All the StateAgent links of an agent (relationship states it
+        participates in), across all maps."""
+        return RelationshipService.get_agent_state_links(project, agent_id)
 
     @staticmethod
     def cascade_delete_agent(project: Project, agent_id: int) -> Dict[str, int]:
-        """RG033: remove every participation and relationship referencing the
+        """RG033/RG076: remove every participation and StateAgent link of the
         agent, across all the map(s) of the project. Returns the removal
         counts (for the UI information message)."""
-        counts = {'participation': 0, 'relationship': 0}
+        counts = {'participation': 0, 'state_agent': 0}
         for narrative_map in project.narrative_maps:
             kept_p = []
             for p in narrative_map.participation:
@@ -85,11 +84,6 @@ class ParticipationService:
                 else:
                     kept_p.append(p)
             narrative_map.participation[:] = kept_p
-            kept_r = []
-            for r in narrative_map.relationship:
-                if r.agent_1_id == agent_id or r.agent_2_id == agent_id:
-                    counts['relationship'] += 1
-                else:
-                    kept_r.append(r)
-            narrative_map.relationship[:] = kept_r
+            counts['state_agent'] += len(
+                RelationshipService.remove_agent_state_links(narrative_map, agent_id))
         return counts

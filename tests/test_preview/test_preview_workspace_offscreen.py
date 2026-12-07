@@ -88,15 +88,13 @@ def test_preview_tab_page_and_menu_entries(qapp):
 
 def test_preview_page_hosts_readonly_workspace_and_filters_panel(qapp):
     """TSK38: the "Preview" page hosts a SidePanelSplitter with the read-only
-    PreviewWorkspace and a FiltersSidePanel without block list (same as
-    "Journeys"); the preview is already rendered at project open."""
+    PreviewWorkspace and a FiltersSidePanel; the preview is already rendered
+    at project open."""
     mw = make_main_window()
     try:
         assert isinstance(mw.preview_workspace, PreviewWorkspace)
         assert isinstance(mw.preview_splitter, SidePanelSplitter)
         assert isinstance(mw.preview_panel, FiltersSidePanel)
-        assert mw.preview_panel.show_block_list is False
-        assert mw.preview_panel.block_list is None
         assert mw.preview_workspace.parentWidget() is mw.preview_splitter
         assert mw.preview_panel.parentWidget() is mw.preview_splitter
         # no leftover placeholder label (ex-"Export" stub): the page layout

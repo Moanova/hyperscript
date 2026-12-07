@@ -6,15 +6,16 @@
 # Design       : TSC
 # Build        : Mistral Vibe
 # ---------------------------------------------------------------------
-"""Unit tests for JourneyFilterService (TSK08) - RG041/RG048.
+"""Unit tests for JourneyFilterService (TSK08) - RG041/RG048/RG075.
 
 Membership is derived: a transition belongs to a journey iff both its
-endpoints do; a participation/relationship iff its anchor block does.
+endpoints do; a participation/relationship state iff its anchor block does;
+a state transition iff the anchor blocks of both its states do.
 Filter off (journey_id=None) = everything visible. The dimmed opacity is read
 from config.json (RG048/RG059).
 """
 
-from core.models.data_model import Block, Journey, Participation, Relationship
+from core.models.data_model import Block, Journey, Participation, Relationship_state, State_transition, StateAgent
 from core.services.project_service import ProjectService
 from core.services.transition_service import TransitionService
 from core.services.journey_service import JourneyService
@@ -56,19 +57,32 @@ def test_rg041_derived_membership():
     t = TransitionService.create_transition(nm, start.id, s1.id)  # both in j1
     nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s1.id, agent_id=1))
     nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s2.id, agent_id=1))
-    nm.relationship.append(Relationship(id=nm.get_next_id('relationship'), block_id=s2.id,
-                                        agent_1_id=1, agent_2_id=2, typ="friend"))
+    st1 = Relationship_state(id=nm.get_next_id('relationship_state'), lb="st1",
+                             typ="initial", anchor_block_id=s1.id)
+    nm.relationship_state.append(st1)
+    st2 = Relationship_state(id=nm.get_next_id('relationship_state'), lb="st2",
+                             typ="final", anchor_block_id=s2.id)
+    nm.relationship_state.append(st2)
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st1.id, agent_id=1))
+    str1 = State_transition(id=nm.get_next_id('state_transition'), from_state_id=st1.id, to_state_id=st2.id)
+    nm.state_transition.append(str1)
 
     # journey 1: Start + S1 visible; transition Start->S1 visible (both endpoints in j1)
     assert JourneyFilterService.visible_block_ids(nm, j1.id) == {start.id, s1.id}
     assert JourneyFilterService.visible_transition_ids(nm, j1.id) == {t.id}
     assert len(JourneyFilterService.visible_participation_ids(nm, j1.id)) == 1
-    assert JourneyFilterService.visible_relationship_ids(nm, j1.id) == set()
-    # journey 2: only S2; the transition is not visible (Start not in j2)
+    # RG075: the state anchored on s1 is visible in j1, the one on s2 is not;
+    # the state transition needs both anchor blocks -> not visible in j1
+    assert JourneyFilterService.visible_relationship_state_ids(nm, j1.id) == {st1.id}
+    assert JourneyFilterService.visible_state_transition_ids(nm, j1.id) == set()
+    # journey 2: only S2; the block transition is not visible (Start not in j2)
     assert JourneyFilterService.visible_block_ids(nm, j2.id) == {s2.id}
     assert JourneyFilterService.visible_transition_ids(nm, j2.id) == set()
     assert len(JourneyFilterService.visible_participation_ids(nm, j2.id)) == 1
-    assert len(JourneyFilterService.visible_relationship_ids(nm, j2.id)) == 1
+    assert JourneyFilterService.visible_relationship_state_ids(nm, j2.id) == {st2.id}
+    # filter off: everything visible
+    assert JourneyFilterService.visible_relationship_state_ids(nm, None) == {st1.id, st2.id}
+    assert JourneyFilterService.visible_state_transition_ids(nm, None) == {str1.id}
 
 
 def test_rg048_opacity_from_config():
