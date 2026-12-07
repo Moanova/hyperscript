@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 04-12-2026 — TSK53 validée → Done ; TSK54 créée en Doing (macro-conception du nouveau mécanisme de gestion des relations, mode analyse) — état : **To do 1 · Doing 1 · Review 0 · Done 53** (55 tâches).
+- **Dernière modification** : 07-12-2026 — TSK54 passée directement en Done (macro-conception livrée, mode analyse documentaire ; pas de passage par Review sans implémentation) — état : **To do 1 · Doing 0 · Review 0 · Done 54** (55 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -31,6 +31,7 @@
 - **26-11-2026** : vue « Preview » (TSK37–TSK38 → Done) ; retours de test séance 12 + export HTML « Export Project... » (TSK39–TSK42 → Review) ; revue de code / dette technique (TSK43 → Doing), refactorisations (TSK44–TSK51 → Review) ; TSK52 post-MVP → To do.
 - **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51, TSK43 (close) → Done ; TSK39 → Done (anomalies 5.1–5.2/5.3 livrées) ; TSK53 créée en Doing (analyse conception : états des relations, point 6 TSK39).
 - **04-12-2026** : TSK53 (états des relations) implémentée, pushée puis validée → Done ; TSK54 créée en Doing — macro-conception du nouveau mécanisme de gestion des relations (tests utilisateur : re-conception plus profonde nécessaire ; mode analyse, livrables documentaires).
+- **07-12-2026** : TSK54 (macro-conception du nouveau mécanisme de gestion des relations) livrée et passée directement en Done (pas de Review, livrables uniquement documentaires) ; prochaine étape : conception technique de la refonte, puis découpage en tâches d'implémentation dédiées.
 
 ---
 
@@ -41,8 +42,6 @@
 - [ ] TSK52 — Structure post-MVP (plan TSK43 pt 9)
 
 ### Doing
-
-- [ ] TSK54 — Macro-conception du nouveau mécanisme de gestion des relations (mode analyse)
 
 ### Review
 
@@ -101,6 +100,7 @@
 - [x] TSK50 — Corrections d'encapsulation (plan TSK43 pt 7)
 - [x] TSK51 — Complétion des docstrings en anglais (plan TSK43 pt 8)
 - [x] TSK53 — Analyse conception : états des relations (initial/évolution/final, point 6 TSK39)
+- [x] TSK54 — Macro-conception du nouveau mécanisme de gestion des relations (mode analyse)
 
 ---
 

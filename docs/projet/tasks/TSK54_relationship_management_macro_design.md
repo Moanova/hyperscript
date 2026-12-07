@@ -1,6 +1,6 @@
 # TSK54 — Macro-conception du nouveau mécanisme de gestion des relations
 
-- **Statut** : Doing (04-12-2026) ; dépend de #TSK53 (Done 04-12-2026).
+- **Statut** : Done (07-12-2026, passé directement depuis Doing — mode analyse, livrables documentaires uniquement, pas de passage par Review) ; dépend de #TSK53 (Done 04-12-2026).
 - **Origine** : point 6 de TSK39 (séance 14) + TSK53. Les tests utilisateur de l'implémentation TSK53 (états `kind` initial/evolution/final) montrent qu'une **re-conception beaucoup plus profonde** du mécanisme de gestion des relations est nécessaire.
 - **Mode de la séance** : **analyse exclusivement — livrables uniquement documentaires** (notes de conception dans `docs/conception/`, mises à jour des specs `docs/specification/` FR/EN). **Aucun code modifié dans cette tâche.**
 
@@ -91,3 +91,5 @@ TSK53 a posé un état (`kind`) sur la relation (bloc, paire), dérivé dans le 
 - 2026-12-04 : **purge des références séance/tâche dans docs/specification et docs/conception** (TSC) — 267 occurrences supprimées dans 12 fichiers (01/02/03/04 specs FR/EN, 07_data_model FR/EN, conception 03/04 FR/EN) ; **exception conservée : `docs/conception/06_relationships_macro_design-FR/EN.md`** (document d'analyse de la tâche, pendant de la fiche TSK54) ; JSON revalidés ; corrections de contenu associées dans les user stories (SU004/SU005/SU007/SU010 : états de relation ancrés au bloc) et 03_features (FN018, titre de section « États de relation »).
 
 État des documents de référence : alignés (spécifications, conception 05/06, menu, modèle de données, règles de gestion RG071–RG077). Documents de conception 03/04 : contenu point-in-time conservé, références séance/tâche purgées. Prochaine étape : analyse technique de la refonte (implémentation du nouveau mécanisme).
+
+- 2026-12-07 : passée directement en **Done** (décision TSC — mode analyse exclusivement, aucun code modifié, donc pas de passage par Review) ; kanban mis à jour (To do 1 · Doing 0 · Review 0 · Done 54). Suite actée : conception technique de la refonte, puis découpage en tâches d'implémentation dédiées.
