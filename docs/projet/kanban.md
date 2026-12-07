@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK54 passée directement en Done (macro-conception livrée, mode analyse documentaire ; pas de passage par Review sans implémentation) — état : **To do 1 · Doing 0 · Review 0 · Done 54** (55 tâches).
+- **Dernière modification** : 07-12-2026 — TSK54 passée directement en Done ; TSK55–TSK59 créées pour l'implémentation du nouveau mécanisme de gestion des relations (découpage acté : modèle de données → services/use cases → vue « Relationships » → filtres/preview → tests), TSK55 passée en Doing — état : **To do 5 · Doing 1 · Review 0 · Done 54** (60 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -31,7 +31,7 @@
 - **26-11-2026** : vue « Preview » (TSK37–TSK38 → Done) ; retours de test séance 12 + export HTML « Export Project... » (TSK39–TSK42 → Review) ; revue de code / dette technique (TSK43 → Doing), refactorisations (TSK44–TSK51 → Review) ; TSK52 post-MVP → To do.
 - **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51, TSK43 (close) → Done ; TSK39 → Done (anomalies 5.1–5.2/5.3 livrées) ; TSK53 créée en Doing (analyse conception : états des relations, point 6 TSK39).
 - **04-12-2026** : TSK53 (états des relations) implémentée, pushée puis validée → Done ; TSK54 créée en Doing — macro-conception du nouveau mécanisme de gestion des relations (tests utilisateur : re-conception plus profonde nécessaire ; mode analyse, livrables documentaires).
-- **07-12-2026** : TSK54 (macro-conception du nouveau mécanisme de gestion des relations) livrée et passée directement en Done (pas de Review, livrables uniquement documentaires) ; prochaine étape : conception technique de la refonte, puis découpage en tâches d'implémentation dédiées.
+- **07-12-2026** : TSK54 (macro-conception du nouveau mécanisme de gestion des relations) livrée et passée directement en Done (pas de Review, livrables uniquement documentaires) ; découpage de l'implémentation acté en 5 tâches TSK55–TSK59, TSK55 passée en Doing (modèle de données v2 des états de relation).
 
 ---
 
@@ -40,8 +40,14 @@
 ### To do
 
 - [ ] TSK52 — Structure post-MVP (plan TSK43 pt 9)
+- [ ] TSK56 — Services et use cases du mécanisme états de relation (RG071–RG077)
+- [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
+- [ ] TSK58 — Filtres parcours/agent dual (FN029, FN039/RG077) + restitution Preview/export (FN033/FN013)
+- [ ] TSK59 — Tests (unitaires + offscreen) + matrice de traçabilité (RG071–RG077, FN034/FN036/FN037/FN040)
 
 ### Doing
+
+- [ ] TSK55 — Modèle de données v2 des états de relation (`Relationship_state`/`State_transition`/`StateAgent`, sérialisation JSON, `state_types` en config)
 
 ### Review
 
@@ -215,3 +221,13 @@
 - TSK53 — Analyse conception : états des relations (initial/évolution/final) — à chaque scène le dernier état est restitué dans la matrice « Relationships » (donnée dérivée depuis la scène d'ancrage), plus matérialisée au-delà de l'ancrage de l'état final ; analyse de faisabilité (pas de modification de code) → #TSK39 — fiche `tasks/TSK53_relationship_states_design.md`
 
 - TSK54 — Macro-conception du nouveau mécanisme de gestion des relations : repenser le mécanisme de bout en bout (modèle, matrice, preview/export, filtres) à partir des constats TSK53 — **mode analyse, livrables uniquement documentaires** (notes de conception + specs, aucun code) → #TSK53 — fiche `tasks/TSK54_relationship_management_macro_design.md`
+
+- TSK55 — Modèle de données v2 des états de relation : suppression de `Relationship`, entités `Relationship_state`/`State_transition`/`StateAgent` (conformes `07_data_model` v0.2.0-alpha), sérialisation JSON, `state_types`/`state_type_colors` en config, services core adaptés, tests unitaires → #TSK54 — fiche `tasks/TSK55_relationship_states_data_model.md`
+
+- TSK56 — Services et use cases du nouveau mécanisme de gestion des relations (RG071–RG077 : CRUD état/transition d'état, ancrage initial→Début / final→Fin, unicité (état, agent), cascades RG076, linéarité sans cycle par parcours RG074) → #TSK55 — fiche `tasks/TSK56_relationship_states_usecases.md`
+
+- TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036 : cartes d'état + transitions d'état, badge = bloc d'ancrage, couleurs `state_type_colors`, menus `Project > Relations`, navigation croisée FN032) → #TSK56 — fiche `tasks/TSK57_relationships_view_rework.md`
+
+- TSK58 — Filtres et restitution : filtre de parcours couvrant états/transitions d'état (FN029/RG048/RG075), filtre agent dual (FN039/RG077), restitution des états ancrés au bloc dans Preview/export (FN033/FN013) → #TSK57 — fiche `tasks/TSK58_filters_preview_states.md`
+
+- TSK59 — Tests de validation du nouveau mécanisme (unitaires RG071–RG077 + offscreen vue « Relationships ») + mise à jour de la matrice de traçabilité `docs/projet/implementation-FR/EN.md` → #TSK58 — fiche `tasks/TSK59_relationship_states_tests.md`
