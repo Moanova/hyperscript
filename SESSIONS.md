@@ -9,6 +9,32 @@ Les entrées sont ajoutées dans l'ordre antechronologique.
 
 ---
 
+## Séance n°15 (2026-12-07)
+
+Séance d'implémentation de la refonte du mécanisme de gestion des relations (TSK54 → TSK55–TSK59).
+
+### Travaux
+- TSK54 passée directement en Done (livrables documentaires livrés en séance 14) ; découpage de l'implémentation acté en 5 tâches chaînées TSK55–TSK59 (pas d'EPIC).
+- **TSK55** (modèle de données v2) : `Relationship` supprimée, entités `Relationship_state`/`State_transition`/`StateAgent`, sérialisation JSON (clé legacy `relationship` ignorée, pas de migration), `state_types`/`state_type_colors` en config (`relationship_types` supprimée), services/use cases/filtres/preview adaptés, UI matrice retirée. 111 tests passés → Review.
+- **TSK56** (services/use cases RG071–RG077) : RG072 (ancrage initial→Début / final→Fin), RG073/RG074 (transitions d'état : paire ordonnée unique, refus de cycle par parcours), cascades RG076. 123 tests passés → Review.
+- **TSK57** (vue « Relationships » en graphe de cartes d'état) : `StateNode` (badge = bloc d'ancrage, bordure `state_type_colors`), `RelationshipsWorkspace`, 4 dialogues, câblage `Project > Relations` + sous-menu `Transitions` (FN040), navigation croisée FN032 dans les deux sens, layouts `state_nodes`. 123 tests passés → Review.
+- **TSK58** (filtres + restitution) : filtre de parcours couvrant états/transitions d'état (RG075), filtre agent dual RG077 corrigé dans l'aperçu (porte sur les lignes « Relationships: » via StateAgent, pas sur les blocs ; intersection RG064). 124 tests passés → Review.
+- **TSK59** (tests de validation + matrice de traçabilité) : 2 tests unitaires ajoutés (unicité (état, agent) à la mise à jour RG071 ; round-trip save/load des 3 nouvelles listes RG061) ; `implementation-FR/EN.md` mis à jour (RG035/RG069/RG070 `removed`, RG071–RG077/FN040/SU013 + entrées menu Transitions documentées). 126 passed + 9 skipped → Review.
+- Tous les commits poussés sur `dev` sur instruction explicite (jusqu'à `73a44b1`).
+
+### Choix actés (séance TSC 2026-12-07)
+- Ancrage des états evolution/pivot/condition = **libre** (tout bloc narratif) — point ouvert RG072 fermé, specs FR/EN mises à jour.
+- `relationship_types` supprimée de la configuration (remplacée par `state_types` + `state_type_colors`) ; aucune référence conservée (pas de code mort).
+- 5 tâches chaînées sans EPIC (le kanban ne comporte plus d'EPIC depuis la séance 13).
+
+### État en fin de séance
+- Kanban : To do 1 · Doing 0 · Review 5 (TSK55–TSK59) · Done 54 (60 tâches).
+- Push `dev` effectué sur instruction explicite (jusqu'à `73a44b1`) ; PR dev→main et merge à la charge de TSC (déclenche la CI).
+- Prochaine séance : tests utilisateur de la nouvelle gestion des relations par TSC (validation des 5 tâches en Review, notamment les tests Qt offscreen) ; traitement des éventuels retours.
+
+### Problèmes rencontrés
+- Tests offscreen Qt (9 skipped) toujours non exécutables dans le sandbox (pas de libGL) — à valider sur la machine de dev de TSC (voir BLOCKERS.md).
+
 ## Séance n°14 (2026-12-04)
 
 Séance de spécification / macro-conception (TSK54, mode analyse exclusively — livrables documentaires uniquement).
