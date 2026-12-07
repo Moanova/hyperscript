@@ -2,6 +2,7 @@ from ui.nodes.base_node import BaseNode, TypedNode
 from ui.nodes.block_node import BlockNode
 from ui.nodes.connection import Connection
 from ui.nodes.agent_card import AgentCardItem
+from ui.nodes.state_node import StateNode
 
 __all__ = [
     "BaseNode",
@@ -9,4 +10,5 @@ __all__ = [
     "BlockNode",
     "Connection",
     "AgentCardItem",
+    "StateNode",
 ]

@@ -6,12 +6,12 @@
 # Design       : TSC
 # Build        : Mistral Vibe
 # ---------------------------------------------------------------------
-"""Offscreen smoke test for MainWindow project opening (TSK54 rework).
+"""Offscreen smoke test for MainWindow project opening (TSK57).
 
-Checks that creating a project through MainWindow builds the workspaces and
-hosts them in their pages; the "Relationships" page stays empty until the
-reworked view lands (TSK57). Skipped when Qt/libGL is unavailable (sandbox) -
-to run on the dev workstation.
+Checks that creating a project through MainWindow builds all workspaces
+(including the reworked "Relationships" graph of state cards) and hosts them
+in their pages. Skipped when Qt/libGL is unavailable (sandbox) - to run on
+the dev workstation.
 """
 
 import pytest
@@ -63,10 +63,9 @@ def test_create_project_builds_all_workspaces(qapp):
         assert mw.project_opened is True
         assert mw.journeys_workspace is not None
         assert mw.agents_workspace is not None
-        # TSK54 rework: no "Relationships" workspace until TSK57; the page exists and is empty
-        assert mw.relationships_workspace is None
-        assert mw.relationships_page is mw.view_pages["Relationships"]
-        assert mw.relationships_page.layout().count() == 0
+        assert mw.relationships_workspace is not None  # TSK57
+        assert mw.relationships_workspace.parentWidget() is mw.relationships_splitter
+        assert mw.relationships_panel is not None
         # each workspace is hosted in its page
         assert mw.journeys_workspace.parentWidget() is not None
         # TSK33: the "Journeys" page hosts the shared filters side panel

@@ -40,6 +40,15 @@ class BlockType(Enum):
     END = "End"
 
 
+def _parse_node_type(value):
+    """Parse a persisted node_type: a BlockType when it matches one, else the
+    raw string (relationship state types are plain strings)."""
+    try:
+        return BlockType(value)
+    except ValueError:
+        return str(value)
+
+
 @dataclass
 class NodeLayout:
     """
@@ -58,7 +67,7 @@ class NodeLayout:
         selected: Whether the node is currently selected
     """
     node_id: int
-    node_type: BlockType
+    node_type: Any  # BlockType for block nodes, plain state-type string for state nodes
     x: float
     y: float
     width: float = _NODE_DEFAULT_WIDTH
@@ -72,7 +81,7 @@ class NodeLayout:
         """Convert to dictionary for JSON serialization."""
         return {
             'node_id': self.node_id,
-            'node_type': self.node_type.value,
+            'node_type': self.node_type.value if hasattr(self.node_type, 'value') else str(self.node_type),
             'x': self.x,
             'y': self.y,
             'width': self.width,
@@ -88,7 +97,7 @@ class NodeLayout:
         """Create a NodeLayout from a dictionary."""
         return cls(
             node_id=int(data['node_id']),
-            node_type=BlockType(data['node_type']),
+            node_type=_parse_node_type(data['node_type']),
             x=float(data['x']),
             y=float(data['y']),
             width=float(data.get('width', _NODE_DEFAULT_WIDTH)),
@@ -197,14 +206,18 @@ class WorkspaceLayout:
 
     Attributes:
         narrative_map_id: ID of the associated NarrativeMap from the business model
-        block_nodes: Dict keyed by Block.id
-        transition_connections: Dict keyed by Transition.id
+        block_nodes: Dict keyed by Block.id ("Journeys" view)
+        transition_connections: Dict keyed by Transition.id ("Journeys" view)
+        state_nodes: Dict keyed by Relationship_state.id ("Relationships" view)
+        state_transition_connections: Dict keyed by State_transition.id ("Relationships" view)
         zoom_level: Current zoom level of the workspace (1.0 = 100%)
         scroll_x / scroll_y: Current scroll position of the workspace
     """
     narrative_map_id: str
     block_nodes: Dict[int, NodeLayout] = field(default_factory=dict)
     transition_connections: Dict[int, ConnectionLayout] = field(default_factory=dict)
+    state_nodes: Dict[int, NodeLayout] = field(default_factory=dict)
+    state_transition_connections: Dict[int, ConnectionLayout] = field(default_factory=dict)
     zoom_level: float = 1.0
     scroll_x: float = 0.0
     scroll_y: float = 0.0
@@ -215,6 +228,8 @@ class WorkspaceLayout:
             'narrative_map_id': self.narrative_map_id,
             'block_nodes': {k: v.to_dict() for k, v in self.block_nodes.items()},
             'transition_connections': {k: v.to_dict() for k, v in self.transition_connections.items()},
+            'state_nodes': {k: v.to_dict() for k, v in self.state_nodes.items()},
+            'state_transition_connections': {k: v.to_dict() for k, v in self.state_transition_connections.items()},
             'zoom_level': self.zoom_level,
             'scroll_x': self.scroll_x,
             'scroll_y': self.scroll_y,
@@ -227,6 +242,8 @@ class WorkspaceLayout:
             narrative_map_id=str(data['narrative_map_id']),
             block_nodes={int(k): NodeLayout.from_dict(v) for k, v in data.get('block_nodes', {}).items()},
             transition_connections={int(k): ConnectionLayout.from_dict(v) for k, v in data.get('transition_connections', {}).items()},
+            state_nodes={int(k): NodeLayout.from_dict(v) for k, v in data.get('state_nodes', {}).items()},
+            state_transition_connections={int(k): ConnectionLayout.from_dict(v) for k, v in data.get('state_transition_connections', {}).items()},
             zoom_level=float(data.get('zoom_level', 1.0)),
             scroll_x=float(data.get('scroll_x', 0.0)),
             scroll_y=float(data.get('scroll_y', 0.0)),
@@ -241,6 +258,14 @@ class WorkspaceLayout:
         """Add or update a transition connection layout."""
         self.transition_connections[connection_layout.relation_id] = connection_layout
 
+    def add_state_node(self, node_layout: NodeLayout) -> None:
+        """Add or update a relationship-state node layout ("Relationships" view)."""
+        self.state_nodes[node_layout.node_id] = node_layout
+
+    def add_state_connection(self, connection_layout: ConnectionLayout) -> None:
+        """Add or update a state-transition connection layout ("Relationships" view)."""
+        self.state_transition_connections[connection_layout.relation_id] = connection_layout
+
     def remove_connection(self, relation_id: int) -> bool:
         """Remove a transition connection layout by its ID."""
         if relation_id in self.transition_connections:
@@ -252,6 +277,8 @@ class WorkspaceLayout:
         """Clear all nodes and connections from the layout."""
         self.block_nodes.clear()
         self.transition_connections.clear()
+        self.state_nodes.clear()
+        self.state_transition_connections.clear()
         self.zoom_level = 1.0
         self.scroll_x = 0.0
         self.scroll_y = 0.0

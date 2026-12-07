@@ -37,16 +37,18 @@ from PySide6.QtGui import QCloseEvent
 from ui.widgets.info_bar import InfoBar
 from ui.widgets.tab_bar import TabBar
 from ui.widgets.filters_side_panel import FiltersSidePanel, SidePanelSplitter, PANEL_WIDTH_PX  # TSK33/TSK35
-from ui.views import JourneysWorkspace, AgentsWorkspace, PreviewWorkspace  # TSK38
+from ui.views import JourneysWorkspace, AgentsWorkspace, RelationshipsWorkspace, PreviewWorkspace
 from ui.nodes.block_node import BlockNode
 from ui.nodes.connection import Connection
 from ui.nodes.agent_card import AgentCardItem
+from ui.nodes.state_node import StateNode
 from ui.utils import theme
 from ui.dialogs.about_dialog import AboutDialog
 from ui.dialogs.change_log_dialog import ChangeLogDialog
 from ui.dialogs import (
     BlockDialog, TransitionDialog, JourneyDialog, JourneySelectionDialog,
     AgentDialog, AgentSelectionDialog, AgentAssociationDialog,
+    StateDialog, StateSelectionDialog, StateTransitionDialog, StateTransitionSelectionDialog,
 )
 from core.services.journey_service import JourneyService
 from core.services.participation_service import ParticipationService
@@ -71,6 +73,10 @@ from usecases.agent_management import (
 )
 from usecases.participation_management import (
     AssociateParticipationUseCase, DissociateParticipationUseCase,
+)
+from usecases.relationship_management import (
+    CreateRelationshipStateUseCase, UpdateRelationshipStateUseCase, DeleteRelationshipStateUseCase,
+    CreateStateTransitionUseCase, UpdateStateTransitionUseCase, DeleteStateTransitionUseCase,
 )
 from config.config_loader import get as _get_config
 from config.user_state_loader import get as _get_user_state, set as _set_user_state
@@ -126,6 +132,13 @@ class MainWindow(QMainWindow):
         self.delete_agent_usecase = DeleteAgentUseCase(self.project_service)
         self.associate_participation_usecase = AssociateParticipationUseCase(self.project_service)
         self.dissociate_participation_usecase = DissociateParticipationUseCase(self.project_service)
+        # Relationship state / state transition use cases (TSK56/TSK57)
+        self.create_state_usecase = CreateRelationshipStateUseCase(self.project_service)
+        self.update_state_usecase = UpdateRelationshipStateUseCase(self.project_service)
+        self.delete_state_usecase = DeleteRelationshipStateUseCase(self.project_service)
+        self.create_state_transition_usecase = CreateStateTransitionUseCase(self.project_service)
+        self.update_state_transition_usecase = UpdateStateTransitionUseCase(self.project_service)
+        self.delete_state_transition_usecase = DeleteStateTransitionUseCase(self.project_service)
 
         # Window dimensions (TSK34 retour 4, planoscript pattern): initial
         # geometry only, NO fixed minimum size - the effective minimum is
@@ -169,7 +182,7 @@ class MainWindow(QMainWindow):
         QVBoxLayout(self.agents_page).setContentsMargins(0, 0, 0, 0)
         self.pages.addWidget(self.agents_page)
         self.view_pages["Agents"] = self.agents_page
-        self.relationships_page = QWidget()  # TSK54 rework: the "Relationships" view is rebuilt in TSK57 (empty page until then)
+        self.relationships_page = QWidget()  # TSK57: the "Relationships" workspace is added in _init_workspace
         QVBoxLayout(self.relationships_page).setContentsMargins(0, 0, 0, 0)
         self.pages.addWidget(self.relationships_page)
         self.view_pages["Relationships"] = self.relationships_page
@@ -190,6 +203,10 @@ class MainWindow(QMainWindow):
         self.preview_workspace = None   # TSK38: "Preview" view (reading preview)
         self.preview_splitter = None    # TSK38: page-level splitter hosting the preview + filters side panel
         self.preview_panel = None       # TSK38: FiltersSidePanel of the "Preview" view (no block list)
+        self.relationships_workspace = None  # TSK57
+        self.relationships_splitter = None  # TSK57: page-level splitter hosting the filters side panel
+        self.relationships_panel = None     # TSK57: FiltersSidePanel of the "Relationships" view
+        self._last_journeys_block_id = None  # FN032: block selected in "Journeys"
         self.journey_filter_active = False  # RG047/RG048: off by default, not persisted
         self.agent_filter_agent_id = None  # RG047/RG063: agent filter off by default, not persisted
 
@@ -276,10 +293,13 @@ class MainWindow(QMainWindow):
         self.menu_actions['journeys_set_default'] = journeys_menu.addAction("Set as Default...", self._set_default_journey)
         self.menu_actions['journeys_delete'] = journeys_menu.addAction("Delete...", self._delete_journey)
         relationships_menu = project_menu.addMenu("Relationships")
-        # TSK54 rework: CRUD entries stubbed until the new "Relationships" view lands (TSK57)
-        self.menu_actions['relationships_new'] = relationships_menu.addAction("New...", lambda: None)
-        self.menu_actions['relationships_edit'] = relationships_menu.addAction("Edit...", lambda: None)
-        self.menu_actions['relationships_delete'] = relationships_menu.addAction("Delete...", lambda: None)
+        self.menu_actions['relationships_new'] = relationships_menu.addAction("New...", lambda: self._new_state())
+        self.menu_actions['relationships_edit'] = relationships_menu.addAction("Edit...", lambda: self._edit_state())
+        self.menu_actions['relationships_delete'] = relationships_menu.addAction("Delete...", lambda: self._delete_state())
+        state_transitions_menu = relationships_menu.addMenu("Transitions")
+        self.menu_actions['state_transitions_new'] = state_transitions_menu.addAction("New", self._start_state_transition_creation)
+        self.menu_actions['state_transitions_edit'] = state_transitions_menu.addAction("Edit...", lambda: self._edit_state_transition())
+        self.menu_actions['state_transitions_delete'] = state_transitions_menu.addAction("Delete...", lambda: self._delete_state_transition())
 
         # About (always enabled)
         about_menu = self.menu_bar.addMenu("About")
@@ -302,7 +322,23 @@ class MainWindow(QMainWindow):
         'blocks_new', 'blocks_edit', 'blocks_copy', 'blocks_delete',
         'transitions_new', 'transitions_edit', 'transitions_delete',
         'journeys_new', 'journeys_edit', 'journeys_set_default', 'journeys_delete',
-        'relationships_new', 'relationships_edit', 'relationships_delete',
+        'relationships_new',
+    }
+
+    # Entries that additionally require at least one relationship state (TSK57)
+    STATE_DEPENDENT = {
+        'relationships_edit', 'relationships_delete',
+    }
+
+    # Entries that additionally require at least two states (a source and a
+    # distinct target) for creating a state transition (TSK57, RG073)
+    TWO_STATES_DEPENDENT = {
+        'state_transitions_new',
+    }
+
+    # Entries that additionally require at least one state transition (TSK57)
+    STATE_TRANSITION_DEPENDENT = {
+        'state_transitions_edit', 'state_transitions_delete',
     }
 
     # Entries that additionally require at least one agent in the project (TSK18)
@@ -319,6 +355,15 @@ class MainWindow(QMainWindow):
             elif key in self.AGENT_DEPENDENT:
                 has_agents = has_project and bool(self.project_service.current_project.agent)
                 action.setEnabled(has_agents)
+            elif key in self.STATE_DEPENDENT:
+                nm = self._current_narrative_map() if has_project else None
+                action.setEnabled(has_project and nm is not None and bool(nm.relationship_state))
+            elif key in self.TWO_STATES_DEPENDENT:
+                nm = self._current_narrative_map() if has_project else None
+                action.setEnabled(has_project and nm is not None and len(nm.relationship_state) >= 2)
+            elif key in self.STATE_TRANSITION_DEPENDENT:
+                nm = self._current_narrative_map() if has_project else None
+                action.setEnabled(has_project and nm is not None and bool(nm.state_transition))
             elif key in self.PROJECT_DEPENDENT:
                 action.setEnabled(has_project)
             else:
@@ -542,8 +587,12 @@ class MainWindow(QMainWindow):
                 # dedicated file next to the project file
                 if self.journeys_workspace is not None:
                     nm = self.project_service.current_project.narrative_maps[0]
-                    LayoutService.save_workspace_layout(
-                        file_path, nm.id, self.journeys_workspace.collect_workspace_layout())
+                    layout = self.journeys_workspace.collect_workspace_layout()
+                    if self.relationships_workspace is not None:  # TSK57: same file, state_nodes keys
+                        rel_layout = self.relationships_workspace.collect_workspace_layout()
+                        layout.state_nodes = rel_layout.state_nodes
+                        layout.state_transition_connections = rel_layout.state_transition_connections
+                    LayoutService.save_workspace_layout(file_path, nm.id, layout)
                 # RG067: agent card positions are persisted at project level
                 if self.agents_workspace is not None:
                     LayoutService.save_project_layout(
@@ -656,6 +705,26 @@ class MainWindow(QMainWindow):
 
         workspace.selection_changed.connect(self._on_journeys_selection_changed)
 
+        # Relationships view (TSK57): graph of state cards + state transitions,
+        # with the same filters side panel as "Journeys"; state layouts are read
+        # from the same per-map layout file (state_nodes keys, RG060)
+        rel_workspace = RelationshipsWorkspace(narrative_map=nm, info_bar=self.info_bar, main_window=self)
+        rel_workspace.state_transition_created.connect(self._on_state_transition_created)
+        rel_workspace.workspace_modified.connect(self._on_workspace_modified)
+        rel_workspace.context_menu_requested.connect(self._show_relationships_context_menu)
+        relationships_panel = FiltersSidePanel(project=project, narrative_map=nm)
+        relationships_panel.journey_filter_requested.connect(self._on_journey_filter_requested)
+        relationships_panel.agent_filter_requested.connect(self._set_agent_filter)
+        relationships_splitter = SidePanelSplitter(rel_workspace, relationships_panel, parent=self.relationships_page)
+        self.relationships_page.layout().addWidget(relationships_splitter)
+        self.relationships_workspace = rel_workspace
+        self.relationships_splitter = relationships_splitter
+        self.relationships_panel = relationships_panel
+        if saved is not None:
+            rel_workspace.populate_from_layout(saved, nm)
+        else:
+            rel_workspace.populate_default(nm)
+
         # TSK38: the "Preview" page - reading preview (PreviewWorkspace) + the
         # same filters side panel as "Journeys" (show_block_list=False); the
         # splitter lives at page level
@@ -673,7 +742,7 @@ class MainWindow(QMainWindow):
         # shared by the map views during the session but NOT persisted
         # (decision session 11): every project creation/open starts at the
         # standard width (PANEL_WIDTH_PX), whatever user_state.json holds
-        for sp in (self.journeys_splitter, self.preview_splitter):
+        for sp in (self.journeys_splitter, self.relationships_splitter, self.preview_splitter):
             sp.panel_width_changed.connect(lambda w, src=sp: self._on_side_panel_width_changed(w, src))
             sp.set_panel_width(PANEL_WIDTH_PX)
 
@@ -681,10 +750,14 @@ class MainWindow(QMainWindow):
         # (map views only — never applied to the "Agents" view)
         self.journey_filter_active = False
         workspace.set_journey_filter_active(False)
+        rel_workspace.set_journey_filter_active(False)
         self.agent_filter_agent_id = None
         workspace.set_agent_filter(None)
+        rel_workspace.set_agent_filter(None)
         if self.journeys_panel is not None:  # TSK33: build the "Journeys" panel combos (filters off, RG047)
             self.journeys_panel.refresh()
+        if self.relationships_panel is not None:  # TSK57: "Relationships" panel combos
+            self.relationships_panel.refresh()
         if self.preview_panel is not None:  # TSK38: build the "Preview" panel combos (filters off, RG047)
             self.preview_panel.refresh()
         self._rebuild_journey_menu()
@@ -707,12 +780,19 @@ class MainWindow(QMainWindow):
             self.agents_workspace.setParent(None)
             self.agents_workspace.deleteLater()
             self.agents_workspace = None
+        if self.relationships_splitter is not None:  # TSK57: also destroys the side panel
+            self.relationships_splitter.setParent(None)
+            self.relationships_splitter.deleteLater()
+            self.relationships_splitter = None
+            self.relationships_workspace = None
+            self.relationships_panel = None
         if self.preview_splitter is not None:  # TSK38: also destroys the preview + side panel
             self.preview_splitter.setParent(None)
             self.preview_splitter.deleteLater()
             self.preview_splitter = None
             self.preview_workspace = None
             self.preview_panel = None
+        self._last_journeys_block_id = None
         self.journey_filter_active = False
         self.agent_filter_agent_id = None
         self.tab_bar.hide()
@@ -731,8 +811,19 @@ class MainWindow(QMainWindow):
         if tab_name == "Preview" and self.preview_workspace is not None:
             # TSK38: regenerate the reading preview on each switch to the view
             self._refresh_preview()
+        if tab_name == "Relationships" and self.relationships_workspace is not None:
+            # FN032: highlight the states anchored to the block selected in "Journeys"
+            block_id = self._last_journeys_block_id
+            if block_id is not None:
+                nm = self._current_narrative_map()
+                anchored = [s for s in nm.relationship_state if s.anchor_block_id == block_id] if nm else []
+                if anchored:
+                    self.relationships_workspace.focus_state(anchored[0].id)
+
     def _on_journeys_selection_changed(self, item):
-        """Menu states follow the current selection in the "Journeys" view."""
+        """Track the block selected in "Journeys" (FN032 cross-navigation) and
+        refresh the menu states."""
+        self._last_journeys_block_id = item.entity.id if isinstance(item, BlockNode) else None
         self._update_menu_state()  # TSK39 (1.3/1.5/1.7): menu states follow the selection
 
     # ---------------------------------------------------------------------
@@ -865,7 +956,7 @@ class MainWindow(QMainWindow):
             return
         self._syncing_panel_width = True
         try:
-            splitters = [self.journeys_splitter, self.preview_splitter]
+            splitters = [self.journeys_splitter, self.relationships_splitter, self.preview_splitter]
             for sp in splitters:
                 if sp is not None and sp is not source:
                     sp.set_panel_width(width)
@@ -878,6 +969,8 @@ class MainWindow(QMainWindow):
         current filters are kept."""
         if self.journeys_panel is not None:
             self.journeys_panel.refresh()
+        if self.relationships_panel is not None:  # TSK57: resync the "Relationships" side panel
+            self.relationships_panel.refresh()
         if self.preview_panel is not None:  # TSK38: resync the "Preview" side panel
             self.preview_panel.refresh()
 
@@ -981,8 +1074,12 @@ class MainWindow(QMainWindow):
                     self.activate_journey_usecase.execute(default, mark_modified=False)
         if self.journeys_workspace is not None:
             self.journeys_workspace.set_journey_filter_active(active)
+        if self.relationships_workspace is not None:  # TSK57: RG075 on state cards
+            self.relationships_workspace.set_journey_filter_active(active)
         if self.journeys_panel is not None:  # TSK33: resync the "Journeys" side panel
             self.journeys_panel.set_journey_filter_active(active)
+        if self.relationships_panel is not None:  # TSK57: resync the "Relationships" side panel
+            self.relationships_panel.set_journey_filter_active(active)
         if self.preview_panel is not None:  # TSK38: resync the "Preview" side panel
             self.preview_panel.set_journey_filter_active(active)
         if self.tab_bar.currentTab() == "Preview":  # TSK38: the preview is dynamic under the filters
@@ -1014,8 +1111,12 @@ class MainWindow(QMainWindow):
         self.agent_filter_agent_id = agent_id
         if self.journeys_workspace is not None:
             self.journeys_workspace.set_agent_filter(agent_id)
+        if self.relationships_workspace is not None:  # TSK57: RG077 dual - StateAgent here
+            self.relationships_workspace.set_agent_filter(agent_id)
         if self.journeys_panel is not None:  # TSK33: resync the "Journeys" side panel
             self.journeys_panel.set_agent_filter(agent_id)
+        if self.relationships_panel is not None:  # TSK57: resync the "Relationships" side panel
+            self.relationships_panel.set_agent_filter(agent_id)
         if self.preview_panel is not None:  # TSK38: resync the "Preview" side panel
             self.preview_panel.set_agent_filter(agent_id)
         if self.tab_bar.currentTab() == "Preview":  # TSK38: the preview is dynamic under the filters
@@ -1190,6 +1291,201 @@ class MainWindow(QMainWindow):
     def _refresh_participation_badges(self):
         if self.journeys_workspace is not None:
             self.journeys_workspace.refresh_all_participation_badges()
+
+    # ---------------------------------------------------------------------
+    # Relationship states and state transitions (FN034/FN040, SU011/SU013) - TSK57
+    # ---------------------------------------------------------------------
+    def _select_state(self, title: str = "Select State"):
+        """State selection dialog (FN034); None when cancelled or no state."""
+        project = self.project_service.current_project
+        nm = self._current_narrative_map()
+        if project is None or nm is None or not nm.relationship_state:
+            return None
+        dialog = StateSelectionDialog(nm.relationship_state, nm, parent=self, title=title)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        return dialog.get_selected_state()
+
+    def _select_state_transition(self, title: str = "Select State Transition"):
+        """State-transition selection dialog (FN040); None when cancelled or none."""
+        nm = self._current_narrative_map()
+        if nm is None or not nm.state_transition:
+            return None
+        dialog = StateTransitionSelectionDialog(nm.state_transition, nm, parent=self, title=title)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        return dialog.get_selected_transition()
+
+    def _new_state(self):
+        """FN034: create a relationship state (creation dialog); switch to the
+        "Relationships" view and place the new card in the visible area."""
+        project = self.project_service.current_project
+        nm = self._current_narrative_map()
+        if project is None or nm is None:
+            return
+        self.tab_bar.setCurrentTab("Relationships")
+        dialog = StateDialog(project.agent, nm, parent=self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        values = dialog.get_values()
+        try:
+            state = self.create_state_usecase.execute(
+                values['lb'], values['typ'], values['anchor_block_id'], values['agent_ids'],
+                note=values['note'], content=values['content'])
+        except ValueError as e:  # RG072 anchoring rule, FN037 type, unknown ids
+            self.info_bar.show_message(f"State refused: {e}")
+            return
+        if self.relationships_workspace is not None:
+            x, y = self.relationships_workspace.next_free_creation_position()
+            layout = LayoutService.create_node_layout(
+                node_id=state.id, node_type=state.typ, x=x, y=y)
+            self.relationships_workspace.create_state_node(state, layout, select=True)
+        self.info_bar.show_message(f"State '{state.lb}' created")
+        self._update_menu_state()
+
+    def _edit_state(self, state=None):
+        """FN034: edit a relationship state (selection + edition dialogs)."""
+        if state is None:
+            state = self._select_state("Edit State")
+        if state is None:
+            return
+        project = self.project_service.current_project
+        nm = self._current_narrative_map()
+        dialog = StateDialog(project.agent, nm, entity=state, parent=self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        values = dialog.get_values()
+        try:
+            self.update_state_usecase.execute(
+                state, lb=values['lb'], typ=values['typ'], anchor_block_id=values['anchor_block_id'],
+                agent_ids=values['agent_ids'], note=values['note'], content=values['content'])
+        except ValueError as e:  # RG072 anchoring rule on the resulting pair
+            self.info_bar.show_message(f"State refused: {e}")
+            return
+        if self.relationships_workspace is not None:
+            node = self.relationships_workspace.find_state_node(state.id)
+            if node is not None:
+                node.update_entity_data()
+                self.relationships_workspace.refresh_anchor_badge(node)
+        self.info_bar.show_message(f"State '{state.lb}' updated")
+        self._update_menu_state()
+
+    def _delete_state(self, state=None):
+        """FN034/RG076: delete a relationship state (with its cascade), with
+        prior confirmation."""
+        if state is None:
+            state = self._select_state("Delete State")
+        if state is None:
+            return
+        reply = QMessageBox.question(
+            self, "Confirmation",
+            f"Delete the state '{state.lb}' (anchor block #{state.anchor_block_id}) "
+            f"and its state transitions (RG076)?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+        if self.delete_state_usecase.execute(state.id):
+            if self.relationships_workspace is not None:
+                node = self.relationships_workspace.find_state_node(state.id)
+                self.relationships_workspace.remove_node(node)
+            self.info_bar.show_message("State deleted")
+        self._update_menu_state()
+
+    def _start_state_transition_creation(self):
+        """FN040: enter state-transition creation mode in the "Relationships"
+        view (trace from the source state's outgoing port)."""
+        if self.relationships_workspace is not None:
+            self.tab_bar.setCurrentTab("Relationships")
+            self.relationships_workspace.enter_transition_creation_mode()
+            self.info_bar.show_message(
+                "Click the outgoing port (right) of the source state, then the incoming port (left) of the target state")
+
+    def _on_state_transition_created(self, source_node, target_node):
+        """Apply the state-transition creation use case (RG073/RG074
+        validation); the workspace never writes the model (RG058)."""
+        transition = self.create_state_transition_usecase.execute(
+            source_node.entity.id, target_node.entity.id)
+        if transition is None:
+            self.info_bar.show_message(
+                "State transition refused: duplicate ordered pair (RG073) or cycle in a journey (RG074)")
+            return
+        self.relationships_workspace.create_state_connection(
+            source_node, target_node, transition, select=True)
+        self._update_menu_state()
+
+    def _edit_state_transition(self):
+        """FN040: edit a state transition (note only)."""
+        transition = self._select_state_transition("Edit State Transition")
+        if transition is None:
+            return
+        nm = self._current_narrative_map()
+        dialog = StateTransitionDialog(nm, transition=transition, parent=self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        values = dialog.get_values()
+        self.update_state_transition_usecase.execute(transition, note=values['note'])
+        self.info_bar.show_message("State transition updated")
+        self._update_menu_state()
+
+    def _delete_state_transition(self):
+        """FN040: delete a state transition, with prior confirmation."""
+        transition = self._select_state_transition("Delete State Transition")
+        if transition is None:
+            return
+        reply = QMessageBox.question(
+            self, "Confirmation", "Delete this state transition?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+        if self.delete_state_transition_usecase.execute(transition.id):
+            if self.relationships_workspace is not None:
+                for item in list(self.relationships_workspace.scene.items()):
+                    if isinstance(item, Connection) and item.get_relation_id() == transition.id:
+                        self.relationships_workspace.remove_connection(item)
+                        break
+            self.info_bar.show_message("State transition deleted")
+        self._update_menu_state()
+
+    def _view_state_anchor_in_journeys(self, state):
+        """FN032/RG056: switch to "Journeys" and focus the state's anchor block."""
+        self.tab_bar.setCurrentTab("Journeys")
+        if self.journeys_workspace is not None:
+            self.journeys_workspace.focus_block(state.anchor_block_id)
+
+    def _show_relationships_context_menu(self, item, global_pos):
+        """RG055 + FN036: context menu of the "Relationships" view - on a state
+        card or a state transition, the entries of `Project > Relations` (same
+        actions/enabled states), plus "View in Journeys view" (FN032) on a
+        state card; on the empty grid, the creation entries."""
+        menu = QMenu(self)
+        menu.setStyleSheet(theme.CONTEXT_MENU_STYLESHEET)
+        if isinstance(item, StateNode):
+            for key in ('relationships_new', 'relationships_edit', 'relationships_delete'):
+                menu.addAction(self.menu_actions[key])
+            trans_menu = menu.addMenu("Transitions")
+            for key in ('state_transitions_new', 'state_transitions_edit', 'state_transitions_delete'):
+                trans_menu.addAction(self.menu_actions[key])
+            menu.addSeparator()
+            view_action = menu.addAction("View in Journeys view")
+            action = menu.exec(global_pos)
+            if action is view_action:
+                self._view_state_anchor_in_journeys(item.entity)
+            elif action is self.menu_actions['relationships_edit']:
+                self._edit_state(item.entity)
+            elif action is self.menu_actions['relationships_delete']:
+                self._delete_state(item.entity)
+            return
+        if isinstance(item, Connection):
+            for key in ('state_transitions_edit', 'state_transitions_delete'):
+                menu.addAction(self.menu_actions[key])
+            menu.exec(global_pos)
+            return
+        # empty grid: creation entries (context-menu labels)
+        new_state_action = menu.addAction("New State", lambda: self._new_state())
+        new_state_action.setEnabled(self.menu_actions['relationships_new'].isEnabled())
+        new_transition_action = menu.addAction("New Transition", self._start_state_transition_creation)
+        new_transition_action.setEnabled(self.menu_actions['state_transitions_new'].isEnabled())
+        menu.exec(global_pos)
 
     # ---------------------------------------------------------------------
     # Edition dialogs (FN015/FN021/FN024/FN038) - TSK12

@@ -64,6 +64,16 @@ def block_color(block_type: str) -> str:
     return BLOCK_TYPE_COLORS.get(block_type, BLOCK_SCENE_COLOR)
 
 
+def state_type_color(state_type: str) -> str:
+    """Return the configured color of a relationship state type: the
+    `state_type_colors` list (config.json) indexed on `state_types`."""
+    state_types = _get_config("state_types", ["initial", "evolution", "pivot", "condition", "final"])
+    colors = _get_config("state_type_colors", [])
+    if state_type in state_types and state_types.index(state_type) < len(colors):
+        return colors[state_types.index(state_type)]
+    return colors[1] if len(colors) > 1 else (colors[0] if colors else "#E5C07B")  # evolution fallback
+
+
 # Typography (charter 98)
 FONT_FAMILY = _get_config("node_font_family", "Segoe UI")
 MENU_FONT_SIZE_PX = _get_config("menu_font_size_px", 12)
