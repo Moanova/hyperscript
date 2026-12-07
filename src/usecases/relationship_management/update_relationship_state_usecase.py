@@ -42,6 +42,8 @@ class UpdateRelationshipStateUseCase:
             if ParticipationService.get_block(narrative_map, anchor_block_id) is None:
                 raise ValueError("Unknown anchor block id")
             state.anchor_block_id = anchor_block_id
+        # RG072: the resulting (type, anchor) pair must satisfy the anchoring rule
+        RelationshipService.check_anchor_for_type(narrative_map, state.typ, state.anchor_block_id)
         if agent_ids is not None:
             for agent_id in agent_ids:
                 if ParticipationService.get_agent(project, agent_id) is None:

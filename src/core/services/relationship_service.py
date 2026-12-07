@@ -21,7 +21,7 @@ No Qt dependency (RG058).
 from typing import Dict, List, Optional
 
 from config.config_loader import get as _get_config
-from core.models.data_model import (Agent, NarrativeMap, Project,
+from core.models.data_model import (Agent, Block, NarrativeMap, Project,
                                     Relationship_state, State_transition, StateAgent)
 
 
@@ -94,6 +94,102 @@ class RelationshipService:
         if agent_by_id is not None:
             return [agent_by_id[a] for a in ids if a in agent_by_id]
         return []
+
+
+    # ------------------------------------------------------------------
+    # Anchor ordering and type-based anchoring (FN034 dialog, RG072)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def block_min_rank(narrative_map: NarrativeMap, block_id: int) -> int:
+        """Minimum rank of a block across all journeys (its journey_node
+        sequence_order values, RG044); 0 when the block has no attachment."""
+        ranks = [jn.sequence_order for jn in narrative_map.journey_node
+                 if jn.block_id == block_id]
+        return min(ranks) if ranks else 0
+
+    @staticmethod
+    def ordered_anchor_block_ids(narrative_map: NarrativeMap) -> List[int]:
+        """Block ids ordered by minimum rank across all journeys (ties by block
+        id) - the FN034 ordering rule for the anchor block list of the state
+        creation/edit dialog."""
+        return sorted((b.id for b in narrative_map.block),
+                      key=lambda bid: (RelationshipService.block_min_rank(narrative_map, bid), bid))
+
+    @staticmethod
+    def get_start_block(narrative_map: NarrativeMap) -> Optional[Block]:
+        """The unique Start block of the map (RG025/RG068), or None."""
+        return next((b for b in narrative_map.block if b.typ == "Start"), None)
+
+    @staticmethod
+    def check_anchor_for_type(narrative_map: NarrativeMap, typ: str, anchor_block_id: int) -> None:
+        """RG072: anchoring depends on the state type - an `initial` state must be
+        anchored to the map's unique Start block (RG068); a `final` state to an
+        End block; the other types (evolution, pivot, condition) anchor freely to
+        any narrative block. Raises ValueError on violation."""
+        anchor = next((b for b in narrative_map.block if b.id == anchor_block_id), None)
+        if anchor is None:
+            raise ValueError("Unknown anchor block id")
+        if typ == "initial":
+            start = RelationshipService.get_start_block(narrative_map)
+            if start is None or anchor.id != start.id:
+                raise ValueError("An 'initial' state must be anchored to the Start block (RG072)")
+        elif typ == "final":
+            if anchor.typ != "End":
+                raise ValueError("A 'final' state must be anchored to an End block (RG072)")
+
+    # ------------------------------------------------------------------
+    # State transitions (RG073/RG074/RG075)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def find_state_transition(narrative_map: NarrativeMap,
+                              from_state_id: int, to_state_id: int) -> Optional[State_transition]:
+        """RG073: the unique state transition of the ordered (source, target)
+        pair, or None."""
+        for t in narrative_map.state_transition:
+            if t.from_state_id == from_state_id and t.to_state_id == to_state_id:
+                return t
+        return None
+
+    @staticmethod
+    def states_of_journey(narrative_map: NarrativeMap, journey_id: int) -> List[Relationship_state]:
+        """RG075: the relationship states belonging to a journey = those whose
+        anchor block is attached to it (derived, never stored)."""
+        anchor_ids = {jn.block_id for jn in narrative_map.journey_node
+                      if jn.journey_id == journey_id}
+        return [s for s in narrative_map.relationship_state if s.anchor_block_id in anchor_ids]
+
+    @staticmethod
+    def would_create_cycle(narrative_map: NarrativeMap,
+                           from_state_id: int, to_state_id: int) -> bool:
+        """RG074: adding the transition from -> to creates a cycle in the state
+        sequence of a journey iff, within that journey's states (anchor blocks
+        attached to it), `to` can already reach `from`. Branching at
+        pivot/condition states stays possible at the graph level."""
+        if from_state_id == to_state_id:
+            return True
+        anchor_of = {s.id: s.anchor_block_id for s in narrative_map.relationship_state}
+        if from_state_id not in anchor_of or to_state_id not in anchor_of:
+            return False
+        journeys_of = lambda bid: {jn.journey_id for jn in narrative_map.journey_node
+                                   if jn.block_id == bid}
+        common = journeys_of(anchor_of[from_state_id]) & journeys_of(anchor_of[to_state_id])
+        adjacency: Dict[int, List[int]] = {}
+        for t in narrative_map.state_transition:
+            adjacency.setdefault(t.from_state_id, []).append(t.to_state_id)
+        for journey_id in common:
+            state_ids = {s.id for s in RelationshipService.states_of_journey(narrative_map, journey_id)}
+            # BFS from `to` to `from` inside this journey's subgraph
+            seen = {to_state_id}
+            stack = [to_state_id]
+            while stack:
+                current = stack.pop()
+                if current == from_state_id:
+                    return True
+                for nxt in adjacency.get(current, []):
+                    if nxt in state_ids and nxt not in seen:
+                        seen.add(nxt)
+                        stack.append(nxt)
+        return False
 
     @staticmethod
     def remove_state_cascade(narrative_map: NarrativeMap, state_id: int) -> Dict[str, list]:

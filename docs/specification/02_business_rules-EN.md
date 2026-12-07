@@ -307,7 +307,7 @@
 - **Classification** : 2. Narrative map structure
 
 ## RG072
-- **Description**: The anchoring of a relationship state depends on its type: an**initial** state is anchored to the map's**Start** block (unique, RG068); a**final** state is anchored to the**End** block of the relevant journey; for the other state types (evolution, pivot, condition), the anchoring rule will be specified later. These constraints are enforced on creation and on edit, in the edit dialog.
+- **Description**: The anchoring of a relationship state depends on its type: an**initial** state is anchored to the map's**Start** block (unique, RG068); a**final** state is anchored to the**End** block of the relevant journey; for the other state types (evolution, pivot, condition), anchoring is free: any narrative block is allowed. These constraints are enforced on creation and on edit, in the edit dialog.
 - **Classification** : 2. Narrative map structure
 
 ## RG073

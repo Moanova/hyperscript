@@ -389,7 +389,7 @@
 - **References**: SU011; menu "Project › Relations".
 - **Expected behavior**:
  - The state type is chosen from the state type list of the configuration file (FN037).
- - The state is **mandatorily anchored to a single narrative block**; depending on the state type (business rules): the initial state is anchored to the map's Start block, the final state to the End block of the relevant journey; anchoring of the other state types will be specified later.
+ - The state is **mandatorily anchored to a single narrative block**; depending on the state type (business rules): the initial state is anchored to the map's Start block, the final state to the End block of the relevant journey; anchoring of the other state types is free: any narrative block is allowed.
  - The **agents participating in the state** are chosen at creation and editable on update (several agents possible); the same agent appears only once per state.
  - In the creation/edit dialog, the anchor block list is ordered by minimum rank across all journeys (ties by block identifier) — same rule as the block list of the "Journeys" view side panel.
  - Journey membership is **derived from the anchor block**: a state belongs to a journey iff its anchor block does.

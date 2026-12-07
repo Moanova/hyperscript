@@ -122,3 +122,89 @@ def test_serialization_round_trip_and_legacy_key_ignored():
     nm3 = NarrativeMap.from_dict(legacy)
     assert nm3.relationship_state != [] and nm3.state_agent != []
     assert not hasattr(nm3, 'relationship')
+
+
+def test_rg072_anchor_for_type():
+    """RG072: initial -> unique Start block; final -> an End block; the other
+    types (evolution, pivot, condition) anchor freely to any block."""
+    from core.models.data_model import Block
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    start = nm.block[0]  # Start
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    end = Block(id=nm.get_next_id('block'), lb="E1", typ="End")
+    nm.block.append(end)
+    RelationshipService.check_anchor_for_type(nm, "initial", start.id)      # ok
+    RelationshipService.check_anchor_for_type(nm, "final", end.id)          # ok
+    RelationshipService.check_anchor_for_type(nm, "evolution", s1.id)       # free
+    RelationshipService.check_anchor_for_type(nm, "pivot", start.id)        # free
+    RelationshipService.check_anchor_for_type(nm, "condition", s1.id)       # free
+    with pytest.raises(ValueError):  # initial anywhere but Start refused
+        RelationshipService.check_anchor_for_type(nm, "initial", s1.id)
+    with pytest.raises(ValueError):  # final on a non-End block refused
+        RelationshipService.check_anchor_for_type(nm, "final", s1.id)
+    with pytest.raises(ValueError):  # unknown anchor
+        RelationshipService.check_anchor_for_type(nm, "evolution", 999)
+
+
+def test_fn034_ordered_anchor_block_ids_min_rank_then_id():
+    from core.services.journey_service import JourneyService
+    from core.services.journey_sequence_service import JourneySequenceService
+    from usecases.view_management import CreateTransitionUseCase
+    from usecases.journey_management import CreateJourneyUseCase
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    start = nm.block[0]  # rank 0 in the default journey
+    j2 = CreateJourneyUseCase(service).execute(lb="J2")  # Start auto-attached (RG068)
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    s2 = CreateBlockUseCase(service).execute("Scene", lb="S2")
+    JourneyService.set_block_attachments(nm, s1.id, [j2.id])
+    JourneyService.set_block_attachments(nm, s2.id, [nm.journey[0].id, j2.id])
+    CreateTransitionUseCase(service).execute(start.id, s1.id)
+    CreateTransitionUseCase(service).execute(start.id, s2.id)
+    JourneySequenceService.recompute_all(nm)  # RG044
+    # min ranks: start 0; s1 1 (j2); s2 min(1, 2) = 1 -> tie -> by id
+    assert RelationshipService.ordered_anchor_block_ids(nm) == [start.id, s1.id, s2.id]
+
+
+def test_rg074_would_create_cycle():
+    """RG074: a transition creating a cycle in a journey's state sequence is
+    detected; branching (pivot/condition) and divergence between journeys are
+    not cycles."""
+    from core.services.journey_service import JourneyService
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    start = nm.block[0]
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    s2 = CreateBlockUseCase(service).execute("Scene", lb="S2")
+    st_a = make_state(nm, start.id, "initial", "A")
+    nm.relationship_state.append(st_a)
+    st_b = make_state(nm, s1.id, "evolution", "B")
+    nm.relationship_state.append(st_b)
+    st_c = make_state(nm, s2.id, "final", "C")
+    nm.relationship_state.append(st_c)
+    # A->B->C fine, no cycle yet
+    assert RelationshipService.would_create_cycle(nm, st_a.id, st_b.id) is False
+    nm.state_transition.append(State_transition(id=nm.get_next_id('state_transition'),
+                                                from_state_id=st_a.id, to_state_id=st_b.id))
+    nm.state_transition.append(State_transition(id=nm.get_next_id('state_transition'),
+                                                from_state_id=st_b.id, to_state_id=st_c.id))
+    # C->A would close a cycle in the (single) journey -> refused
+    assert RelationshipService.would_create_cycle(nm, st_c.id, st_a.id) is True
+    # self-loop refused
+    assert RelationshipService.would_create_cycle(nm, st_a.id, st_a.id) is True
+    # a transition between states of different journeys is not a cycle here
+    j2 = JourneyService.attach_block(nm, s2.id, nm.journey[0].id)  # s2 already in j1; no-op safe
+    assert RelationshipService.would_create_cycle(nm, st_a.id, st_c.id) is False  # A->C: no path C->A
+
+
+def test_rg073_find_state_transition_ordered_pair():
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    st1 = make_state(nm, nm.block[0].id, "initial", "A")
+    st2 = make_state(nm, nm.block[0].id, "evolution", "B")
+    tr = State_transition(id=nm.get_next_id('state_transition'),
+                          from_state_id=st1.id, to_state_id=st2.id)
+    nm.state_transition.append(tr)
+    assert RelationshipService.find_state_transition(nm, st1.id, st2.id) is tr
+    assert RelationshipService.find_state_transition(nm, st2.id, st1.id) is None  # ordered pair

@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK55 (modèle de données v2 des états de relation) implémentée + tests passés → Review — état : **To do 5 · Doing 0 · Review 1 · Done 54** (60 tâches).
+- **Dernière modification** : 07-12-2026 — TSK56 (services/use cases RG071–RG077 : RG072 ancrage, RG073/RG074 transitions d’état FN040) implémentée + tests passés → Review ; décision actée : ancrage libre pour evolution/pivot/condition — état : **To do 4 · Doing 0 · Review 2 · Done 54** (60 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -41,7 +41,6 @@
 ### To do
 
 - [ ] TSK52 — Structure post-MVP (plan TSK43 pt 9)
-- [ ] TSK56 — Services et use cases du mécanisme états de relation (RG071–RG077)
 - [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
 - [ ] TSK58 — Filtres parcours/agent dual (FN029, FN039/RG077) + restitution Preview/export (FN033/FN013)
 - [ ] TSK59 — Tests (unitaires + offscreen) + matrice de traçabilité (RG071–RG077, FN034/FN036/FN037/FN040)
@@ -50,6 +49,7 @@
 
 ### Review
 
+- [ ] TSK56 — Services et use cases du mécanisme états de relation (RG071–RG077)
 - [ ] TSK55 — Modèle de données v2 des états de relation (`Relationship_state`/`State_transition`/`StateAgent`, sérialisation JSON, `state_types` en config)
 
 ### Done

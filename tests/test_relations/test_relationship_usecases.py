@@ -110,7 +110,7 @@ def test_fn034_delete_state_cascades():
     a1 = make_agents(service, n=1)[0]
     start = nm.block[0]
     st1 = CreateRelationshipStateUseCase(service).execute("s1", "initial", start.id, [a1.id])
-    st2 = CreateRelationshipStateUseCase(service).execute("s2", "final", start.id, [a1.id])
+    st2 = CreateRelationshipStateUseCase(service).execute("s2", "evolution", start.id, [a1.id])
     nm.state_transition.append(State_transition(
         id=nm.get_next_id('state_transition'), from_state_id=st1.id, to_state_id=st2.id))
     assert DeleteRelationshipStateUseCase(service).execute(st1.id) is True
@@ -119,3 +119,42 @@ def test_fn034_delete_state_cascades():
     assert [sa.state_id for sa in nm.state_agent] == [st2.id]  # its links cascaded
     assert service.is_modified is True
     assert DeleteRelationshipStateUseCase(service).execute(st1.id) is False  # already gone
+
+
+def test_rg072_create_initial_must_anchor_start_final_must_anchor_end():
+    """RG072 applied by the use cases: initial -> Start block only, final ->
+    End block only, other types free."""
+    from core.models.data_model import Block
+    from core.services.journey_service import JourneyService
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    a1 = make_agents(service, n=1)[0]
+    start = nm.block[0]
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    end = Block(id=nm.get_next_id('block'), lb="E1", typ="End")
+    nm.block.append(end)
+    JourneyService.attach_block(nm, end.id, nm.journey[0].id)
+    uc = CreateRelationshipStateUseCase(service)
+    with pytest.raises(ValueError):  # initial on a Scene refused
+        uc.execute("s", "initial", s1.id, [a1.id])
+    with pytest.raises(ValueError):  # final on Start refused
+        uc.execute("s", "final", start.id, [a1.id])
+    assert uc.execute("s", "initial", start.id, [a1.id]) is not None
+    assert uc.execute("s", "final", end.id, [a1.id]) is not None
+    assert uc.execute("s", "pivot", s1.id, [a1.id]) is not None  # free anchoring
+
+
+def test_rg072_update_revalidates_type_anchor_pair():
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    a1 = make_agents(service, n=1)[0]
+    start = nm.block[0]
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    state = CreateRelationshipStateUseCase(service).execute("s", "evolution", s1.id, [a1.id])
+    # changing the type to initial while anchored on a Scene -> refused
+    with pytest.raises(ValueError):
+        UpdateRelationshipStateUseCase(service).execute(state, typ="initial")
+    # moving the anchor to Start while still evolution -> allowed (free), then
+    # switching to initial becomes valid
+    UpdateRelationshipStateUseCase(service).execute(state, anchor_block_id=start.id)
+    assert UpdateRelationshipStateUseCase(service).execute(state, typ="initial") is state

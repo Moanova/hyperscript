@@ -195,7 +195,7 @@
 - **Complément** :
  - Une relation entre agents est la **chaîne de ses états**; elle peut impliquer**plusieurs agents** — les agents participant à un état sont choisis à la création et modifiables à l'édition.
  - Le **type d'état** est lu dans la liste des types d'état définie en configuration : initial, evolution, pivot, condition, final.
- - L'état est **obligatoirement ancré à un unique bloc narratif**; selon le type d'état (règles de gestion) : l'état initial est ancré au bloc Début de la carte, l'état final au bloc Fin du parcours concerné; l'ancrage des autres types d'état sera décidé ultérieurement.
+ - L'état est **obligatoirement ancré à un unique bloc narratif**; selon le type d'état (règles de gestion) : l'état initial est ancré au bloc Début de la carte, l'état final au bloc Fin du parcours concerné; l'ancrage des autres types d'état est libre : tout bloc narratif convient.
  - L'appartenance aux parcours est **dérivée** : un état appartient à un parcours si et seulement si son bloc d'ancrage y appartient.
  - La suppression d'un agent entraîne la suppression de ses participations aux états de relation; celle d'un bloc entraîne la suppression en cascade des états qui y sont ancrés et de leurs transitions.
  - Toute création, modification ou suppression d'un état marque la carte, donc le projet, comme modifiés.

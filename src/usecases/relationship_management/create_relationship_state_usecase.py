@@ -36,6 +36,7 @@ class CreateRelationshipStateUseCase:
                              f"Must be one of: {RelationshipService.state_types()}")
         if ParticipationService.get_block(narrative_map, anchor_block_id) is None:
             raise ValueError("Unknown anchor block id")
+        RelationshipService.check_anchor_for_type(narrative_map, typ, anchor_block_id)  # RG072
         for agent_id in agent_ids:
             if ParticipationService.get_agent(project, agent_id) is None:
                 raise ValueError("Unknown agent id")

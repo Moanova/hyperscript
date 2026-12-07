@@ -194,7 +194,7 @@
 - **Details**:
  - A relationship between agents is the **chain of its states**; it may involve**several agents** — the agents participating in a state are chosen at creation and editable on update.
  - The **state type** is read from the configured list of state types: initial, evolution, pivot, condition, final.
- - The state is **mandatorily anchored to a single narrative block**; depending on the state type (business rules): the initial state is anchored to the map's Start block, the final state to the End block of the relevant journey; anchoring of the other state types will be decided later.
+ - The state is **mandatorily anchored to a single narrative block**; depending on the state type (business rules): the initial state is anchored to the map's Start block, the final state to the End block of the relevant journey; anchoring of the other state types is free: any narrative block is allowed.
  - **Derived journey membership**: a state belongs to a journey iff its anchor block does.
  - Deleting an agent deletes its participations in relationship states; deleting a block cascades to the states anchored to it and their transitions.
  - Any creation, modification or deletion of a state marks the map, and therefore the project, as modified.
