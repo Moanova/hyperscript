@@ -25,10 +25,10 @@ QTextBrowser). Decisions (docs/conception/05_preview-FR/EN.md, TSK37):
   the main flow, grouped by chain and marked (RG044 already appends unreachable
   attached blocks after the reachable ones; nothing is omitted);
 - journey=None -> all journeys; journey=J -> J only (active journey filter);
-  agent_id -> the agent filter (RG063 in the map views: blocks the agent
-  participates in, transitions with both endpoints visible; RG077 in the
-  preview: relationship states the agent participates in; intersection with
-  the journey filter RG064); elements outside the filters are omitted;
+  agent_id -> the agent filter. In the preview it acts directly on the
+  relationship states the agent participates in (RG077, via StateAgent) - the
+  "Relationships:" lines are filtered, the blocks are not; intersected with
+  the journey filter (RG064). Elements outside the filters are omitted;
 - links are inert anchors (passive scroll only in the workspace); notes are
   resolved through build_note_index (anchors "#note-<kind>-<id>");
 - the preview never marks the map nor the project as modified (read-only).
@@ -120,13 +120,18 @@ class PreviewService:
         """Return the reading preview HTML of the map.
 
         journey: None -> all journeys; a Journey -> that journey only (active
-        journey filter). agent_id: agent filter (RG063), intersected with the
-        journey filter (RG064). Elements outside the filters are omitted.
+        journey filter). agent_id: agent filter (RG077 in the preview: acts on
+        the relationship states the agent participates in, not on the blocks),
+        intersected with the journey filter (RG064). Elements outside the
+        filters are omitted.
         """
-        visible: Set[int] = JourneyFilterService.visible_block_ids(
-            narrative_map, journey.id if journey is not None else None)
+        journey_id = journey.id if journey is not None else None
+        visible: Set[int] = JourneyFilterService.visible_block_ids(narrative_map, journey_id)
+        # RG077 (preview): the agent filter selects the relationship states, not the blocks
+        visible_state_ids: Optional[Set[int]] = None
         if agent_id is not None:
-            visible &= AgentFilterService.visible_block_ids(narrative_map, agent_id)
+            visible_state_ids = AgentFilterService.visible_relationship_state_ids(narrative_map, agent_id)
+            visible_state_ids &= JourneyFilterService.visible_relationship_state_ids(narrative_map, journey_id)
 
         journeys: List['Journey'] = [journey] if journey is not None else list(narrative_map.journey)
         agents: List['Agent'] = sorted(project.agent, key=lambda a: (a.lb, a.id))
@@ -151,7 +156,7 @@ class PreviewService:
         # e) journeys
         for j in journeys:
             parts.append(PreviewService._journey_section_html(
-                narrative_map, j, blocks_by_id, agents, visible))
+                narrative_map, j, blocks_by_id, agents, visible, visible_state_ids))
         # f) orphan blocks (no incoming nor outgoing transition)
         parts.append(PreviewService._orphans_section_html(narrative_map, blocks_by_id, journeys))
         # g) agents detail
@@ -168,7 +173,8 @@ class PreviewService:
     @staticmethod
     def _journey_section_html(nm: 'NarrativeMap', journey: 'Journey',
                               blocks_by_id: Dict[int, 'Block'], agents: List['Agent'],
-                              visible: Set[int], notes_as_title: bool = False) -> str:
+                              visible: Set[int], visible_state_ids: Optional[Set[int]] = None,
+                              notes_as_title: bool = False) -> str:
         attached = {jn.block_id for jn in nm.journey_node if jn.journey_id == journey.id}
         order = {jn.block_id: jn.sequence_order
                  for jn in nm.journey_node if jn.journey_id == journey.id}
@@ -195,15 +201,15 @@ class PreviewService:
 
         parts = [f'<h2 id="journey-{journey.id}">{_esc(journey.lb)}</h2>']
         for bid in flow:
-            parts.append(PreviewService._block_html(nm, blocks_by_id, agents, bid, attached, visible, notes_as_title))
+            parts.append(PreviewService._block_html(nm, blocks_by_id, agents, bid, attached, visible, visible_state_ids, notes_as_title))
         if rest:
             parts.append(PreviewService._unreachable_chains_html(
-                nm, blocks_by_id, agents, rest, attached, visible, notes_as_title))
+                nm, blocks_by_id, agents, rest, attached, visible, visible_state_ids, notes_as_title))
         return "\n".join(parts)
 
     @staticmethod
     def _unreachable_chains_html(nm, blocks_by_id, agents, rest, attached, visible,
-                                 notes_as_title: bool = False) -> str:
+                                 visible_state_ids=None, notes_as_title: bool = False) -> str:
         """Branches of the journey not connected to the Start block: rendered
         after the main flow, grouped by chain (root = no incoming transition
         within the journey), with a visible marker. Nothing is omitted."""
@@ -225,15 +231,16 @@ class PreviewService:
                     if t.from_block_id == bid and t.to_block_id in remaining:
                         stack.append(t.to_block_id)
             for bid in chain:
-                parts.append(PreviewService._block_html(nm, blocks_by_id, agents, bid, attached, visible, notes_as_title))
+                parts.append(PreviewService._block_html(nm, blocks_by_id, agents, bid, attached, visible, visible_state_ids, notes_as_title))
         for bid in sorted(remaining):  # cycles among unreachable blocks
-            parts.append(PreviewService._block_html(nm, blocks_by_id, agents, bid, attached, visible, notes_as_title))
+            parts.append(PreviewService._block_html(nm, blocks_by_id, agents, bid, attached, visible, visible_state_ids, notes_as_title))
         return "\n".join(parts)
 
     @staticmethod
     def _block_html(nm: 'NarrativeMap', blocks_by_id: Dict[int, 'Block'],
                     agents: List['Agent'], block_id: int, attached: Set[int],
-                    visible: Set[int], notes_as_title: bool = False) -> str:
+                    visible: Set[int], visible_state_ids: Optional[Set[int]] = None,
+                    notes_as_title: bool = False) -> str:
         b = blocks_by_id[block_id]
         agent_by_id = {a.id: a for a in agents}
         parts = [f'<h3 id="block-{block_id}">'
@@ -262,7 +269,10 @@ class PreviewService:
         # relationship states anchored on this block (section e, FN033 revised):
         # each state line is prefixed "Relationships:" - state type, label and
         # the participating agents (via StateAgent)
-        for s in RelationshipService.get_block_states(nm, block_id):
+        block_states = RelationshipService.get_block_states(nm, block_id)
+        if visible_state_ids is not None:  # RG077: agent filter selects the states
+            block_states = [s for s in block_states if s.id in visible_state_ids]
+        for s in block_states:
             participants = sorted(
                 agent_by_id[a].lb
                 for a in RelationshipService.get_state_agent_ids(nm, s.id)
@@ -362,7 +372,8 @@ class PreviewService:
         body = "\n".join([
             back,
             PreviewService._journey_section_html(
-                narrative_map, journey, blocks_by_id, agents, visible, notes_as_title=True),
+                narrative_map, journey, blocks_by_id, agents, visible,
+                visible_state_ids=None, notes_as_title=True),  # export: unfiltered states
             back,
         ])
         return PreviewService._export_page(journey.lb, body)

@@ -223,7 +223,12 @@ def test_journey_filter_renders_only_that_journey():
     assert f'id="block-{b_j2.id}"' not in html_j1
 
 
-def test_agent_filter_omits_non_participating_blocks_rg063_rg064():
+def test_agent_filter_selects_relationship_states_not_blocks_rg077():
+    """RG077 (TSK58): in the preview the agent filter acts on the relationship
+    states the agent participates in (StateAgent) - the "Relationships:" lines
+    are filtered, the blocks are NOT (the filter no longer hides blocks)."""
+    from core.models.data_model import StateAgent
+    from usecases.relationship_management.create_relationship_state_usecase import CreateRelationshipStateUseCase
     service, project, nm = make_project()
     start = start_block(nm)
     s1 = add_block(nm, "Scene", "S1")
@@ -231,18 +236,44 @@ def test_agent_filter_omits_non_participating_blocks_rg063_rg064():
     TransitionService.create_transition(nm, start.id, s1.id)
     TransitionService.create_transition(nm, s1.id, s2.id)
     a = CreateAgentUseCase(service).execute(lb="Alice")
-    nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s1.id, agent_id=a.id))
+    b = CreateAgentUseCase(service).execute(lb="Bob")
+    nm.participation.append(Participation(id=nm.get_next_id('participation'), block_id=s1.id, agent_id=b.id))
+    # Alice participates in a state anchored on S2 (which she does NOT participate in as a block)
+    st_a = CreateRelationshipStateUseCase(service).execute("for Alice", "evolution", s2.id, [a.id])
+    st_b = CreateRelationshipStateUseCase(service).execute("for Bob", "evolution", s1.id, [b.id])
     html = PreviewService.build_preview_html(project, nm, agent_id=a.id)
+    # blocks are all still rendered (RG077: the filter does not hide blocks in the preview)
+    assert f'id="block-{start.id}"' in html
     assert f'id="block-{s1.id}"' in html
-    assert f'id="block-{start.id}"' not in html
-    assert f'id="block-{s2.id}"' not in html
-    # RG064: intersection with the journey filter -> empty when disjoint
+    assert f'id="block-{s2.id}"' in html
+    # only Alice's state is rendered as a Relationships line
+    assert "for Alice" in html
+    assert "for Bob" not in html
+    # no agent filter: both states rendered
+    html_all = PreviewService.build_preview_html(project, nm)
+    assert "for Alice" in html_all and "for Bob" in html_all
+
+
+def test_journey_filter_hides_states_anchored_outside_the_journey_rg075():
+    """RG075: with the journey filter active, the states anchored to blocks
+    outside the filtered journey are not rendered in the preview."""
+    from usecases.relationship_management.create_relationship_state_usecase import CreateRelationshipStateUseCase
+    service, project, nm = make_project()
+    start = start_block(nm)
+    s1 = add_block(nm, "Scene", "S1")
     j2 = Journey(id=nm.get_next_id('journey'), lb="J2", default=False)
     nm.journey.append(j2)
-    b_j2 = add_block(nm, "Scene", "OnlyJ2", journey_id=j2.id)
-    html_both = PreviewService.build_preview_html(project, nm, journey=j2, agent_id=a.id)
-    assert f'id="block-{b_j2.id}"' not in html_both
-    assert f'id="block-{s1.id}"' not in html_both
+    s2 = add_block(nm, "Scene", "S2", journey_id=j2.id)  # only in J2
+    st1 = CreateRelationshipStateUseCase(service).execute("in J1", "evolution", s1.id, [])
+    st2 = CreateRelationshipStateUseCase(service).execute("in J2", "evolution", s2.id, [])
+    html = PreviewService.build_preview_html(project, nm, journey=nm.journey[0])
+    assert "in J1" in html and "in J2" not in html
+    # RG064: agent filter intersected with the journey filter
+    a = CreateAgentUseCase(service).execute(lb="Alice")
+    from core.models.data_model import StateAgent
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'), state_id=st2.id, agent_id=a.id))
+    html_both = PreviewService.build_preview_html(project, nm, journey=nm.journey[0], agent_id=a.id)
+    assert "in J2" not in html_both  # st2 is outside J1 -> hidden despite the agent link
 
 
 def test_html_escaping_of_labels_and_contents():

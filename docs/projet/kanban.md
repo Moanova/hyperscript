@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK57 (vue « Relationships » en graphe de cartes d’état) implémentée + tests passés → Review — état : **To do 3 · Doing 0 · Review 3 · Done 54** (60 tâches).
+- **Dernière modification** : 07-12-2026 — TSK58 (filtre agent RG077 corrigé dans l’aperçu : porte sur les états, pas les blocs ; validation croisée filtres × preview RG064/RG075) implémentée + tests passés → Review — état : **To do 2 · Doing 0 · Review 4 · Done 54** (60 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -41,13 +41,13 @@
 ### To do
 
 - [ ] TSK52 — Structure post-MVP (plan TSK43 pt 9)
-- [ ] TSK58 — Filtres parcours/agent dual (FN029, FN039/RG077) + restitution Preview/export (FN033/FN013)
 - [ ] TSK59 — Tests (unitaires + offscreen) + matrice de traçabilité (RG071–RG077, FN034/FN036/FN037/FN040)
 
 ### Doing
 
 ### Review
 
+- [ ] TSK58 — Filtres parcours/agent dual (FN029, FN039/RG077) + restitution Preview/export (FN033/FN013)
 - [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
 
 - [ ] TSK56 — Services et use cases du mécanisme états de relation (RG071–RG077)
