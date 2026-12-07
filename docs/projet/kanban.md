@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK58 (filtre agent RG077 corrigé dans l’aperçu : porte sur les états, pas les blocs ; validation croisée filtres × preview RG064/RG075) implémentée + tests passés → Review — état : **To do 2 · Doing 0 · Review 4 · Done 54** (60 tâches).
+- **Dernière modification** : 07-12-2026 — TSK59 (tests de validation + matrice de traçabilité RG071–RG077/FN034/FN036/FN037/FN040) implémentée + tests passés → Review — état : **To do 1 · Doing 0 · Review 5 · Done 54** (60 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -32,6 +32,8 @@
 - **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51, TSK43 (close) → Done ; TSK39 → Done (anomalies 5.1–5.2/5.3 livrées) ; TSK53 créée en Doing (analyse conception : états des relations, point 6 TSK39).
 - **04-12-2026** : TSK53 (états des relations) implémentée, pushée puis validée → Done ; TSK54 créée en Doing — macro-conception du nouveau mécanisme de gestion des relations (tests utilisateur : re-conception plus profonde nécessaire ; mode analyse, livrables documentaires).
 - **07-12-2026** : TSK54 (macro-conception du nouveau mécanisme de gestion des relations) livrée et passée directement en Done (pas de Review, livrables uniquement documentaires) ; découpage de l'implémentation acté en 5 tâches TSK55–TSK59, TSK55 passée en Doing (modèle de données v2 des états de relation).
+- **07-12-2026** : TSK55–TSK58 implémentées + tests passés → Review ; TSK59 (tests de validation + matrice de traçabilité) passée en Doing.
+- **07-12-2026** : TSK59 implémentée (126 tests passés offscreen, matrice de traçabilité à jour) → Review.
 - **07-12-2026** : TSK55 (modèle de données v2 des états de relation : `Relationship` supprimée, `Relationship_state`/`State_transition`/`StateAgent`, `state_types`/`state_type_colors` en config, services/use cases adaptés, vue matrice retirée) implémentée, 111 tests passés → Review ; TSK56 (services/use cases RG071–RG077) suivante.
 
 ---
@@ -41,12 +43,12 @@
 ### To do
 
 - [ ] TSK52 — Structure post-MVP (plan TSK43 pt 9)
-- [ ] TSK59 — Tests (unitaires + offscreen) + matrice de traçabilité (RG071–RG077, FN034/FN036/FN037/FN040)
 
 ### Doing
 
 ### Review
 
+- [ ] TSK59 — Tests (unitaires + offscreen) + matrice de traçabilité (RG071–RG077, FN034/FN036/FN037/FN040)
 - [ ] TSK58 — Filtres parcours/agent dual (FN029, FN039/RG077) + restitution Preview/export (FN033/FN013)
 - [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
 

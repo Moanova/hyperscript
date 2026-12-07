@@ -208,3 +208,36 @@ def test_rg073_find_state_transition_ordered_pair():
     nm.state_transition.append(tr)
     assert RelationshipService.find_state_transition(nm, st1.id, st2.id) is tr
     assert RelationshipService.find_state_transition(nm, st2.id, st1.id) is None  # ordered pair
+
+
+def test_project_save_load_roundtrip_with_state_lists(tmp_path):
+    """RG061: the three new lists (relationship_state, state_transition,
+    state_agent) survive a full save/load through the project file."""
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    start = nm.block[0]
+    s1 = CreateBlockUseCase(service).execute("Scene", lb="S1")
+    st1 = make_state(nm, start.id, "initial", "begin")
+    st2 = make_state(nm, s1.id, "final", "end")
+    nm.state_transition.append(State_transition(
+        id=nm.get_next_id('state_transition'), from_state_id=st1.id, to_state_id=st2.id,
+        note="tr note"))
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'),
+                                     state_id=st1.id, agent_id=3))
+    nm.state_agent.append(StateAgent(id=nm.get_next_id('state_agent'),
+                                     state_id=st2.id, agent_id=4))
+
+    path = tmp_path / "project_with_states.json"
+    assert service.save_project(str(path))
+
+    other = ProjectService()
+    assert other.load_project(str(path))
+    nm2 = other.current_project.narrative_maps[0]
+    assert [s.lb for s in nm2.relationship_state] == ["begin", "end"]
+    assert [s.typ for s in nm2.relationship_state] == ["initial", "final"]
+    assert [s.anchor_block_id for s in nm2.relationship_state] == [start.id, s1.id]
+    assert len(nm2.state_transition) == 1
+    assert nm2.state_transition[0].note == "tr note"
+    assert (nm2.state_transition[0].from_state_id, nm2.state_transition[0].to_state_id) == (st1.id, st2.id)
+    assert sorted((sa.state_id, sa.agent_id) for sa in nm2.state_agent) == [
+        (st1.id, 3), (st2.id, 4)]

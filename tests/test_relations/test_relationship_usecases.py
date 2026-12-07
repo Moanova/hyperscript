@@ -158,3 +158,17 @@ def test_rg072_update_revalidates_type_anchor_pair():
     # switching to initial becomes valid
     UpdateRelationshipStateUseCase(service).execute(state, anchor_block_id=start.id)
     assert UpdateRelationshipStateUseCase(service).execute(state, typ="initial") is state
+
+
+def test_rg071_update_state_duplicate_agent_ids_deduplicated():
+    service = make_service()
+    nm = service.current_project.narrative_maps[0]
+    a1, a2 = make_agents(service, n=2)
+    state = CreateRelationshipStateUseCase(service).execute(
+        "s", "evolution", nm.block[0].id, [a1.id])
+    UpdateRelationshipStateUseCase(service).execute(
+        state, agent_ids=[a2.id, a2.id, a1.id])
+    # RG071: unique (state, agent) pair even on update - one link per agent
+    links = [sa for sa in nm.state_agent if sa.state_id == state.id]
+    assert sorted(sa.agent_id for sa in links) == sorted([a1.id, a2.id])
+    assert len(links) == len({sa.agent_id for sa in links})
