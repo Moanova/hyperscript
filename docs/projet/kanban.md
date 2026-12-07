@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK54 passée directement en Done ; TSK55–TSK59 créées pour l'implémentation du nouveau mécanisme de gestion des relations (découpage acté : modèle de données → services/use cases → vue « Relationships » → filtres/preview → tests), TSK55 passée en Doing — état : **To do 5 · Doing 1 · Review 0 · Done 54** (60 tâches).
+- **Dernière modification** : 07-12-2026 — TSK55 (modèle de données v2 des états de relation) implémentée + tests passés → Review — état : **To do 5 · Doing 0 · Review 1 · Done 54** (60 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -32,6 +32,7 @@
 - **04-12-2026** : validation TSC — TSK40–TSK42, TSK44–TSK51, TSK43 (close) → Done ; TSK39 → Done (anomalies 5.1–5.2/5.3 livrées) ; TSK53 créée en Doing (analyse conception : états des relations, point 6 TSK39).
 - **04-12-2026** : TSK53 (états des relations) implémentée, pushée puis validée → Done ; TSK54 créée en Doing — macro-conception du nouveau mécanisme de gestion des relations (tests utilisateur : re-conception plus profonde nécessaire ; mode analyse, livrables documentaires).
 - **07-12-2026** : TSK54 (macro-conception du nouveau mécanisme de gestion des relations) livrée et passée directement en Done (pas de Review, livrables uniquement documentaires) ; découpage de l'implémentation acté en 5 tâches TSK55–TSK59, TSK55 passée en Doing (modèle de données v2 des états de relation).
+- **07-12-2026** : TSK55 (modèle de données v2 des états de relation : `Relationship` supprimée, `Relationship_state`/`State_transition`/`StateAgent`, `state_types`/`state_type_colors` en config, services/use cases adaptés, vue matrice retirée) implémentée, 111 tests passés → Review ; TSK56 (services/use cases RG071–RG077) suivante.
 
 ---
 
@@ -47,9 +48,9 @@
 
 ### Doing
 
-- [ ] TSK55 — Modèle de données v2 des états de relation (`Relationship_state`/`State_transition`/`StateAgent`, sérialisation JSON, `state_types` en config)
-
 ### Review
+
+- [ ] TSK55 — Modèle de données v2 des états de relation (`Relationship_state`/`State_transition`/`StateAgent`, sérialisation JSON, `state_types` en config)
 
 ### Done
 

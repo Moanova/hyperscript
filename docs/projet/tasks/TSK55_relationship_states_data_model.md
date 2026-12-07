@@ -1,6 +1,6 @@
 # TSK55 — Modèle de données v2 des états de relation
 
-- **Statut** : Doing (07-12-2026) ; dépend de #TSK54 (Done 07-12-2026).
+- **Statut** : Review (07-12-2026, après implémentation + tests) ; dépend de #TSK54 (Done 07-12-2026).
 - **Origine** : macro-conception TSK54 (Done) — `docs/conception/06_relationships_macro_design-FR/EN.md` et `docs/specification/07_data_model-FR/EN.json` v0.2.0-alpha (entités retenues : `Relationship_state`, `State_transition`, `StateAgent` ; `Relationship` supprimée, migration des projets existants ignorée).
 - **Périmètre** : refonte du modèle de données et de la persistance uniquement. Suite du découpage : services/use cases TSK56, vue « Relationships » TSK57, filtres/preview TSK58, tests de validation TSK59.
 - **Contrainte** : `src/` reste importable et la suite de tests reste verte à chaque commit — adaptation minimale des consommateurs UI de `Relationship` si nécessaire (la refonte visuelle complète est TSK57 ; Preview désactivable provisoirement si besoin, décision TSK54).
@@ -25,3 +25,5 @@
 ## Journal
 
 - 2026-12-07 : créée en To do puis passée en **Doing** (dépendance #TSK54 Done le même jour) — première tâche du découpage de l'implémentation du nouveau mécanisme de gestion des relations acté en 5 tâches (TSK55–TSK59).
+
+- 2026-12-07 : **implémentation réalisée** — `Relationship`/`RELATIONSHIP_KINDS`/migration TSK53 supprimées ; `Relationship_state`/`State_transition`/`StateAgent` ajoutées dans `data_model.py` (+ exports `core/models/__init__.py`), `NarrativeMap` sur les trois nouvelles listes, clé legacy `relationship` ignorée au chargement ; `config.json` : `relationship_types`/`relationship_type_colors` et clés matrice supprimées, `state_types` + `state_type_colors` ajoutées ; `RelationshipService` réécrit (FN037 `state_types`, requêtes états/transitions/StateAgent, cascades RG076) ; filtres (RG075/RG077), `PreviewService` (FN033 révisée), cascades bloc/agent mises à jour ; use cases CRUD état réécrits ; UI matrice supprimée (workspace, cartes, dialogues, entrées de menu stubbées, onglet « Relationships » vide provisoirement jusqu'à TSK57), panneau de filtres sans liste de blocs ; tests réécrits/adaptés. Commit `286907c`. Vérifications : `pyflakes src` clean, `QT_QPA_PLATFORM=offscreen pytest tests/ -q` → **111 passed, 8 skipped** (tests offscreen Qt non exécutables dans le sandbox — à valider sur le poste de dev, voir BLOCKERS.md). Passée en **Review**.
