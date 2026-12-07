@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK56 en Review ; TSK57 passée en Doing (vue « Relationships » refondue en graphe de cartes d’état, FN036/FN032/FN034/FN040) — état : **To do 3 · Doing 1 · Review 2 · Done 54** (60 tâches).
+- **Dernière modification** : 07-12-2026 — TSK57 (vue « Relationships » en graphe de cartes d’état) implémentée + tests passés → Review — état : **To do 3 · Doing 0 · Review 3 · Done 54** (60 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -46,9 +46,9 @@
 
 ### Doing
 
-- [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
-
 ### Review
+
+- [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
 
 - [ ] TSK56 — Services et use cases du mécanisme états de relation (RG071–RG077)
 - [ ] TSK55 — Modèle de données v2 des états de relation (`Relationship_state`/`State_transition`/`StateAgent`, sérialisation JSON, `state_types` en config)

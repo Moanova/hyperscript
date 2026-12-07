@@ -1,6 +1,6 @@
 # TSK57 — Vue « Relationships » refondue en graphe de cartes d'état
 
-- **Statut** : Doing (07-12-2026) ; dépend de #TSK56 (Review 07-12-2026).
+- **Statut** : Review (07-12-2026, après implémentation + tests) ; dépend de #TSK56 (Review 07-12-2026).
 - **Origine** : macro-conception TSK54 (Done) — SU012/FN036 révisées, `04_interface` §6, `05_menu` (sous-menu `Project > Relations > Transitions`), FN032/FN034/FN040.
 
 ## À faire
@@ -15,3 +15,5 @@
 ## Journal
 
 - 2026-12-07 : créée en To do puis passée en **Doing** (dépendance #TSK56 en Review).
+
+- 2026-12-07 : **implémentation réalisée** — `StateNode` (bordure `state_type_colors` via `theme.state_type_color`, badge = libellé du bloc d'ancrage), `RelationshipsWorkspace` (grille/snap/sélection unique, création transition d'état port-à-port par signal, filtres RG075/RG077 avec estompe, menus contextuels RG055, persistance `state_nodes`/`state_transition_connections` dans le layout de la carte) ; dialogues `StateDialog`/`StateSelectionDialog`/`StateTransitionDialog`/`StateTransitionSelectionDialog` ; câblage MainWindow (workspace + panneau + splitter, `Project > Relations` dé-stubbés + sous-menu `Transitions`, états de menu, handlers CRUD, menu contextuel avec « Voir dans la vue Journeys » FN032, navigation croisée Journeys→Relationships, sauvegarde layout fusionnée) ; `NodeLayout.node_type` généralisé, `WorkspaceLayout` étendu. Tests : `test_relationships_view_offscreen.py` (nouveau) + smoke test mis à jour. Commit `3d7e0c9`. Vérifications : `pyflakes src` clean, `pytest tests/ -q` offscreen → **123 passed, 9 skipped** (tests offscreen Qt à valider sur le poste de dev — BLOCKERS.md). Passée en **Review**.
