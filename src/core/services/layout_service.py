@@ -44,7 +44,8 @@ from core.models.view_model import (
     NodeLayout,
     ConnectionLayout,
     PortPosition,
-    ConnectionStyle
+    ConnectionStyle,
+    _parse_node_type
 )
 from config.config_loader import get as _get_config
 
@@ -535,24 +536,18 @@ class LayoutService:
 
         Args:
             node_id: The business entity ID
-            node_type: The type of the node (string from BlockType enum)
+            node_type: The type of the node: a BlockType value for block nodes,
+                a plain state-type string (STATE_TYPES) for state nodes
             x: X position (default: 100.0)
             y: Y position (default: 100.0)
             width: Node width (default: from config.json)
             height: Node height (default: from config.json)
-            
+
         Returns:
             A new NodeLayout instance
-            
-        Raises:
-            ValueError: If node_type is not a valid BlockType
         """
-        from core.models.view_model import BlockType
-        
-        try:
-            node_type_enum = BlockType(node_type)
-        except ValueError:
-            raise ValueError(f"Invalid node_type: {node_type}. Must be one of {list(BlockType)}")
+        # BlockType when it matches one, else the raw string (state types)
+        parsed_type = _parse_node_type(node_type)
 
         # RG046: snap coordinates to the grid
         x = cls.snap_to_grid(x)
@@ -560,7 +555,7 @@ class LayoutService:
 
         return NodeLayout(
             node_id=node_id,
-            node_type=node_type_enum,
+            node_type=parsed_type,
             x=x,
             y=y,
             width=width,
