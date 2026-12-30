@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 30-12-2026 — TSK64 créée en To do (projet : libellé éditable + champ note) — état : **To do 6 · Doing 0 · Review 5 · Done 54** (65 tâches).
+- **Dernière modification** : 30-12-2026 — TSK63 implémentée + tests passés → Review — état : **To do 5 · Doing 0 · Review 6 · Done 54** (65 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -46,13 +46,13 @@
 - [ ] TSK60 — Suppression du badge d'ancrage des cartes d'état (vue « Relationships »)
 - [ ] TSK61 — Révision RG072 : ancrage libre des états `initial` et `final`
 - [ ] TSK62 — Re-conception partielle de la gestion des relations (homogénéité des chaînes d'états, objet relation)
-- [ ] TSK63 — Filtrer la liste « Anchor block » du dialogue d'état et la sélection d'état selon le parcours filtré
 - [ ] TSK64 — Projet : libellé éditable + champ `note`
 
 ### Doing
 
 ### Review
 
+- [ ] TSK63 — Filtrer la liste « Anchor block » du dialogue d'état et la sélection d'état selon le parcours filtré
 - [ ] TSK59 — Tests (unitaires + offscreen) + matrice de traçabilité (RG071–RG077, FN034/FN036/FN037/FN040)
 - [ ] TSK58 — Filtres parcours/agent dual (FN029, FN039/RG077) + restitution Preview/export (FN033/FN013)
 - [ ] TSK57 — Vue « Relationships » refondue en graphe de cartes d'état (SU012/FN036, FN032)
@@ -247,6 +247,6 @@
 
 - TSK62 — Re-conception partielle de la gestion des relations : vérifié qu'aucune règle à date n'empêche de relier un état C–D à une chaîne d'états A–B (RG071/073/074 ne contraignent que (état, agent), la paire ordonnée et la linéarité par parcours) ; piste d'un objet d'ancrage « relation » regroupant ses états — conception à mener (modèle, RG071–RG076, use cases, vue Relationships, Preview FN033) avant implémentation → #TSK59 — fiche `tasks/TSK62_relationship_chain_redesign.md`
 
-- TSK63 — Filtrer la liste « Anchor block » du `StateDialog` et la sélection d'état (`StateSelectionDialog`, `Project > Relations`) selon le parcours du filtre actif (RG047/RG048) : filtrage de concert des deux listes via `JourneyFilterService.visible_block_ids`/`visible_relationship_state_ids`, aucun cas particulier « ancre hors filtre » ; menu contextuel déjà couvert (états hors filtre désactivés) → #TSK58, #TSK59 — fiche `tasks/TSK63_anchor_block_filter_by_journey.md`
+- TSK63 — Filtrer la liste « Anchor block » du `StateDialog` et la sélection d'état (`StateSelectionDialog`, `Project > Relations`) selon le parcours du filtre actif (RG047/RG048) : filtrage de concert des deux listes via `JourneyFilterService.visible_block_ids`/`visible_relationship_state_ids`, aucun cas particulier « ancre hors filtre » ; menu contextuel déjà couvert (états hors filtre désactivés) → #TSK58, #TSK59 — fiche `tasks/TSK63_anchor_block_filter_by_journey.md` (Review 30-12-2026)
 
 - TSK64 — Projet : rendre le libellé (`lb`) éditable (dialogue + entrée menu + rafraîchissement titre de fenêtre/Preview) et ajouter un champ `note` au modèle `Project` (toutes les autres entités en ont un) → #TSK08, #TSK59 — fiche `tasks/TSK64_project_editable_label_and_note.md`

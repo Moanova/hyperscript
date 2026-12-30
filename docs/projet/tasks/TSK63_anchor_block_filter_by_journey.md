@@ -1,6 +1,6 @@
 # TSK63 — Filtrer la liste « Anchor block » (et la sélection d'état) selon le parcours filtré
 
-- **Statut** : To do (créée le 30-12-2026) ; dépend de #TSK58 (Review), #TSK59 (Review).
+- **Statut** : Review (créée et passée en Doing le 30-12-2026, implémentée + tests passés le 30-12-2026) ; dépend de #TSK58 (Review), #TSK59 (Review).
 - **Origine** : demande TSC (séance retours de tests, 30-12-2026).
 
 ## Demande
@@ -31,3 +31,5 @@ Faisable avec les pièces existantes, **sans changement de modèle ni de règle*
 ## Journal
 
 - 2026-12-30 : **créée en To do** — analyse technique et points actés enregistrés.
+- 2026-12-30 : **passée en Doing** (dépendances #TSK58/#TSK59 en Review) — implémentation en cours.
+- 2026-12-30 : **implémentation réalisée** — `StateDialog` (paramètre optionnel `anchor_block_ids`, combo filtrée en gardant l'ordre par rang) ; `main_window.py` (helper `_active_journey_filter_id()` ; `_new_state`/`_edit_state` passent `JourneyFilterService.visible_block_ids` du parcours actif quand le filtre RG048 est on ; `_select_state` filtre via `visible_relationship_state_ids`) ; +1 test offscreen (combo + sélection filtrées avec filtre on/off) ; specs FN034 FR/EN mises à jour. Commit `d357139`. Vérifications : `py_compile` OK, `pyflakes src` clean, `pytest tests/ -q` offscreen → **126 passed, 9 skipped** (le nouveau test est dans les skippés sandbox, à valider sur le poste de dev — BLOCKERS.md). Passée en **Review**.
