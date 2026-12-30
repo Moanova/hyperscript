@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 07-12-2026 — TSK59 (tests de validation + matrice de traçabilité RG071–RG077/FN034/FN036/FN037/FN040) implémentée + tests passés → Review — état : **To do 1 · Doing 0 · Review 5 · Done 54** (60 tâches).
+- **Dernière modification** : 30-12-2026 — TSK60 créée en To do (suppression du badge d'ancrage des cartes d'état, justification RG071/RG076 + infobulle) — état : **To do 2 · Doing 0 · Review 5 · Done 54** (61 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -43,6 +43,7 @@
 ### To do
 
 - [ ] TSK52 — Structure post-MVP (plan TSK43 pt 9)
+- [ ] TSK60 — Suppression du badge d'ancrage des cartes d'état (vue « Relationships »)
 
 ### Doing
 
@@ -235,3 +236,5 @@
 - TSK58 — Filtres et restitution : filtre de parcours couvrant états/transitions d'état (FN029/RG048/RG075), filtre agent dual (FN039/RG077), restitution des états ancrés au bloc dans Preview/export (FN033/FN013) → #TSK57 — fiche `tasks/TSK58_filters_preview_states.md`
 
 - TSK59 — Tests de validation du nouveau mécanisme (unitaires RG071–RG077 + offscreen vue « Relationships ») + mise à jour de la matrice de traçabilité `docs/projet/implementation-FR/EN.md` → #TSK58 — fiche `tasks/TSK59_relationship_states_tests.md`
+
+- TSK60 — Suppression du badge d'ancrage des cartes d'état (vue « Relationships ») : RG071/RG076 rendent l'ancrage toujours défini et l'infobulle au survol restitue déjà le bloc d'ancrage → badge sans information ; retrait du badge visuel (`StateNode`, `RelationshipsWorkspace`, `main_window`) + specs SU012/FN036/`04_interface` §6 → #TSK57, #TSK59 — fiche `tasks/TSK60_state_anchor_badge_removal.md`
