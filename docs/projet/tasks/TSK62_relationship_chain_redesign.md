@@ -30,8 +30,10 @@ L'utilisateur ne devrait pas pouvoir ajouter n'importe quel état à n'importe q
 
 - Sémantique exacte d'une « relation » : paire d'agents fixe (2 agents) ou ensemble d'agents pouvant évoluer d'un état à l'autre ? Unicité (une relation par ensemble d'agents ?) ;
 - Un état peut-il appartenir à plusieurs relations (partage) ?
-- Migration des projets existants ou non.
+- Migration des projets existants ou non ;
+- **Nombre minimal d'agents par état** (ajouté 30-12-2026) : techniquement faisable (validation `StateDialog._validate` + `ValueError` dans `CreateRelationshipStateUseCase`), mais cela contredit RG071 « 0 à n agents » à réviser. À trancher avec la sémantique de « relation » : faut-il **au moins 2 agents à la création** d'un état, et en **édition** faut-il interdire de descendre sous 2 agents cochés (sinon un état existant perd sa sémantique de relation) ?
 
 ## Journal
 
 - 2026-12-30 : **créée en To do** — vérification « aucune règle à date » et analyse d'impact enregistrées ; conception à mener avant toute implémentation.
+- 2026-12-30 : point ouvert « nombre minimal d'agents par état (création ≥ 2 ? édition ?) » ajouté à la demande TSC — à trancher avec la sémantique de l'objet relation.
