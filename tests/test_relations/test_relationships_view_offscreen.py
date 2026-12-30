@@ -156,6 +156,75 @@ def test_context_menu_on_state_card_mirrors_project_relations(qapp, monkeypatch)
         close_main_window(mw)
 
 
+def test_context_menu_edit_delete_on_state_card_apply_to_that_state(qapp, monkeypatch):
+    """RG055 regression: Edit.../Delete... on a state card must apply to the
+    state under the cursor directly - the context menu used to reuse the
+    application menu's QActions, whose triggered slots fired a second time and
+    opened the state-selection dialog (and re-opened the edition dialog after
+    OK)."""
+    mw = make_main_window()
+    try:
+        nm, st_a, st_b = add_two_states(mw)
+        ws = mw.relationships_workspace
+        ws.populate_default(nm)
+        node = ws.find_state_node(st_a.id)
+        captured = {}
+
+        class FakeMenu(QMenu):
+            def exec(self, pos=None):
+                captured['menu'] = self
+                return None
+
+        def fail_select(*args, **kwargs):
+            raise AssertionError("selection dialog must not open from the context menu")
+
+        monkeypatch.setattr(mw_module, "QMenu", FakeMenu)
+        monkeypatch.setattr(mw, "_select_state", fail_select)
+        monkeypatch.setattr(mw, "_select_state_transition", fail_select)
+        edited, deleted = [], []
+        monkeypatch.setattr(mw, "_edit_state", lambda state=None: edited.append(state))
+        monkeypatch.setattr(mw, "_delete_state", lambda state=None: deleted.append(state))
+        mw._show_relationships_context_menu(node, mw.mapToGlobal(mw.rect().center()))
+        actions = {a.text(): a for a in captured['menu'].actions()}
+        actions["Edit..."].trigger()
+        actions["Delete..."].trigger()
+        assert edited == [st_a] and deleted == [st_a]
+    finally:
+        close_main_window(mw)
+
+
+def test_context_menu_edit_on_state_transition_applies_to_that_transition(qapp, monkeypatch):
+    """RG055 regression: Edit... on a state-transition connection applies to the
+    transition under the cursor (no selection dialog, no second edition)."""
+    mw = make_main_window()
+    try:
+        nm, st_a, st_b = add_two_states(mw)
+        transition = CreateStateTransitionUseCase(mw.project_service).execute(st_a.id, st_b.id)
+        ws = mw.relationships_workspace
+        ws.populate_default(nm)
+        conn = next(i for i in ws.scene.items() if isinstance(i, Connection))
+        captured = {}
+
+        class FakeMenu(QMenu):
+            def exec(self, pos=None):
+                captured['menu'] = self
+                return None
+
+        def fail_select(*args, **kwargs):
+            raise AssertionError("selection dialog must not open from the context menu")
+
+        monkeypatch.setattr(mw_module, "QMenu", FakeMenu)
+        monkeypatch.setattr(mw, "_select_state_transition", fail_select)
+        edited = []
+        monkeypatch.setattr(mw, "_edit_state_transition", lambda t=None: edited.append(t))
+        mw._show_relationships_context_menu(conn, mw.mapToGlobal(mw.rect().center()))
+        actions = {a.text(): a for a in captured['menu'].actions()}
+        actions["Edit..."].trigger()
+        assert edited == [transition]
+    finally:
+        close_main_window(mw)
+
+
 def test_new_state_menu_path_creates_card(qapp, monkeypatch):
     mw = make_main_window()
     try:

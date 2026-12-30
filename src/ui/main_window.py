@@ -1413,9 +1413,11 @@ class MainWindow(QMainWindow):
             source_node, target_node, transition, select=True)
         self._update_menu_state()
 
-    def _edit_state_transition(self):
-        """FN040: edit a state transition (note only)."""
-        transition = self._select_state_transition("Edit State Transition")
+    def _edit_state_transition(self, transition=None):
+        """FN040: edit a state transition (note only); selection dialog when no
+        transition is given (application menu path)."""
+        if transition is None:
+            transition = self._select_state_transition("Edit State Transition")
         if transition is None:
             return
         nm = self._current_narrative_map()
@@ -1427,9 +1429,11 @@ class MainWindow(QMainWindow):
         self.info_bar.show_message("State transition updated")
         self._update_menu_state()
 
-    def _delete_state_transition(self):
-        """FN040: delete a state transition, with prior confirmation."""
-        transition = self._select_state_transition("Delete State Transition")
+    def _delete_state_transition(self, transition=None):
+        """FN040: delete a state transition, with prior confirmation; selection
+        dialog when no transition is given (application menu path)."""
+        if transition is None:
+            transition = self._select_state_transition("Delete State Transition")
         if transition is None:
             return
         reply = QMessageBox.question(
@@ -1454,30 +1458,53 @@ class MainWindow(QMainWindow):
 
     def _show_relationships_context_menu(self, item, global_pos):
         """RG055 + FN036: context menu of the "Relationships" view - on a state
-        card or a state transition, the entries of `Project > Relations` (same
-        actions/enabled states), plus "View in Journeys view" (FN032) on a
-        state card; on the empty grid, the creation entries."""
+        card or a state transition, the same labels and enabled states as
+        `Project > Relations`, with the handlers applied to the item under
+        the cursor; plus "View in Journeys view" (FN032) on a state card; on
+        the empty grid, the creation entries. Fresh actions are created
+        (pattern of `_show_agents_context_menu`): never reuse the application
+        menu's own actions here, their triggered slots would fire a second
+        time on top of the context-menu handler."""
         menu = QMenu(self)
         menu.setStyleSheet(theme.CONTEXT_MENU_STYLESHEET)
         if isinstance(item, StateNode):
-            for key in ('relationships_new', 'relationships_edit', 'relationships_delete'):
-                menu.addAction(self.menu_actions[key])
+            state = item.entity
+            state_entries = (
+                ('relationships_new', lambda: self._new_state()),
+                ('relationships_edit', lambda s=state: self._edit_state(s)),
+                ('relationships_delete', lambda s=state: self._delete_state(s)),
+            )
+            for key, handler in state_entries:
+                src = self.menu_actions[key]
+                action = menu.addAction(src.text())
+                action.setEnabled(src.isEnabled())
+                action.triggered.connect(lambda _checked=False, h=handler: h())
             trans_menu = menu.addMenu("Transitions")
-            for key in ('state_transitions_new', 'state_transitions_edit', 'state_transitions_delete'):
-                trans_menu.addAction(self.menu_actions[key])
+            trans_entries = (
+                ('state_transitions_new', lambda: self._start_state_transition_creation()),
+                ('state_transitions_edit', lambda: self._edit_state_transition()),
+                ('state_transitions_delete', lambda: self._delete_state_transition()),
+            )
+            for key, handler in trans_entries:
+                src = self.menu_actions[key]
+                action = trans_menu.addAction(src.text())
+                action.setEnabled(src.isEnabled())
+                action.triggered.connect(lambda _checked=False, h=handler: h())
             menu.addSeparator()
             view_action = menu.addAction("View in Journeys view")
-            action = menu.exec(global_pos)
-            if action is view_action:
-                self._view_state_anchor_in_journeys(item.entity)
-            elif action is self.menu_actions['relationships_edit']:
-                self._edit_state(item.entity)
-            elif action is self.menu_actions['relationships_delete']:
-                self._delete_state(item.entity)
+            view_action.triggered.connect(lambda: self._view_state_anchor_in_journeys(state))
+            menu.exec(global_pos)
             return
         if isinstance(item, Connection):
-            for key in ('state_transitions_edit', 'state_transitions_delete'):
-                menu.addAction(self.menu_actions[key])
+            transition = item.entity
+            for key, handler in (
+                ('state_transitions_edit', lambda t=transition: self._edit_state_transition(t)),
+                ('state_transitions_delete', lambda t=transition: self._delete_state_transition(t)),
+            ):
+                src = self.menu_actions[key]
+                action = menu.addAction(src.text())
+                action.setEnabled(src.isEnabled())
+                action.triggered.connect(lambda _checked=False, h=handler: h())
             menu.exec(global_pos)
             return
         # empty grid: creation entries (context-menu labels)
