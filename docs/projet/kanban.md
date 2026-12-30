@@ -1,6 +1,6 @@
 # Hyperscript ::: Tableau kanban du projet
 
-- **Dernière modification** : 30-12-2026 — TSK62 créée en To do (re-conception partielle gestion des relations : homogénéité des chaînes d'états, objet relation) — état : **To do 4 · Doing 0 · Review 5 · Done 54** (63 tâches).
+- **Dernière modification** : 30-12-2026 — TSK63 créée en To do (filtrage liste « Anchor block » + sélection d'état selon le parcours filtré) — état : **To do 5 · Doing 0 · Review 5 · Done 54** (64 tâches).
 - **Description** : suivi de l'avancement des tâches (TSKnn) du projet. Format et règles de mise à jour : section « Structure du kanban » ci-dessous.
 
 ---
@@ -46,6 +46,7 @@
 - [ ] TSK60 — Suppression du badge d'ancrage des cartes d'état (vue « Relationships »)
 - [ ] TSK61 — Révision RG072 : ancrage libre des états `initial` et `final`
 - [ ] TSK62 — Re-conception partielle de la gestion des relations (homogénéité des chaînes d'états, objet relation)
+- [ ] TSK63 — Filtrer la liste « Anchor block » du dialogue d'état et la sélection d'état selon le parcours filtré
 
 ### Doing
 
@@ -244,3 +245,5 @@
 - TSK61 — Révision RG072 : ancrage libre des états `initial`/`final` (comme evolution/pivot/condition) — une relation peut se créer à n'importe quelle étape d'un parcours ; sémantique initial/final = simple type (la contrainte Start/End risque d'échapper à un utilisateur non technique) ; mécanismes RG074/RG075/filtres/FN032/FN033 inchangés (dérivation par bloc d'ancrage) → #TSK56, #TSK59 — fiche `tasks/TSK61_rg072_free_anchor_initial_final.md`
 
 - TSK62 — Re-conception partielle de la gestion des relations : vérifié qu'aucune règle à date n'empêche de relier un état C–D à une chaîne d'états A–B (RG071/073/074 ne contraignent que (état, agent), la paire ordonnée et la linéarité par parcours) ; piste d'un objet d'ancrage « relation » regroupant ses états — conception à mener (modèle, RG071–RG076, use cases, vue Relationships, Preview FN033) avant implémentation → #TSK59 — fiche `tasks/TSK62_relationship_chain_redesign.md`
+
+- TSK63 — Filtrer la liste « Anchor block » du `StateDialog` et la sélection d'état (`StateSelectionDialog`, `Project > Relations`) selon le parcours du filtre actif (RG047/RG048) : filtrage de concert des deux listes via `JourneyFilterService.visible_block_ids`/`visible_relationship_state_ids`, aucun cas particulier « ancre hors filtre » ; menu contextuel déjà couvert (états hors filtre désactivés) → #TSK58, #TSK59 — fiche `tasks/TSK63_anchor_block_filter_by_journey.md`
