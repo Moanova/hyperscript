@@ -22,7 +22,8 @@ Séance de retours de tests : correctifs + évolutions mineures + création de t
 - **TSK63** créée en To do : filtrer la liste « Anchor block » du `StateDialog` et la sélection d'état selon le parcours filtré (filtrage de concert, aucun cas particulier « ancre hors filtre »).
 - **TSK64** créée en To do : projet — libellé `lb` éditable + champ `note` sur `Project`.
 - **Évolution mineure** : `dialog_form_min_width_px` 525 → 788 (×1,5) — commit `c7e910d` (local).
-- **Nettoyage messages utilisateur** : suppression des références RGxxx dans 7 messages (info bar, confirmation, error labels, ValueError remontant à l'UI) ; références conservées en commentaire — commit `b9342f6` (local).
+- **Nettoyage messages utilisateur** : suppression des références RGxxx dans 7 messages (info bar, confirmation, error labels, ValueError remontant à l'UI) ; références conservées en commentaire — commit `b9342f6`.
+- **TSK63** passée en Doing puis implémentée → **Review** : filtrage de concert de la combo « Anchor block » (`StateDialog.anchor_block_ids`) et de la sélection d'état (`_select_state` via `visible_relationship_state_ids`) selon le parcours du filtre actif ; helper `_active_journey_filter_id()` ; +1 test offscreen ; specs FN034 FR/EN — commits `d357139`, `729a653`.
 
 ### Choix actés (séance TSC 2026-12-30)
 - Badge d'ancrage supprimé (TSK60) : RG071 + RG076 rendent l'ancrage toujours défini, l'infobulle au survol restitue déjà le bloc d'ancrage.
@@ -32,8 +33,8 @@ Séance de retours de tests : correctifs + évolutions mineures + création de t
 - Les références RG/FN/SU sont interdites dans les messages destinés aux utilisateurs (restent en commentaire code).
 
 ### État en fin de séance
-- Kanban : **To do 6** (TSK52, TSK60–TSK64) · Doing 0 · **Review 5** (TSK55–TSK59) · Done 54 — 65 tâches.
-- `dev` local jusqu'à `77ec9bb` ; pushés sur demande explicite : `47aba04`, `3e0dc31`.
+- Kanban : **To do 5** (TSK52, TSK60–TSK62, TSK64) · Doing 0 · **Review 6** (TSK55–TSK59, TSK63) · Done 54 — 65 tâches.
+- **`dev` entièrement pushé** (`3e0dc31..729a653`, sur demande explicite) ; aucun commit local restant.
 - Tests : 126 passed, 9 skipped (offscreen Qt) ; pyflakes clean.
 
 ### Problèmes rencontrés
