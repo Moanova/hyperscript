@@ -9,6 +9,38 @@ Les entrées sont ajoutées dans l'ordre antechronologique.
 
 ---
 
+## Séance n°16 (2026-12-30)
+
+Séance de retours de tests : correctifs + évolutions mineures + création de tâches (pas d'implémentation de tâche en Doing).
+
+### Travaux
+- **Correctif création d'état** (`ValueError: 'initial' is not a valid BlockType`) : `LayoutService.create_node_layout` accepte désormais les types d'état (strings) via `_parse_node_type`, comme à la désérialisation — commit `47aba04`, **pushé sur `dev`** sur instruction explicite.
+- **Correctif menu contextuel « Relationships »** : `_show_relationships_context_menu` réutilisait les QAction du menu application → double déclenchement (sélection d'état intempestive + dialogue d'édition réapparu après OK). Nouvelles actions façon `_show_agents_context_menu`, handlers capturant l'item sous le curseur ; `_edit_state_transition`/`_delete_state_transition` gagnent un paramètre `transition=None`. +2 tests offscreen de régression — commit `3e0dc31`, **pushé sur `dev`**.
+- **TSK60** créée en To do : suppression du badge d'ancrage des cartes d'état (RG071/RG076 → badge toujours renseigné ; ancre déjà dans l'infobulle au survol).
+- **TSK61** créée en To do : révision RG072 — ancrage libre des états `initial`/`final` (sémantique Start/End peu compréhensible pour un utilisateur non technique).
+- **TSK62** créée en To do : re-conception partielle de la gestion des relations — vérifié qu'aucune règle à date n'impose l'homogénéité des agents dans une chaîne d'états (état C–D reliable à une chaîne A–B possible) ; piste d'un objet « relation » ; point ouvert ajouté : nombre minimal d'agents par état (création ≥ 2 ? édition ?).
+- **TSK63** créée en To do : filtrer la liste « Anchor block » du `StateDialog` et la sélection d'état selon le parcours filtré (filtrage de concert, aucun cas particulier « ancre hors filtre »).
+- **TSK64** créée en To do : projet — libellé `lb` éditable + champ `note` sur `Project`.
+- **Évolution mineure** : `dialog_form_min_width_px` 525 → 788 (×1,5) — commit `c7e910d` (local).
+- **Nettoyage messages utilisateur** : suppression des références RGxxx dans 7 messages (info bar, confirmation, error labels, ValueError remontant à l'UI) ; références conservées en commentaire — commit `b9342f6` (local).
+
+### Choix actés (séance TSC 2026-12-30)
+- Badge d'ancrage supprimé (TSK60) : RG071 + RG076 rendent l'ancrage toujours défini, l'infobulle au survol restitue déjà le bloc d'ancrage.
+- RG072 révisée (TSK61) : `initial`/`final` = simples types, ancrage libre comme les autres types.
+- Filtrage « Anchor block » de concert avec la sélection d'état (TSK63) ; menu contextuel déjà couvert (états hors filtre désactivés).
+- Largeur des dialogues de formulaire ×1,5 via la clé partagée `dialog_form_min_width_px` (tous les formulaires élargis uniformément).
+- Les références RG/FN/SU sont interdites dans les messages destinés aux utilisateurs (restent en commentaire code).
+
+### État en fin de séance
+- Kanban : **To do 6** (TSK52, TSK60–TSK64) · Doing 0 · **Review 5** (TSK55–TSK59) · Done 54 — 65 tâches.
+- `dev` local jusqu'à `77ec9bb` ; pushés sur demande explicite : `47aba04`, `3e0dc31`.
+- Tests : 126 passed, 9 skipped (offscreen Qt) ; pyflakes clean.
+
+### Problèmes rencontrés
+- Tests offscreen Qt non exécutables dans le sandbox (libGL) : les 2 nouveaux tests de régression du menu contextuel sont skippés ici — à valider sur le poste de dev (BLOCKERS.md).
+
+---
+
 ## Séance n°15 (2026-12-07)
 
 Séance d'implémentation de la refonte du mécanisme de gestion des relations (TSK54 → TSK55–TSK59).
