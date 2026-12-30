@@ -72,7 +72,7 @@ class StateTransitionDialog(FormDialog):
                 self.error_label.setText("Source and target states are required")
                 return
             if self.source_combo.currentData() == self.target_combo.currentData():
-                self.error_label.setText("Source and target must be two distinct states (RG073)")
+                self.error_label.setText("Source and target must be two distinct states")  # RG073
                 return
         self.accept()
 

@@ -132,10 +132,10 @@ class RelationshipService:
         if typ == "initial":
             start = RelationshipService.get_start_block(narrative_map)
             if start is None or anchor.id != start.id:
-                raise ValueError("An 'initial' state must be anchored to the Start block (RG072)")
+                raise ValueError("An 'initial' state must be anchored to the Start block")  # RG072
         elif typ == "final":
             if anchor.typ != "End":
-                raise ValueError("A 'final' state must be anchored to an End block (RG072)")
+                raise ValueError("A 'final' state must be anchored to an End block")  # RG072
 
     # ------------------------------------------------------------------
     # State transitions (RG073/RG074/RG075)

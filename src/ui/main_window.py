@@ -856,7 +856,7 @@ class MainWindow(QMainWindow):
             source_node.entity.id, target_node.entity.id)
         if transition is None:
             self.info_bar.show_message(
-                "Transition refused: block-type matrix or duplicate ordered pair (RG028)")
+                "Transition refused: block-type matrix or duplicate ordered pair")  # RG028
             return
         self.journeys_workspace.create_connection_from_data(
             source_node, target_node, transition, select=True)
@@ -1380,7 +1380,7 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self, "Confirmation",
             f"Delete the state '{state.lb}' (anchor block #{state.anchor_block_id}) "
-            f"and its state transitions (RG076)?",
+            f"and its state transitions?",  # RG076 cascade
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if reply != QMessageBox.StandardButton.Yes:
             return
@@ -1407,7 +1407,7 @@ class MainWindow(QMainWindow):
             source_node.entity.id, target_node.entity.id)
         if transition is None:
             self.info_bar.show_message(
-                "State transition refused: duplicate ordered pair (RG073) or cycle in a journey (RG074)")
+                "State transition refused: duplicate ordered pair or cycle in a journey")  # RG073/RG074
             return
         self.relationships_workspace.create_state_connection(
             source_node, target_node, transition, select=True)

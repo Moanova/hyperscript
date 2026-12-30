@@ -33,7 +33,7 @@ class CreateStateTransitionUseCase:
             return None
         narrative_map = project.narrative_maps[0]  # MVP: single map
         if from_state_id == to_state_id:
-            raise ValueError("A state transition links two distinct states (RG073)")
+            raise ValueError("A state transition links two distinct states")  # RG073
         if RelationshipService.get_state(narrative_map, from_state_id) is None \
                 or RelationshipService.get_state(narrative_map, to_state_id) is None:
             raise ValueError("Unknown state id")

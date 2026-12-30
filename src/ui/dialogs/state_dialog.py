@@ -96,7 +96,7 @@ class StateDialog(FormDialog):
             self.error_label.setText("Label cannot be empty")
             return
         if self.block_combo.currentData() is None:
-            self.error_label.setText("An anchor block is required (RG071)")
+            self.error_label.setText("An anchor block is required")  # RG071
             return
         self.accept()
 
