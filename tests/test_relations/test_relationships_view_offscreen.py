@@ -225,6 +225,62 @@ def test_context_menu_edit_on_state_transition_applies_to_that_transition(qapp, 
         close_main_window(mw)
 
 
+def test_anchor_combo_and_state_selection_filtered_by_active_journey(qapp, monkeypatch):
+    """TSK63: when the journey filter is active, the StateDialog anchor combo and
+    the StateSelectionDialog list contain only the states/blocks of the filtered
+    journey; with the filter off, everything is listed."""
+    from ui.dialogs.state_dialog import StateDialog
+    from core.services.journey_filter_service import JourneyFilterService
+    from usecases.view_management import CreateBlockUseCase, UpdateBlockUseCase
+    from usecases.journey_management import CreateJourneyUseCase
+    mw = make_main_window()
+    try:
+        nm, st_a, st_b = add_two_states(mw)  # st_a @ Start, st_b @ S1 (S1 in default journey)
+        service = mw.project_service
+        j2 = CreateJourneyUseCase(service).execute(lb="J2")
+        s2 = CreateBlockUseCase(service).execute("Scene", lb="S2")
+        UpdateBlockUseCase(service).execute(s2, journey_ids=[j2.id])  # S2 only in J2
+        st_c = CreateRelationshipStateUseCase(service).execute("late", "evolution", s2.id, [])
+
+        # filter active -> default journey (Start + S1); S2 excluded
+        mw._set_journey_filter_active(True)
+        jid = mw._active_journey_filter_id()
+        assert jid == nm.get_active_journey().id
+        allowed = JourneyFilterService.visible_block_ids(nm, jid)
+        assert s2.id not in allowed
+        dlg = StateDialog([], nm, anchor_block_ids=allowed)
+        combo_ids = {dlg.block_combo.itemData(i) for i in range(dlg.block_combo.count())}
+        assert combo_ids == allowed
+        # filter off -> all blocks in the combo
+        mw._set_journey_filter_active(False)
+        dlg_all = StateDialog([], nm, anchor_block_ids=None)
+        all_ids = {dlg_all.block_combo.itemData(i) for i in range(dlg_all.block_combo.count())}
+        assert all_ids == {b.id for b in nm.block}
+
+        # state selection list filtered the same way
+        captured = {}
+
+        class FakeSel:
+            def __init__(self, states, narrative_map, parent=None, title=""):
+                captured['ids'] = {s.id for s in states}
+
+            def exec(self):
+                return QDialog.DialogCode.Accepted
+
+            def get_selected_state(self):
+                return None
+
+        monkeypatch.setattr(mw_module, "StateSelectionDialog", FakeSel)
+        mw._set_journey_filter_active(True)
+        mw._select_state("Edit State")
+        assert captured['ids'] == {st_a.id, st_b.id}  # st_c (anchor S2, J2 only) excluded
+        mw._set_journey_filter_active(False)
+        mw._select_state("Edit State")
+        assert captured['ids'] == {st_a.id, st_b.id, st_c.id}
+    finally:
+        close_main_window(mw)
+
+
 def test_new_state_menu_path_creates_card(qapp, monkeypatch):
     mw = make_main_window()
     try:

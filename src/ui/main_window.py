@@ -51,6 +51,7 @@ from ui.dialogs import (
     StateDialog, StateSelectionDialog, StateTransitionDialog, StateTransitionSelectionDialog,
 )
 from core.services.journey_service import JourneyService
+from core.services.journey_filter_service import JourneyFilterService
 from core.services.participation_service import ParticipationService
 from core.services.project_service import ProjectService
 from core.services.about_service import AboutService
@@ -1295,13 +1296,31 @@ class MainWindow(QMainWindow):
     # ---------------------------------------------------------------------
     # Relationship states and state transitions (FN034/FN040, SU011/SU013) - TSK57
     # ---------------------------------------------------------------------
+    def _active_journey_filter_id(self):
+        """TSK63/RG047-RG048: id of the journey used by the journey filter when it
+        is active, None when the filter is off (all journeys)."""
+        nm = self._current_narrative_map()
+        if nm is None or not self.journey_filter_active:
+            return None
+        journey = nm.get_active_journey()
+        return journey.id if journey else None
+
     def _select_state(self, title: str = "Select State"):
-        """State selection dialog (FN034); None when cancelled or no state."""
+        """State selection dialog (FN034); None when cancelled or no state.
+        TSK63: when the journey filter is active, only the states whose anchor
+        block belongs to the filtered journey are listed."""
         project = self.project_service.current_project
         nm = self._current_narrative_map()
         if project is None or nm is None or not nm.relationship_state:
             return None
-        dialog = StateSelectionDialog(nm.relationship_state, nm, parent=self, title=title)
+        states = nm.relationship_state
+        jid = self._active_journey_filter_id()
+        if jid is not None:
+            visible = JourneyFilterService.visible_relationship_state_ids(nm, jid)
+            states = [s for s in states if s.id in visible]
+        if not states:
+            return None
+        dialog = StateSelectionDialog(states, nm, parent=self, title=title)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return None
         return dialog.get_selected_state()
@@ -1324,7 +1343,9 @@ class MainWindow(QMainWindow):
         if project is None or nm is None:
             return
         self.tab_bar.setCurrentTab("Relationships")
-        dialog = StateDialog(project.agent, nm, parent=self)
+        jid = self._active_journey_filter_id()  # TSK63: restrict the anchor combo
+        anchor_ids = JourneyFilterService.visible_block_ids(nm, jid) if jid is not None else None
+        dialog = StateDialog(project.agent, nm, parent=self, anchor_block_ids=anchor_ids)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         values = dialog.get_values()
@@ -1351,7 +1372,9 @@ class MainWindow(QMainWindow):
             return
         project = self.project_service.current_project
         nm = self._current_narrative_map()
-        dialog = StateDialog(project.agent, nm, entity=state, parent=self)
+        jid = self._active_journey_filter_id()  # TSK63: restrict the anchor combo
+        anchor_ids = JourneyFilterService.visible_block_ids(nm, jid) if jid is not None else None
+        dialog = StateDialog(project.agent, nm, entity=state, parent=self, anchor_block_ids=anchor_ids)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         values = dialog.get_values()

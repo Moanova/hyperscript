@@ -31,16 +31,20 @@ class StateDialog(FormDialog):
     AGENTS_LIST_MAX_HEIGHT_PX = 120
 
     def __init__(self, agents: List[Agent], narrative_map: NarrativeMap,
-                 entity: Optional[Relationship_state] = None, parent=None):
+                 entity: Optional[Relationship_state] = None, parent=None,
+                 anchor_block_ids=None):
         """
         Args:
             agents: the project's Agent entities
             narrative_map: the narrative map (anchor block list)
             entity: the Relationship_state being edited, or None for creation
+            anchor_block_ids: optional set of block ids allowed in the anchor
+                combo (TSK63: journey filter); None = all blocks
         """
         super().__init__(parent)
         self._agents = list(agents)
         self._narrative_map = narrative_map
+        self._anchor_block_ids = anchor_block_ids
         self.entity = entity
         self._setup_ui("Edit State" if entity is not None else "New State")
         self._setup_content()
@@ -59,10 +63,13 @@ class StateDialog(FormDialog):
             self.typ_combo.setCurrentText(entity.typ)
         self.form.addRow("State type:", self.typ_combo)
 
-        # Anchor block (FN034 ordering; RG072 enforced by the use case)
+        # Anchor block (FN034 ordering; RG072 enforced by the use case; TSK63:
+        # restricted to anchor_block_ids when the journey filter is active)
         blocks = {b.id: b for b in self._narrative_map.block}
         self.block_combo = QComboBox()
         for block_id in RelationshipService.ordered_anchor_block_ids(self._narrative_map):
+            if self._anchor_block_ids is not None and block_id not in self._anchor_block_ids:
+                continue
             b = blocks[block_id]
             self.block_combo.addItem(f"{b.lb} ({b.typ})", block_id)
         if entity is not None:

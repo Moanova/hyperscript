@@ -392,7 +392,7 @@
  - Le type d'état est choisi dans la liste des types d'état du fichier de configuration (FN037).
  - L'état est **obligatoirement ancré à un unique bloc narratif**; selon le type d'état (règles de gestion) : l'état initial est ancré au bloc Début de la carte, l'état final au bloc Fin du parcours concerné; l'ancrage des autres types d'état est libre : tout bloc narratif convient.
  - Les **agents participant à l'état** sont choisis à la création et modifiables à l'édition (plusieurs agents possibles); un même agent n'apparaît qu'une seule fois par état.
- - Dans le dialogue de création/édition, la liste des blocs d'ancrage est ordonnée par rang minimal sur tous les parcours (ex æquo par identifiant de bloc) — même règle que la liste des blocs du panneau de la vue « Journeys ».
+ - Dans le dialogue de création/édition, la liste des blocs d'ancrage est ordonnée par rang minimal sur tous les parcours (ex æquo par identifiant de bloc) — même règle que la liste des blocs du panneau de la vue « Journeys » ; lorsque le **filtre de parcours est actif**, seuls les blocs du parcours filtré figurent dans la liste, et la liste de sélection d'un état (menu « Project › Relations ») ne contient que les états ancrés à un bloc du parcours filtré.
  - L'appartenance aux parcours est **dérivée du bloc d'ancrage** : un état appartient à un parcours si et seulement si son bloc d'ancrage y appartient.
  - La note est affichée en infobulle au survol.
  - La suppression d'un agent entraîne la suppression de ses participations aux états de relation; celle d'un bloc entraîne la suppression en cascade des états qui y sont ancrés (et de leurs transitions).
